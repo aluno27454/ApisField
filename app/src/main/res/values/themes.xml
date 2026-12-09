@@ -21,6 +21,9 @@
              A barra de navegação fica por cima da barra inferior branca: ícones escuros. -->
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">true</item>
+
+        <!-- Estilo de todas as toolbars, para o menu ⋮ ter as cores certas (ver abaixo). -->
+        <item name="toolbarStyle">@style/Widget.ApisField.Toolbar</item>
     </style>
 
     <style name="Theme.ApisField" parent="Base.Theme.ApisField" />
@@ -28,6 +31,19 @@
     <!-- Toolbar escura com texto claro, como o cabeçalho da Hive Box. -->
     <style name="ThemeOverlay.ApisField.Toolbar" parent="ThemeOverlay.Material3.Dark.ActionBar">
         <item name="colorOnSurface">@color/claro</item>
+    </style>
+
+    <!--
+        Toolbar com o menu ⋮ no tema claro. Sem o popupTheme, o menu herdava o tema escuro da
+        toolbar (texto claro) mas abria com fundo claro, e não se lia (issue #53).
+    -->
+    <style name="Widget.ApisField.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="popupTheme">@style/ThemeOverlay.ApisField.Menu</item>
+    </style>
+
+    <!-- Menu ⋮: tema claro, com o texto na cor escura da app. -->
+    <style name="ThemeOverlay.ApisField.Menu" parent="ThemeOverlay.Material3.Light">
+        <item name="colorOnSurface">@color/escuro</item>
     </style>
 
     <!-- Forma circular para imagens (cantos a 50% do lado). -->
