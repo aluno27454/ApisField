@@ -12,6 +12,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import pt.uptomar.dam2026.apisfield.domain.model.Apiary
 import pt.uptomar.dam2026.apisfield.domain.model.BroodLevel
 import pt.uptomar.dam2026.apisfield.domain.model.Hive
 import pt.uptomar.dam2026.apisfield.domain.model.HiveLocation
@@ -73,6 +74,8 @@ class AppDatabaseTest {
         name = nome,
         model = HiveModel.STARTER,
         status = HiveStatus.WARNING,
+        apiaryId = 2,
+        apiaryName = "Apiário do Nabão",
         location = HiveLocation(39.6, -8.4, "Apiário"),
         sensors = HiveSensors(34.5, 12.0, 60.0, 41.2, null, 15, 80, false),
         lastUpdate = Instant.parse("2026-11-13T10:57:00Z"),
@@ -161,5 +164,19 @@ class AppDatabaseTest {
 
         // Também confirma que enums, datas e campos embutidos (com o co2 nulo) voltam iguais.
         assertEquals(listOf(colmeia(3, "Nova")), db.colmeias().observarTodas().first().map { it.toDomain() })
+    }
+
+    private fun apiario(id: Int, nome: String, estado: HiveStatus?) =
+        Apiary(id, nome, "Tomar", 39.6, -8.4, ownerId = 7, hiveCount = if (estado == null) 0 else 2, status = estado)
+
+    @Test
+    fun substituirApiariosTrocaACacheInteira() = runTest {
+        db.apiarios().substituirTodos(listOf(apiario(1, "Antigo", HiveStatus.HEALTHY).toEntity()))
+
+        val novos = listOf(apiario(2, "Nabão", HiveStatus.DANGER), apiario(3, "Sem colmeias", null))
+        db.apiarios().substituirTodos(novos.map { it.toEntity() })
+
+        // Também confirma que um apiário sem colmeias (estado null) volta igual.
+        assertEquals(novos, db.apiarios().observarTodos().first().map { it.toDomain() })
     }
 }

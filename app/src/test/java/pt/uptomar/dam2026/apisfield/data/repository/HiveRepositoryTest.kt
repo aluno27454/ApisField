@@ -61,6 +61,21 @@ class HiveRepositoryTest {
     }
 
     @Test
+    fun pedeAsColmeiasDeUmApiarioSemMexerNaCache() = runTest {
+        servidor.enqueue(MockResponse().setBody(UMA_COLMEIA))
+        repositorio.colmeias()
+        servidor.takeRequest()
+        servidor.enqueue(MockResponse().setBody("[]"))
+
+        val doApiario = (repositorio.colmeiasDoApiario(2) as ApiResult.Sucesso).dados
+
+        assertTrue(doApiario.isEmpty())
+        assertEquals("/api/hives?apiaryId=2", servidor.takeRequest().path)
+        // A cache guarda a lista completa; a de um só apiário não a pode substituir.
+        assertEquals(listOf("Sobreiro Velho"), cache.colmeias.value.map { it.name })
+    }
+
+    @Test
     fun umErroDaApiChegaClassificado() = runTest {
         servidor.enqueue(MockResponse().setResponseCode(500))
 
@@ -123,6 +138,7 @@ class HiveRepositoryTest {
 
     private companion object {
         const val UMA_COLMEIA = """[{"id":2,"name":"Sobreiro Velho","model":"starter","status":"danger",
+            "apiaryId":2,"apiaryName":"Apiário de Paialvo",
             "location":{"latitude":39.5,"longitude":-8.4,"label":"Asseiceira"},
             "sensors":{"tempInterior":35.1,"tempExterior":13.8,"humidity":58,"weight":41.7,"co2":null,
             "battery":67,"signal":55,"waspDetected":true},

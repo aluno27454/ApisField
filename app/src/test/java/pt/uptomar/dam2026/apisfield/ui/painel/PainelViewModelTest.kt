@@ -14,8 +14,10 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import pt.uptomar.dam2026.apisfield.ApiariosFalsos
 import pt.uptomar.dam2026.apisfield.ColmeiasFalsas
 import pt.uptomar.dam2026.apisfield.R
+import pt.uptomar.dam2026.apisfield.apiario
 import pt.uptomar.dam2026.apisfield.colmeia
 import pt.uptomar.dam2026.apisfield.data.remote.ApiError
 import pt.uptomar.dam2026.apisfield.data.remote.ApiResult
@@ -23,12 +25,13 @@ import pt.uptomar.dam2026.apisfield.domain.EstadoApiario
 import pt.uptomar.dam2026.apisfield.domain.model.HiveStatus
 import pt.uptomar.dam2026.apisfield.ui.common.UiState
 
-/** Testes do [PainelViewModel] com um repositório falso, sem rede. */
+/** Testes do [PainelViewModel] com repositórios falsos, sem rede. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class PainelViewModelTest {
 
     private val dispatcher = StandardTestDispatcher()
-    private val lista = listOf(colmeia(1), colmeia(2, HiveStatus.DANGER))
+    private val lista = listOf(colmeia(1), colmeia(2, HiveStatus.DANGER, apiario = 2))
+    private val apiarios = listOf(apiario(1, colmeias = 1), apiario(2, colmeias = 1, estado = HiveStatus.DANGER))
 
     @Before
     fun preparar() = Dispatchers.setMain(dispatcher)
@@ -36,30 +39,47 @@ class PainelViewModelTest {
     @After
     fun terminar() = Dispatchers.resetMain()
 
+    private fun painel(
+        colmeias: ColmeiasFalsas = ColmeiasFalsas(ApiResult.Sucesso(lista)),
+        apiarios: ApiariosFalsos = ApiariosFalsos(ApiResult.Sucesso(this.apiarios)),
+    ) = PainelViewModel(colmeias, apiarios)
+
     @Test
-    fun carregaAoAbrirOEcra() = runTest(dispatcher) {
-        val vm = PainelViewModel(ColmeiasFalsas(ApiResult.Sucesso(lista)))
+    fun carregaOsApiariosEOResumoDeTodasAsColmeias() = runTest(dispatcher) {
+        val vm = painel()
         assertEquals(UiState.Loading, vm.estado.value.conteudo)
 
         advanceUntilIdle()
 
-        val painel = (vm.estado.value.conteudo as UiState.Success).data
-        assertEquals(lista, painel.colmeias)
-        assertEquals(EstadoApiario.Perigo(1), painel.resumo.estado)
+        val dados = (vm.estado.value.conteudo as UiState.Success).data
+        assertEquals(apiarios, dados.apiarios)
+        assertEquals(2, dados.resumo.total)
+        assertEquals(EstadoApiario.Perigo(1), dados.resumo.estado)
         assertFalse(vm.estado.value.aAtualizar)
     }
 
     @Test
-    fun semColmeiasMostraOEstadoVazio() = runTest(dispatcher) {
-        val vm = PainelViewModel(ColmeiasFalsas(ApiResult.Sucesso(emptyList())))
+    fun semApiariosMostraOEstadoVazio() = runTest(dispatcher) {
+        val vm = painel(ColmeiasFalsas(ApiResult.Sucesso(emptyList())), ApiariosFalsos(ApiResult.Sucesso(emptyList())))
         advanceUntilIdle()
 
         assertEquals(UiState.Empty, vm.estado.value.conteudo)
     }
 
     @Test
-    fun seOPrimeiroCarregamentoFalharMostraOErro() = runTest(dispatcher) {
-        val vm = PainelViewModel(ColmeiasFalsas(ApiResult.Falha(ApiError.SemLigacao)))
+    fun umApiarioSemColmeiasAindaApareceNaLista() = runTest(dispatcher) {
+        val vazio = apiario(3, colmeias = 0, estado = null)
+        val vm = painel(ColmeiasFalsas(ApiResult.Sucesso(emptyList())), ApiariosFalsos(ApiResult.Sucesso(listOf(vazio))))
+        advanceUntilIdle()
+
+        val dados = (vm.estado.value.conteudo as UiState.Success).data
+        assertEquals(listOf(vazio), dados.apiarios)
+        assertEquals(0, dados.resumo.total)
+    }
+
+    @Test
+    fun seOsApiariosFalharemMostraOErro() = runTest(dispatcher) {
+        val vm = painel(apiarios = ApiariosFalsos(ApiResult.Falha(ApiError.SemLigacao)))
         advanceUntilIdle()
 
         assertEquals(UiState.Error(R.string.erro_sem_ligacao), vm.estado.value.conteudo)
@@ -67,12 +87,20 @@ class PainelViewModelTest {
     }
 
     @Test
-    fun tentarOutraVezDepoisDeUmErroMostraOCarregamento() = runTest(dispatcher) {
-        val colmeias = ColmeiasFalsas(ApiResult.Falha(ApiError.SemLigacao))
-        val vm = PainelViewModel(colmeias)
+    fun seAsColmeiasFalharemMostraOErro() = runTest(dispatcher) {
+        val vm = painel(colmeias = ColmeiasFalsas(ApiResult.Falha(ApiError.SemLigacao)))
         advanceUntilIdle()
 
-        colmeias.lista = ApiResult.Sucesso(lista)
+        assertEquals(UiState.Error(R.string.erro_sem_ligacao), vm.estado.value.conteudo)
+    }
+
+    @Test
+    fun tentarOutraVezDepoisDeUmErroMostraOCarregamento() = runTest(dispatcher) {
+        val falsos = ApiariosFalsos(ApiResult.Falha(ApiError.SemLigacao))
+        val vm = painel(apiarios = falsos)
+        advanceUntilIdle()
+
+        falsos.lista = ApiResult.Sucesso(apiarios)
         vm.atualizar()
         assertEquals(UiState.Loading, vm.estado.value.conteudo)
 
@@ -83,7 +111,7 @@ class PainelViewModelTest {
     @Test
     fun aoAtualizarAListaContinuaVisivel() = runTest(dispatcher) {
         val colmeias = ColmeiasFalsas(ApiResult.Sucesso(lista))
-        val vm = PainelViewModel(colmeias)
+        val vm = painel(colmeias)
         advanceUntilIdle()
 
         colmeias.lista = ApiResult.Sucesso(lista + colmeia(3))
@@ -98,15 +126,15 @@ class PainelViewModelTest {
 
     @Test
     fun seAAtualizacaoFalharMantemAListaEAvisaUmaVez() = runTest(dispatcher) {
-        val colmeias = ColmeiasFalsas(ApiResult.Sucesso(lista))
-        val vm = PainelViewModel(colmeias)
+        val falsos = ApiariosFalsos(ApiResult.Sucesso(apiarios))
+        val vm = painel(apiarios = falsos)
         advanceUntilIdle()
 
-        colmeias.lista = ApiResult.Falha(ApiError.SemLigacao)
+        falsos.lista = ApiResult.Falha(ApiError.SemLigacao)
         vm.atualizar()
         advanceUntilIdle()
 
-        assertEquals(lista, (vm.estado.value.conteudo as UiState.Success).data.colmeias)
+        assertEquals(apiarios, (vm.estado.value.conteudo as UiState.Success).data.apiarios)
         assertEquals(R.string.erro_sem_ligacao, vm.estado.value.aviso)
         assertFalse(vm.estado.value.aAtualizar)
 
@@ -115,14 +143,16 @@ class PainelViewModelTest {
     }
 
     @Test
-    fun toquesRepetidosEmAtualizarSoFazemUmPedido() = runTest(dispatcher) {
+    fun toquesRepetidosEmAtualizarSoFazemUmPedidoDeCada() = runTest(dispatcher) {
         val colmeias = ColmeiasFalsas(ApiResult.Sucesso(lista))
-        val vm = PainelViewModel(colmeias)
+        val apiarios = ApiariosFalsos(ApiResult.Sucesso(this@PainelViewModelTest.apiarios))
+        val vm = painel(colmeias, apiarios)
 
         vm.atualizar() // o primeiro carregamento ainda está a decorrer
         vm.atualizar()
         advanceUntilIdle()
 
         assertEquals(1, colmeias.chamadas)
+        assertEquals(1, apiarios.chamadas)
     }
 }

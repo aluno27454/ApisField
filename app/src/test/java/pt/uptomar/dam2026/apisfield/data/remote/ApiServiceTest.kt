@@ -51,6 +51,7 @@ class ApiServiceTest {
             200,
             """
             [{"id": 1, "name": "Colmeia 1", "model": "starter", "status": "warning",
+              "apiaryId": 3, "apiaryName": "Apiário do Nabão",
               "location": {"latitude": 39.6, "longitude": -8.4, "label": "Apiário"},
               "sensors": {"tempInterior": 34.5, "tempExterior": 12.0, "humidity": 60.0,
                           "weight": 41.2, "co2": null, "battery": 15, "signal": 80,
@@ -65,6 +66,8 @@ class ApiServiceTest {
         assertEquals(HiveModel.STARTER, colmeia.model)
         assertEquals(HiveStatus.WARNING, colmeia.status)
         assertNull(colmeia.sensors.co2)
+        assertEquals(3, colmeia.apiaryId)
+        assertEquals("Apiário do Nabão", colmeia.apiaryName)
         assertEquals("/api/hives", servidor.takeRequest().path)
     }
 
@@ -148,6 +151,7 @@ class ApiServiceTest {
             200,
             """
             {"id": 1, "name": "C", "model": "pro", "status": "zombie",
+             "apiaryId": 1, "apiaryName": "A",
              "location": {"latitude": 0, "longitude": 0, "label": ""},
              "sensors": {"tempInterior": 0, "tempExterior": 0, "humidity": 0, "weight": 0,
                          "co2": 400, "battery": 100, "signal": 100, "waspDetected": false},
