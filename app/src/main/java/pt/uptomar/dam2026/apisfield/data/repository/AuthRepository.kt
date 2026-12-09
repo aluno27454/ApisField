@@ -28,7 +28,7 @@ interface AuthRepository {
 
     /**
      * Quantas visitas gravadas no telemóvel ainda não chegaram à API.
-     * São os que se perdem se a sessão terminar; o diálogo de terminar sessão usa este número para avisar.
+     * São as que se perdem se a sessão terminar; o diálogo de terminar sessão usa este número para avisar.
      */
     suspend fun registosPorEnviar(): Int
 
