@@ -110,7 +110,7 @@ class MainActivity : AppCompatActivity() {
         val navHost = supportFragmentManager.findFragmentById(R.id.navHost) as NavHostFragment
         val navController = navHost.navController
 
-        val destinosDeTopo = setOf(R.id.painel, R.id.visitas, R.id.vespas, R.id.alertas)
+        val destinosDeTopo = setOf(R.id.painel, R.id.visitas, R.id.alertas)
         setupActionBarWithNavController(navController, AppBarConfiguration(destinosDeTopo))
         binding.bottomNav.setupWithNavController(navController)
     }

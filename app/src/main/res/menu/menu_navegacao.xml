@@ -10,10 +10,6 @@
         android:icon="@drawable/ic_visitas"
         android:title="@string/separador_visitas" />
     <item
-        android:id="@+id/vespas"
-        android:icon="@drawable/ic_vespas"
-        android:title="@string/separador_vespas" />
-    <item
         android:id="@+id/alertas"
         android:icon="@drawable/ic_alertas"
         android:title="@string/separador_alertas" />

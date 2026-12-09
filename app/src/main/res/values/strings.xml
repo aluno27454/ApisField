@@ -4,7 +4,6 @@
     <!-- Separadores da barra inferior -->
     <string name="separador_painel">Painel</string>
     <string name="separador_visitas">Visitas</string>
-    <string name="separador_vespas">Vespas</string>
     <string name="separador_alertas">Alertas</string>
 
     <!-- Menu da barra superior -->
