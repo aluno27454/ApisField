@@ -8,6 +8,8 @@ import pt.uptomar.dam2026.apisfield.data.remote.ApiService
 import pt.uptomar.dam2026.apisfield.data.remote.createApiService
 import pt.uptomar.dam2026.apisfield.data.repository.AuthRepository
 import pt.uptomar.dam2026.apisfield.data.repository.AuthRepositoryImpl
+import pt.uptomar.dam2026.apisfield.data.repository.HiveRepository
+import pt.uptomar.dam2026.apisfield.data.repository.HiveRepositoryImpl
 
 /**
  * Contentor de dependências da app (injeção de dependências manual).
@@ -48,4 +50,7 @@ class AppContainer(private val appContext: Context) {
      * Só é aberta na primeira vez que alguém a pede (`by lazy`), e depois é sempre a mesma.
      */
     val baseDados: AppDatabase by lazy { AppDatabase.criar(appContext) }
+
+    /** Colmeias da API, com a última lista guardada na [baseDados]. */
+    val hiveRepository: HiveRepository by lazy { HiveRepositoryImpl(api, baseDados.colmeias()) }
 }
