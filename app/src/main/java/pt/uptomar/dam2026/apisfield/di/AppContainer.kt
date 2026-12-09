@@ -51,5 +51,6 @@ class AppContainer(private val appContext: Context) {
      */
     val baseDados: AppDatabase by lazy { AppDatabase.criar(appContext) }
 
-    val hiveRepository: HiveRepository by lazy { HiveRepositoryImpl(api) }
+    /** Colmeias da API, com a última lista guardada na [baseDados]. */
+    val hiveRepository: HiveRepository by lazy { HiveRepositoryImpl(api, baseDados.colmeias()) }
 }
