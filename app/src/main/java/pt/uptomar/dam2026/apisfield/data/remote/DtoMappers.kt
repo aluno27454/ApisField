@@ -1,6 +1,7 @@
 package pt.uptomar.dam2026.apisfield.data.remote
 
 import pt.uptomar.dam2026.apisfield.data.remote.dto.AlertDto
+import pt.uptomar.dam2026.apisfield.data.remote.dto.ApiaryDto
 import pt.uptomar.dam2026.apisfield.data.remote.dto.HiveDto
 import pt.uptomar.dam2026.apisfield.data.remote.dto.HiveHistoryDto
 import pt.uptomar.dam2026.apisfield.data.remote.dto.SensorReadingDto
@@ -8,6 +9,7 @@ import pt.uptomar.dam2026.apisfield.data.remote.dto.UserDto
 import pt.uptomar.dam2026.apisfield.data.remote.dto.VisitDto
 import pt.uptomar.dam2026.apisfield.domain.model.Alert
 import pt.uptomar.dam2026.apisfield.domain.model.AlertType
+import pt.uptomar.dam2026.apisfield.domain.model.Apiary
 import pt.uptomar.dam2026.apisfield.domain.model.BroodLevel
 import pt.uptomar.dam2026.apisfield.domain.model.Hive
 import pt.uptomar.dam2026.apisfield.domain.model.HiveHistory
@@ -42,12 +44,25 @@ fun HiveDto.toDomain() = Hive(
     name = name,
     model = model.toEnum<HiveModel>(),
     status = status.toEnum<HiveStatus>(),
+    apiaryId = apiaryId,
+    apiaryName = apiaryName,
     location = HiveLocation(location.latitude, location.longitude, location.label),
     sensors = with(sensors) {
         HiveSensors(tempInterior, tempExterior, humidity, weight, co2, battery, signal, waspDetected)
     },
     lastUpdate = Instant.parse(lastUpdate),
     ownerId = ownerId,
+)
+
+fun ApiaryDto.toDomain() = Apiary(
+    id = id,
+    name = name,
+    label = label,
+    latitude = latitude,
+    longitude = longitude,
+    ownerId = ownerId,
+    hiveCount = hiveCount,
+    status = status?.toEnum<HiveStatus>(),
 )
 
 // No histórico, a API usa 0 para "sem dados". Na app fica null, para o gráfico não desenhar

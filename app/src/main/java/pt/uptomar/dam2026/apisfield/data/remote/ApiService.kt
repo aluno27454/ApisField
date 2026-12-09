@@ -3,6 +3,7 @@ package pt.uptomar.dam2026.apisfield.data.remote
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import pt.uptomar.dam2026.apisfield.data.remote.dto.AlertDto
+import pt.uptomar.dam2026.apisfield.data.remote.dto.ApiaryDto
 import pt.uptomar.dam2026.apisfield.data.remote.dto.AuthResultDto
 import pt.uptomar.dam2026.apisfield.data.remote.dto.HealthDto
 import pt.uptomar.dam2026.apisfield.data.remote.dto.HiveDto
@@ -53,9 +54,15 @@ interface ApiService {
     @GET("api/me")
     suspend fun me(): UserDto
 
+    // ---- Apiários ----
+    /** Cada apiário vem com o número de colmeias e o pior estado entre elas. */
+    @GET("api/apiaries")
+    suspend fun getApiaries(): List<ApiaryDto>
+
     // ---- Colmeias ----
+    /** Com [apiaryId], só as colmeias desse apiário; sem ele (null), o Retrofit não põe o parâmetro e vêm todas. */
     @GET("api/hives")
-    suspend fun getHives(): List<HiveDto>
+    suspend fun getHives(@Query("apiaryId") apiaryId: Int? = null): List<HiveDto>
 
     @GET("api/hives/{id}")
     suspend fun getHive(@Path("id") id: Int): HiveDto

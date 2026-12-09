@@ -1,6 +1,6 @@
 package pt.uptomar.dam2026.apisfield.data.remote.dto
 
-/** Localização de uma colmeia: coordenadas e um nome do sítio (ex.: "Apiário da Serra"). */
+/** Localização de uma colmeia: as coordenadas e o nome do sítio do apiário onde está. */
 data class HiveLocationDto(val latitude: Double, val longitude: Double, val label: String)
 
 /**
@@ -24,13 +24,15 @@ data class HiveSensorsDto(
  * Colmeia, tal como vem da API.
  *
  * `model` é `"starter"` ou `"pro"`; `status` é `"healthy"`, `"warning"`, `"danger"` ou `"offline"`.
- * `lastUpdate` vem em ISO 8601 UTC (ex.: `2026-11-13T10:57:00Z`).
+ * `lastUpdate` vem em ISO 8601 UTC (ex.: `2026-11-13T10:57:00Z`). A `location` é a do apiário.
  */
 data class HiveDto(
     val id: Int,
     val name: String,
     val model: String,
     val status: String,
+    val apiaryId: Int,
+    val apiaryName: String,
     val location: HiveLocationDto,
     val sensors: HiveSensorsDto,
     val lastUpdate: String,
@@ -47,11 +49,27 @@ data class HiveHistoryDto(
     val co2: List<SensorReadingDto>,
 )
 
-/** Corpo de `POST /api/hives` e `PUT /api/hives/{id}`. */
+/** Corpo de `POST /api/hives` e `PUT /api/hives/{id}`. A localização vem do apiário. */
 data class HiveRequest(
     val name: String,
     val model: String,
+    val apiaryId: Int,
+)
+
+/**
+ * Apiário, tal como vem da API. Ao contrário da colmeia, as coordenadas e o rótulo vêm soltos
+ * (e não dentro de `location`).
+ *
+ * `status` é o pior estado entre as colmeias, com os mesmos valores do `HiveDto`, ou `null` se o
+ * apiário ainda não tiver colmeias.
+ */
+data class ApiaryDto(
+    val id: Int,
+    val name: String,
+    val label: String,
     val latitude: Double,
     val longitude: Double,
-    val label: String,
+    val ownerId: Int,
+    val hiveCount: Int,
+    val status: String?,
 )

@@ -38,15 +38,44 @@ data class HiveSensors(
     val waspDetected: Boolean,
 )
 
+/**
+ * Colmeia com sensores.
+ *
+ * @property apiaryId apiário onde está; a [location] é a desse apiário (a colmeia não tem coordenadas próprias).
+ * @property apiaryName nome do apiário, para o mostrar sem outro pedido.
+ */
 data class Hive(
     val id: Int,
     val name: String,
     val model: HiveModel,
     val status: HiveStatus,
+    val apiaryId: Int,
+    val apiaryName: String,
     val location: HiveLocation,
     val sensors: HiveSensors,
     val lastUpdate: Instant,
     val ownerId: Int,
+)
+
+/**
+ * Apiário: o terreno onde estão várias colmeias.
+ *
+ * O GPS do telemóvel erra 5 a 15 m e as colmeias estão a 1 ou 2 m umas das outras, por isso a
+ * localização é a do apiário e não a de cada colmeia: o GPS identifica o apiário e o apicultor
+ * escolhe a colmeia.
+ *
+ * @property hiveCount número de colmeias do apiário.
+ * @property status o pior estado entre as colmeias; null se o apiário ainda não tiver colmeias.
+ */
+data class Apiary(
+    val id: Int,
+    val name: String,
+    val label: String,
+    val latitude: Double,
+    val longitude: Double,
+    val ownerId: Int,
+    val hiveCount: Int,
+    val status: HiveStatus?,
 )
 
 /** Leitura de um dia do histórico. [value] é nulo quando não houve dados nesse dia. */
