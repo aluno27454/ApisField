@@ -2,7 +2,6 @@ package pt.uptomar.dam2026.apisfield.data.local
 
 import pt.uptomar.dam2026.apisfield.domain.model.Hive
 import pt.uptomar.dam2026.apisfield.domain.model.Visit
-import pt.uptomar.dam2026.apisfield.domain.model.WaspSighting
 
 /*
  * Conversão entre as entidades do Room e os modelos de domínio.
@@ -57,37 +56,5 @@ fun Visit.toEntity() = VisitEntity(
     latitude = latitude,
     longitude = longitude,
     authorId = authorId,
-    syncState = syncState,
-)
-
-/** A distância ao utilizador não é guardada (depende de onde ele está), por isso fica null. */
-fun SightingEntity.toDomain() = WaspSighting(
-    id = serverId,
-    type = type,
-    latitude = latitude,
-    longitude = longitude,
-    accuracy = accuracy,
-    notes = notes,
-    date = date,
-    photoId = photoId,
-    authorId = authorId,
-    authorName = authorName,
-    distanceKm = null,
-    localId = localId,
-    syncState = syncState,
-)
-
-fun WaspSighting.toEntity() = SightingEntity(
-    localId = localId ?: 0,
-    serverId = id,
-    type = type,
-    latitude = latitude,
-    longitude = longitude,
-    accuracy = accuracy,
-    notes = notes,
-    date = date,
-    photoId = photoId,
-    authorId = authorId,
-    authorName = authorName,
     syncState = syncState,
 )

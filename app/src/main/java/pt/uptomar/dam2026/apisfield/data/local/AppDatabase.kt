@@ -10,8 +10,8 @@ import pt.uptomar.dam2026.apisfield.BuildConfig
 /**
  * Base de dados local da app (SQLite, através do Room).
  *
- * Guarda o que tem de estar disponível sem rede: a última lista de colmeias e as visitas e
- * avistamentos registados no campo, até serem enviados para a API.
+ * Guarda o que tem de estar disponível sem rede: a última lista de colmeias e as visitas
+ * registadas no campo, até serem enviadas para a API.
  *
  * O Room gera, durante a compilação (com o KSP), o código SQL de cada DAO e verifica as consultas:
  * um erro numa `@Query` aparece ao compilar, e não só quando a app corre.
@@ -21,7 +21,7 @@ import pt.uptomar.dam2026.apisfield.BuildConfig
  * Referência: https://developer.android.com/training/data-storage/room
  */
 @Database(
-    entities = [HiveEntity::class, VisitEntity::class, VisitPhotoEntity::class, SightingEntity::class],
+    entities = [HiveEntity::class, VisitEntity::class, VisitPhotoEntity::class],
     version = 1,
     exportSchema = false,
 )
@@ -30,7 +30,6 @@ abstract class AppDatabase : RoomDatabase() {
 
     abstract fun colmeias(): HiveDao
     abstract fun visitas(): VisitDao
-    abstract fun avistamentos(): SightingDao
 
     companion object {
         private const val NOME = "apisfield.db"
