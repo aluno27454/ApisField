@@ -11,6 +11,7 @@ import pt.uptomar.dam2026.apisfield.data.remote.dto.LoginRequest
 import pt.uptomar.dam2026.apisfield.data.remote.dto.RegisterRequest
 import pt.uptomar.dam2026.apisfield.data.remote.safeApiCall
 import pt.uptomar.dam2026.apisfield.data.remote.toDomain
+import pt.uptomar.dam2026.apisfield.domain.model.SyncState
 import pt.uptomar.dam2026.apisfield.domain.model.User
 
 /**
@@ -28,7 +29,7 @@ interface AuthRepository {
 
     /**
      * Quantas visitas gravadas no telemóvel ainda não chegaram à API.
-     * São os que se perdem se a sessão terminar; o diálogo de terminar sessão usa este número para avisar.
+     * São as que se perdem se a sessão terminar; o diálogo de terminar sessão usa este número para avisar.
      */
     suspend fun registosPorEnviar(): Int
 
@@ -59,7 +60,7 @@ class AuthRepositoryImpl(
         })
 
     override suspend fun registosPorEnviar(): Int =
-        baseDados.visitas().contarPorEnviar()
+        baseDados.visitas().contarExceto(SyncState.SINCRONIZADO)
 
     /**
      * Apaga primeiro a base de dados e só depois a sessão: a MainActivity reage ao fim da sessão

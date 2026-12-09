@@ -29,11 +29,13 @@ interface VisitDao {
     suspend fun porEstado(estado: SyncState): List<VisitWithPhotos>
 
     /**
-     * Número de visitas que ainda não chegaram à API: as pendentes e as que a API recusou (ERRO).
-     * O Room guarda os enums pelo nome, por isso compara-se com o texto 'SINCRONIZADO'.
+     * Número de visitas que não estão no estado [estado]. Com `SINCRONIZADO`, dá as que ainda não
+     * chegaram à API: as pendentes e as que a API recusou (ERRO).
+     * O estado vai como parâmetro, como em [porEstado], para o Room o converter e não haver nomes
+     * de enums escritos à mão no SQL.
      */
-    @Query("SELECT COUNT(*) FROM visitas WHERE syncState != 'SINCRONIZADO'")
-    suspend fun contarPorEnviar(): Int
+    @Query("SELECT COUNT(*) FROM visitas WHERE syncState != :estado")
+    suspend fun contarExceto(estado: SyncState): Int
 
     /** Grava uma visita nova e devolve o `localId` que lhe foi atribuído. */
     @Insert

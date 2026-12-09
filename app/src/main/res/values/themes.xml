@@ -21,6 +21,9 @@
              A barra de navegação fica por cima da barra inferior branca: ícones escuros. -->
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">true</item>
+
+        <!-- Estilo de todas as toolbars, para o menu ⋮ ter as cores certas (ver abaixo). -->
+        <item name="toolbarStyle">@style/Widget.ApisField.Toolbar</item>
     </style>
 
     <style name="Theme.ApisField" parent="Base.Theme.ApisField" />
@@ -30,10 +33,82 @@
         <item name="colorOnSurface">@color/claro</item>
     </style>
 
+    <!--
+        Toolbar com o menu ⋮ no tema claro. Sem o popupTheme, o menu herdava o tema escuro da
+        toolbar (texto claro) mas abria com fundo claro, e não se lia (issue #53).
+    -->
+    <style name="Widget.ApisField.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="popupTheme">@style/ThemeOverlay.ApisField.Menu</item>
+    </style>
+
+    <!-- Menu ⋮: tema claro, com o texto na cor escura da app. -->
+    <style name="ThemeOverlay.ApisField.Menu" parent="ThemeOverlay.Material3.Light">
+        <item name="colorOnSurface">@color/escuro</item>
+    </style>
+
     <!-- Forma circular para imagens (cantos a 50% do lado). -->
     <style name="ShapeAppearance.ApisField.Circulo" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">50%</item>
+    </style>
+
+    <!-- Pílula pequena de texto (sensores, modelo e estado de uma colmeia). -->
+    <style name="Widget.ApisField.Chip" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/fundo_pilula</item>
+        <item name="android:backgroundTint">@color/claro</item>
+        <item name="android:paddingHorizontal">10dp</item>
+        <item name="android:paddingVertical">4dp</item>
+        <item name="android:textAppearance">?attr/textAppearanceLabelMedium</item>
+        <item name="android:textColor">@color/escuro</item>
+    </style>
+
+    <!-- Painel: cartões com as contagens, todos com a mesma largura. -->
+    <style name="Widget.ApisField.Painel.Contagem" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginHorizontal">4dp</item>
+        <item name="android:background">@drawable/fundo_contagem</item>
+        <item name="android:gravity">center</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingHorizontal">2dp</item>
+        <item name="android:paddingVertical">10dp</item>
+        <!-- O leitor de ecrã lê o número e o rótulo de uma vez ("3, Saudáveis"). -->
+        <item name="android:focusable">true</item>
+    </style>
+
+    <style name="Widget.ApisField.Painel.ContagemNumero" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:textAppearance">?attr/textAppearanceTitleLarge</item>
+        <item name="android:textColor">@color/escuro</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- O texto encolhe se não couber: com letra grande, "Saudáveis" não cabia em cinco colunas. -->
+    <style name="Widget.ApisField.Painel.ContagemRotulo" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">20dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/medio</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">8sp</item>
+        <item name="android:autoSizeMaxTextSize">12sp</item>
+    </style>
+
+    <!-- Faixa de aviso (colmeia offline ou vespa detetada). -->
+    <style name="Widget.ApisField.Aviso" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:background">@drawable/fundo_contagem</item>
+        <item name="android:padding">14dp</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
+        <item name="android:textColor">@color/escuro</item>
     </style>
 
     <!-- Ecrã Sobre: estilos repetidos nas secções e nos dois autores. -->

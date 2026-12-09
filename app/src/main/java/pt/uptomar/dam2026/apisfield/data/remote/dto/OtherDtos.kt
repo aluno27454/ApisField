@@ -51,34 +51,6 @@ data class VisitRequest(
     val longitude: Double?,
 )
 
-/**
- * Avistamento de vespa asiática (`type` = `wasp`) ou de ninho (`type` = `nest`).
- * `distanceKm` só vem preenchido quando o pedido inclui a posição do utilizador.
- */
-data class WaspSightingDto(
-    val id: Int,
-    val type: String,
-    val latitude: Double,
-    val longitude: Double,
-    val accuracy: Double?,
-    val notes: String?,
-    val date: String,
-    val photoId: Int?,
-    val authorId: Int,
-    val authorName: String,
-    val distanceKm: Double?,
-)
-
-/** Corpo de `POST /api/sightings` e `PUT /api/sightings/{id}`. */
-data class SightingRequest(
-    val type: String,
-    val latitude: Double,
-    val longitude: Double,
-    val accuracy: Double?,
-    val notes: String?,
-    val date: String,
-)
-
 /** Resposta ao carregar uma fotografia: o id com que fica guardada na API. */
 data class PhotoIdDto(val id: Int)
 

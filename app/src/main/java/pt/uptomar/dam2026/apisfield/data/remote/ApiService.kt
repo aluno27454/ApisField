@@ -11,11 +11,9 @@ import pt.uptomar.dam2026.apisfield.data.remote.dto.HiveRequest
 import pt.uptomar.dam2026.apisfield.data.remote.dto.LoginRequest
 import pt.uptomar.dam2026.apisfield.data.remote.dto.PhotoIdDto
 import pt.uptomar.dam2026.apisfield.data.remote.dto.RegisterRequest
-import pt.uptomar.dam2026.apisfield.data.remote.dto.SightingRequest
 import pt.uptomar.dam2026.apisfield.data.remote.dto.UserDto
 import pt.uptomar.dam2026.apisfield.data.remote.dto.VisitDto
 import pt.uptomar.dam2026.apisfield.data.remote.dto.VisitRequest
-import pt.uptomar.dam2026.apisfield.data.remote.dto.WaspSightingDto
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
@@ -111,28 +109,4 @@ interface ApiService {
 
     @DELETE("api/photos/{id}")
     suspend fun deletePhoto(@Path("id") id: Int)
-
-    // ---- Avistamentos de vespas ----
-    /** Com [lat] e [lng], devolve os avistamentos dentro do raio, do mais perto para o mais longe. */
-    @GET("api/sightings")
-    suspend fun getSightings(
-        @Query("lat") lat: Double? = null,
-        @Query("lng") lng: Double? = null,
-        @Query("radiusKm") radiusKm: Double? = null,
-    ): List<WaspSightingDto>
-
-    @GET("api/sightings/{id}")
-    suspend fun getSighting(@Path("id") id: Int): WaspSightingDto
-
-    @POST("api/sightings")
-    suspend fun createSighting(@Body body: SightingRequest): WaspSightingDto
-
-    @PUT("api/sightings/{id}")
-    suspend fun updateSighting(@Path("id") id: Int, @Body body: SightingRequest): WaspSightingDto
-
-    @DELETE("api/sightings/{id}")
-    suspend fun deleteSighting(@Path("id") id: Int)
-
-    @POST("api/sightings/{id}/photo")
-    suspend fun uploadSightingPhoto(@Path("id") sightingId: Int, @Body jpeg: RequestBody): PhotoIdDto
 }
