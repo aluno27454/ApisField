@@ -18,11 +18,9 @@ import pt.uptomar.dam2026.apisfield.domain.model.HiveLocation
 import pt.uptomar.dam2026.apisfield.domain.model.HiveModel
 import pt.uptomar.dam2026.apisfield.domain.model.HiveSensors
 import pt.uptomar.dam2026.apisfield.domain.model.HiveStatus
-import pt.uptomar.dam2026.apisfield.domain.model.SightingType
 import pt.uptomar.dam2026.apisfield.domain.model.SyncState
 import pt.uptomar.dam2026.apisfield.domain.model.Temperament
 import pt.uptomar.dam2026.apisfield.domain.model.Visit
-import pt.uptomar.dam2026.apisfield.domain.model.WaspSighting
 import java.time.Instant
 
 /**
@@ -154,28 +152,5 @@ class AppDatabaseTest {
 
         // Também confirma que enums, datas e campos embutidos (com o co2 nulo) voltam iguais.
         assertEquals(listOf(colmeia(3, "Nova")), db.colmeias().observarTodas().first().map { it.toDomain() })
-    }
-
-    @Test
-    fun avistamentoPendenteApareceNosPendentes() = runTest {
-        val avistamento = WaspSighting(
-            id = null,
-            type = SightingType.NEST,
-            latitude = 39.61,
-            longitude = -8.42,
-            accuracy = 8.0,
-            notes = "Ninho num pinheiro",
-            date = Instant.parse("2026-11-21T15:30:00Z"),
-            photoId = null,
-            authorId = 7,
-            authorName = "Samuel Ponte",
-            distanceKm = null,
-            syncState = SyncState.PENDENTE,
-        )
-        val localId = db.avistamentos().inserir(avistamento.toEntity())
-
-        val pendentes = db.avistamentos().porEstado(SyncState.PENDENTE).map { it.toDomain() }
-
-        assertEquals(listOf(avistamento.copy(localId = localId)), pendentes)
     }
 }

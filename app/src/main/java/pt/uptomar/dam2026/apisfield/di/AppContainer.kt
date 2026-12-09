@@ -44,7 +44,7 @@ class AppContainer(private val appContext: Context) {
     val authRepository: AuthRepository by lazy { AuthRepositoryImpl(api, sessao) }
 
     /**
-     * Base de dados local (colmeias em cache, visitas e avistamentos por enviar).
+     * Base de dados local (colmeias em cache e visitas por enviar).
      * Só é aberta na primeira vez que alguém a pede (`by lazy`), e depois é sempre a mesma.
      */
     val baseDados: AppDatabase by lazy { AppDatabase.criar(appContext) }
