@@ -111,20 +111,3 @@ data class Visit(
     val localId: Long? = null,
     val syncState: SyncState = SyncState.SINCRONIZADO,
 )
-
-/** Avistamento de uma vespa ou de um ninho. */
-enum class SightingType { WASP, NEST }
-
-data class WaspSighting(
-    val id: Int,
-    val type: SightingType,
-    val latitude: Double,
-    val longitude: Double,
-    val accuracy: Double?,
-    val notes: String?,
-    val date: Instant,
-    val photoId: Int?,
-    val authorId: Int,
-    val authorName: String,
-    val distanceKm: Double?,
-)

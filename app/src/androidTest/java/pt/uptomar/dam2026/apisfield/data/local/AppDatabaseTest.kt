@@ -101,6 +101,15 @@ class AppDatabaseTest {
     }
 
     @Test
+    fun contarExcetoSincronizadoContaAsPendentesEAsRecusadas() = runTest {
+        db.visitas().inserir(visita(syncState = SyncState.PENDENTE).toEntity())
+        db.visitas().inserir(visita(syncState = SyncState.ERRO).toEntity())
+        db.visitas().inserir(visita(syncState = SyncState.SINCRONIZADO).toEntity())
+
+        assertEquals(2, db.visitas().contarExceto(SyncState.SINCRONIZADO))
+    }
+
+    @Test
     fun visitaAtualizadaDepoisDeEnviadaSaiDosPendentes() = runTest {
         val localId = db.visitas().inserir(visita().toEntity())
 

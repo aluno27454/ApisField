@@ -17,7 +17,7 @@ sealed class ApiError {
     /** 401: sem sessão ou token expirado. A app deve voltar ao login. */
     data object NaoAutenticado : ApiError()
 
-    /** 403: autenticado, mas sem permissão (ex.: editar o avistamento de outra pessoa). */
+    /** 403: autenticado, mas sem permissão para esta ação. */
     data object SemPermissao : ApiError()
 
     /** 404: não existe, ou pertence a outro utilizador. */

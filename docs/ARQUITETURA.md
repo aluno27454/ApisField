@@ -54,7 +54,7 @@ Pacote base: `pt.uptomar.dam2026.apisfield`
 Nenhuma exceção chega à UI sem tratamento.
 
 **Offline.**
-- As visitas são gravadas primeiro no Room, com o estado `PENDENTE`, e o WorkManager envia-os quando houver rede.
+- As visitas são gravadas primeiro no Room, com o estado `PENDENTE`, e o WorkManager envia-as quando houver rede.
 - Os apiários e as colmeias ficam guardados no Room, para leitura sem rede e para as visitas encontrarem o apiário mais próximo.
 - O resto exige ligação.
 
