@@ -61,6 +61,7 @@
     <string name="painel_total">Total</string>
     <string name="painel_saudaveis">Saudáveis</string>
     <string name="painel_as_tuas_colmeias">As tuas colmeias</string>
+    <string name="painel_todas_as_colmeias">Todas as colmeias</string>
     <string name="painel_vazio_titulo">Ainda não tens colmeias</string>
     <string name="painel_vazio_texto">Quando tiveres uma Hive Box, as leituras aparecem aqui.</string>
     <string name="painel_erro_titulo">Não deu para carregar as colmeias</string>

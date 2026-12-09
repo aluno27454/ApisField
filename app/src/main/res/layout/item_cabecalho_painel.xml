@@ -164,7 +164,9 @@
             </LinearLayout>
     </LinearLayout>
 
+    <!-- "As tuas colmeias", ou "Todas as colmeias" para o administrador (ver CabecalhoAdapter). -->
     <TextView
+        android:id="@+id/tvTituloLista"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="16dp"

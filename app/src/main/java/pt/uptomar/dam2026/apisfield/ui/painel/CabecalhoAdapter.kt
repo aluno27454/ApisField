@@ -25,8 +25,18 @@ import java.util.Locale
  */
 class CabecalhoAdapter : RecyclerView.Adapter<CabecalhoAdapter.CabecalhoViewHolder>() {
 
-    /** Conteúdo do cabeçalho. A data e a saudação são as do momento em que é criado. */
-    data class Cabecalho(val nome: String, val agora: LocalDateTime, val resumo: DashboardSummary)
+    /**
+     * Conteúdo do cabeçalho. A data e a saudação são as do momento em que é criado.
+     *
+     * @property todasAsColmeias o utilizador é administrador e vê as colmeias de todos: o título da
+     * lista passa de "As tuas colmeias" para "Todas as colmeias".
+     */
+    data class Cabecalho(
+        val nome: String,
+        val agora: LocalDateTime,
+        val resumo: DashboardSummary,
+        val todasAsColmeias: Boolean = false,
+    )
 
     private var cabecalho: Cabecalho? = null
 
@@ -66,6 +76,10 @@ class CabecalhoAdapter : RecyclerView.Adapter<CabecalhoAdapter.CabecalhoViewHold
             binding.tvOffline.text = numero(c.resumo.offline)
             // Quase sempre a zero: só ocupa espaço quando há alguma colmeia sem comunicação.
             binding.cartaoOffline.isVisible = c.resumo.offline > 0
+
+            binding.tvTituloLista.setText(
+                if (c.todasAsColmeias) R.string.painel_todas_as_colmeias else R.string.painel_as_tuas_colmeias
+            )
         }
 
         private fun textoDe(saudacao: Saudacao) = when (saudacao) {
