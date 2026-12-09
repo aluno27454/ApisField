@@ -16,7 +16,7 @@ A app segue a arquitetura recomendada pela [documentação Android](https://deve
 │ Remote (Retrofit + OkHttp)   │ Local (Room, SharedPrefs)    │
 └──────────────────────────────┴─────────────────────────────┘
         domain/  lógica pura e testável (sem Android)
-        sensors/ acesso ao hardware (GPS, bússola, voz, proximidade)
+        sensors/ acesso ao hardware (GPS)
 ```
 
 ## Pacotes
@@ -25,13 +25,13 @@ Pacote base: `pt.uptomar.dam2026.apisfield`
 
 | Pacote | Responsabilidade |
 |---|---|
-| `ui.<ecrã>` | Activities, Fragments, Adapters e ViewModels de cada ecrã (`painel`, `colmeia`, `visitas`, `vespas`, `alertas`, `auth`, `sobre`) |
+| `ui.<ecrã>` | Activities, Fragments, Adapters e ViewModels de cada ecrã (`painel`, `apiario`, `colmeia`, `visitas`, `alertas`, `auth`, `sobre`) |
 | `ui.common` | Componentes partilhados: `UiState`, extensões, vistas próprias (`LineChartView`) |
 | `data.remote` | `ApiService` (Retrofit), DTOs, `AuthInterceptor`, mapeamento de erros |
 | `data.local` | `AppDatabase` (Room), entidades, DAOs, `SessionStore` |
 | `data.repository` | Repositórios: a fonte única de dados para os ViewModels |
-| `domain` | Modelos e regras: `Validators`, `HiveThresholds`, `Geo` (Haversine), `Triangulation` |
-| `sensors` | `LocationProvider`, `CompassSensor`, `ProximityGesture`, `VoiceCommandRecognizer` |
+| `domain` | Modelos e regras: `Validators`, `HiveThresholds`, `Geo` (Haversine e apiário mais próximo) |
+| `sensors` | `LocationProvider` |
 | `di` | `AppContainer`: cria e partilha as dependências (DI manual) |
 
 ## Decisões
@@ -54,13 +54,15 @@ Pacote base: `pt.uptomar.dam2026.apisfield`
 Nenhuma exceção chega à UI sem tratamento.
 
 **Offline.**
-- As visitas e os avistamentos são gravados primeiro no Room, com o estado `PENDENTE`, e o WorkManager envia-os quando houver rede.
-- A lista de colmeias fica guardada no Room para leitura sem rede.
+- As visitas são gravadas primeiro no Room, com o estado `PENDENTE`, e o WorkManager envia-os quando houver rede.
+- Os apiários e as colmeias ficam guardados no Room, para leitura sem rede e para as visitas encontrarem o apiário mais próximo.
 - O resto exige ligação.
 
 **Injeção de dependências.** É manual, num `AppContainer` criado no `ApisFieldApp`, como no [guia oficial](https://developer.android.com/training/dependency-injection/manual). Para o tamanho da app não se justifica o Hilt, e assim as dependências ficam explícitas.
 
-**Sensores.** Cada sensor está isolado numa classe em `sensors/`, que regista e anula o registo dos listeners de acordo com o ciclo de vida, para não gastar bateria. Os cálculos (azimute, triangulação, distância) ficam em `domain/`, sem dependências Android, e têm testes unitários.
+**Sensores.** A app usa o GPS (localização dos apiários e das visitas) e a câmara (fotos dos quadros). O GPS está isolado em `sensors/LocationProvider`, que pede atualizações só enquanto o ecrã está visível, para não gastar bateria. A câmara usa a app de câmara do sistema (`ActivityResultContracts.TakePicture`). Os cálculos (distância, apiário mais próximo) ficam em `domain/`, sem dependências Android, e têm testes unitários.
+
+**Apiários.** O GPS do telemóvel tem 5 a 15 m de erro e as colmeias de um apiário estão a 1–2 m umas das outras, por isso a localização é guardada no apiário e não em cada colmeia. Nas visitas, o GPS identifica o apiário e o apicultor escolhe a colmeia.
 
 ## Bibliotecas e código de terceiros
 
@@ -83,9 +85,7 @@ As regras da UC permitem bibliotecas, desde que sejam justificadas, que se saiba
 
 **Feito à mão:**
 - o gráfico de 7 dias (`Canvas`);
-- a bússola (`TYPE_ROTATION_VECTOR` + `GeomagneticField`);
-- a triangulação (interseção de rumos e mínimos quadrados);
-- a distância Haversine;
-- o reconhecimento de comandos de voz sobre o `SpeechRecognizer` do Android.
+- a distância Haversine e a procura do apiário mais próximo;
+- as validações dos formulários.
 
 **Não usado (proibido pelas regras):** Firebase e serviços equivalentes.
