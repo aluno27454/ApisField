@@ -24,14 +24,15 @@ import pt.uptomar.dam2026.apisfield.R
 import pt.uptomar.dam2026.apisfield.databinding.FragmentPainelBinding
 import pt.uptomar.dam2026.apisfield.domain.model.Role
 import pt.uptomar.dam2026.apisfield.domain.primeiroNome
-import pt.uptomar.dam2026.apisfield.ui.colmeia.HiveDetailActivity
+import pt.uptomar.dam2026.apisfield.ui.apiario.ApiarioActivity
 import pt.uptomar.dam2026.apisfield.ui.common.EcraUiState
 import pt.uptomar.dam2026.apisfield.ui.common.UiState
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
 
 /**
- * Painel: o estado do apiário à primeira vista, com o resumo e a lista de colmeias.
+ * Painel: o estado das colmeias à primeira vista, com o resumo e a lista de apiários. Tocar num
+ * apiário abre as suas colmeias ([ApiarioActivity]).
  *
  * A lógica está no [PainelViewModel]; aqui só se desenha o estado.
  */
@@ -44,12 +45,12 @@ class PainelFragment : Fragment(), MenuProvider {
     private val appContainer get() = (requireActivity().application as ApisFieldApp).container
 
     private val vm: PainelViewModel by viewModels {
-        viewModelFactory { initializer { PainelViewModel(appContainer.hiveRepository) } }
+        viewModelFactory { initializer { PainelViewModel(appContainer.hiveRepository, appContainer.apiaryRepository) } }
     }
 
     private val cabecalho = CabecalhoAdapter()
-    private val colmeias = ColmeiasAdapter { colmeia ->
-        startActivity(HiveDetailActivity.intent(requireContext(), colmeia.id))
+    private val apiarios = ApiariosAdapter { apiario ->
+        startActivity(ApiarioActivity.intent(requireContext(), apiario))
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -59,7 +60,7 @@ class PainelFragment : Fragment(), MenuProvider {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        binding.lista.adapter = ConcatAdapter(cabecalho, colmeias)
+        binding.lista.adapter = ConcatAdapter(cabecalho, apiarios)
         binding.mensagem.btnTentar.setOnClickListener { vm.atualizar() }
         // Com RESUMED, a ação desaparece da toolbar ao mudar de separador.
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
@@ -106,7 +107,7 @@ class PainelFragment : Fragment(), MenuProvider {
         // Só a hora conta. Com os segundos, o cabeçalho seria sempre "diferente" e piscava a cada atualização.
         val agora = LocalDateTime.now().truncatedTo(ChronoUnit.HOURS)
         cabecalho.mostrar(CabecalhoAdapter.Cabecalho(nome, agora, dados.resumo, admin))
-        colmeias.submitList(dados.colmeias)
+        apiarios.submitList(dados.apiarios)
     }
 
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) =

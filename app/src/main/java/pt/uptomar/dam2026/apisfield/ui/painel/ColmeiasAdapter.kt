@@ -19,7 +19,8 @@ import pt.uptomar.dam2026.apisfield.ui.common.corFundo
 import pt.uptomar.dam2026.apisfield.ui.common.texto
 
 /**
- * Lista de colmeias do painel.
+ * Lista de colmeias de um apiário. O local não aparece no cartão: é o do apiário, que já está
+ * no topo do ecrã.
  *
  * O [ListAdapter] compara a lista nova com a anterior (numa thread de fundo) e só redesenha os
  * cartões que mudaram.
@@ -44,8 +45,6 @@ class ColmeiasAdapter(private val aoTocar: (Hive) -> Unit) :
 
         fun mostrar(colmeia: Hive) {
             binding.tvNome.text = colmeia.name
-            binding.tvLocal.text = colmeia.location.label
-            binding.tvLocal.isVisible = colmeia.location.label.isNotBlank()
             mostrarModelo(colmeia.model)
             mostrarEstado(colmeia.status)
 

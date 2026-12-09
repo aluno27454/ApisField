@@ -1,5 +1,6 @@
 package pt.uptomar.dam2026.apisfield.data.local
 
+import pt.uptomar.dam2026.apisfield.domain.model.Apiary
 import pt.uptomar.dam2026.apisfield.domain.model.Hive
 import pt.uptomar.dam2026.apisfield.domain.model.Visit
 
@@ -11,9 +12,13 @@ import pt.uptomar.dam2026.apisfield.domain.model.Visit
  * os ecrãs.
  */
 
-fun HiveEntity.toDomain() = Hive(id, name, model, status, location, sensors, lastUpdate, ownerId)
+fun HiveEntity.toDomain() = Hive(id, name, model, status, apiaryId, apiaryName, location, sensors, lastUpdate, ownerId)
 
-fun Hive.toEntity() = HiveEntity(id, name, model, status, location, sensors, lastUpdate, ownerId)
+fun Hive.toEntity() = HiveEntity(id, name, model, status, apiaryId, apiaryName, location, sensors, lastUpdate, ownerId)
+
+fun ApiaryEntity.toDomain() = Apiary(id, name, label, latitude, longitude, ownerId, hiveCount, status)
+
+fun Apiary.toEntity() = ApiaryEntity(id, name, label, latitude, longitude, ownerId, hiveCount, status)
 
 /**
  * Converte uma visita guardada. Os ids das fotografias são os da API, por isso só entram as

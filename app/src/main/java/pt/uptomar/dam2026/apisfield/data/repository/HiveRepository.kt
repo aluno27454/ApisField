@@ -17,6 +17,12 @@ interface HiveRepository {
      */
     suspend fun colmeias(): ApiResult<List<Hive>>
 
+    /**
+     * Pede à API só as colmeias de um apiário. Não mexe na cache, que guarda a lista completa
+     * (ver [colmeias]).
+     */
+    suspend fun colmeiasDoApiario(apiaryId: Int): ApiResult<List<Hive>>
+
     /** Pede uma colmeia à API. Se não existir ou for de outro utilizador, o erro é NaoEncontrado. */
     suspend fun colmeia(id: Int): ApiResult<Hive>
 
@@ -43,6 +49,9 @@ class HiveRepositoryImpl(
         }
         return resultado
     }
+
+    override suspend fun colmeiasDoApiario(apiaryId: Int): ApiResult<List<Hive>> =
+        safeApiCall { api.getHives(apiaryId).map { it.toDomain() } }
 
     override suspend fun colmeia(id: Int): ApiResult<Hive> =
         safeApiCall { api.getHive(id).toDomain() }
