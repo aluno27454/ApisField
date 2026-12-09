@@ -73,7 +73,7 @@ class MainActivity : AppCompatActivity() {
     /**
      * Pede confirmação antes de terminar a sessão, para um toque acidental não obrigar a novo login.
      *
-     * Terminar a sessão apaga os dados guardados no telemóvel. Se houver visitas ou avistamentos
+     * Terminar a sessão apaga os dados guardados no telemóvel. Se houver visitas
      * que ainda não chegaram à API, a mensagem diz quantos são, porque esses perdem-se.
      */
     private fun confirmarTerminarSessao() {

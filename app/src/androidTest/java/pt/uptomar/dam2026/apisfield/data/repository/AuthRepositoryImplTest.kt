@@ -19,12 +19,10 @@ import pt.uptomar.dam2026.apisfield.data.local.toEntity
 import pt.uptomar.dam2026.apisfield.data.remote.createApiService
 import pt.uptomar.dam2026.apisfield.domain.model.BroodLevel
 import pt.uptomar.dam2026.apisfield.domain.model.Role
-import pt.uptomar.dam2026.apisfield.domain.model.SightingType
 import pt.uptomar.dam2026.apisfield.domain.model.SyncState
 import pt.uptomar.dam2026.apisfield.domain.model.Temperament
 import pt.uptomar.dam2026.apisfield.domain.model.User
 import pt.uptomar.dam2026.apisfield.domain.model.Visit
-import pt.uptomar.dam2026.apisfield.domain.model.WaspSighting
 import java.time.Instant
 
 /**
@@ -64,31 +62,23 @@ class AuthRepositoryImplTest {
         notes = null, latitude = null, longitude = null, photoIds = emptyList(), authorId = 7, syncState = estado,
     )
 
-    private fun avistamento(estado: SyncState) = WaspSighting(
-        id = null, type = SightingType.WASP, latitude = 39.6, longitude = -8.4, accuracy = null, notes = null,
-        date = Instant.parse("2026-11-21T15:30:00Z"), photoId = null, authorId = 7, authorName = "Samuel Ponte",
-        distanceKm = null, syncState = estado,
-    )
-
     @Test
     fun contaComoPorEnviarAsPendentesEAsRecusadasMasNaoAsSincronizadas() = runTest {
         db.visitas().inserir(visita(SyncState.PENDENTE).toEntity())
         db.visitas().inserir(visita(SyncState.ERRO).toEntity())
         db.visitas().inserir(visita(SyncState.SINCRONIZADO).toEntity())
-        db.avistamentos().inserir(avistamento(SyncState.PENDENTE).toEntity())
 
-        assertEquals(3, repositorio.registosPorEnviar())
+        assertEquals(2, repositorio.registosPorEnviar())
     }
 
     @Test
     fun terminarSessaoApagaOsDadosLocaisEASessao() = runTest {
         db.visitas().inserir(visita(SyncState.PENDENTE).toEntity())
-        db.avistamentos().inserir(avistamento(SyncState.SINCRONIZADO).toEntity())
+        db.visitas().inserir(visita(SyncState.SINCRONIZADO).toEntity())
 
         repositorio.terminarSessao()
 
         assertTrue(db.visitas().observarTodas().first().isEmpty())
-        assertTrue(db.avistamentos().observarTodos().first().isEmpty())
         assertEquals(0, repositorio.registosPorEnviar())
         assertNull(sessao.token)
         assertNull(sessao.utilizador.value)

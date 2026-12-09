@@ -27,14 +27,14 @@ interface AuthRepository {
     suspend fun registar(nome: String, email: String, password: String): ApiResult<User>
 
     /**
-     * Quantas visitas e avistamentos gravados no telemóvel ainda não chegaram à API.
+     * Quantas visitas gravadas no telemóvel ainda não chegaram à API.
      * São os que se perdem se a sessão terminar; o diálogo de terminar sessão usa este número para avisar.
      */
     suspend fun registosPorEnviar(): Int
 
     /**
-     * Termina a sessão neste dispositivo e apaga os dados locais (colmeias em cache, visitas e
-     * avistamentos), para não ficarem à vista de quem entrar a seguir no mesmo telemóvel.
+     * Termina a sessão neste dispositivo e apaga os dados locais (colmeias em cache e
+     * visitas), para não ficarem à vista de quem entrar a seguir no mesmo telemóvel.
      */
     suspend fun terminarSessao()
 }
@@ -59,7 +59,7 @@ class AuthRepositoryImpl(
         })
 
     override suspend fun registosPorEnviar(): Int =
-        baseDados.visitas().contarPorEnviar() + baseDados.avistamentos().contarPorEnviar()
+        baseDados.visitas().contarPorEnviar()
 
     /**
      * Apaga primeiro a base de dados e só depois a sessão: a MainActivity reage ao fim da sessão
