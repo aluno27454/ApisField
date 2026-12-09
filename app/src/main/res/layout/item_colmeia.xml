@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Cartão de uma colmeia na lista do painel, com a faixa da esquerda na cor do estado. -->
+<!-- Cartão de uma colmeia na lista de um apiário, com a faixa da esquerda na cor do estado. -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -116,17 +116,6 @@
                 android:textColor="@color/medio"
                 android:textStyle="italic"
                 android:visibility="gone" />
-
-            <TextView
-                android:id="@+id/tvLocal"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:drawablePadding="4dp"
-                android:textAppearance="?attr/textAppearanceBodySmall"
-                android:textColor="@color/medio"
-                app:drawableStartCompat="@drawable/ic_local"
-                tools:text="Margem do Nabão, Tomar" />
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

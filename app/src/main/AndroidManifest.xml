@@ -45,7 +45,12 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Detalhe de uma colmeia, aberto a partir do painel e dos alertas. -->
+        <!-- Colmeias de um apiário, aberto a partir do painel. -->
+        <activity
+            android:name=".ui.apiario.ApiarioActivity"
+            android:exported="false" />
+
+        <!-- Detalhe de uma colmeia, aberto a partir das colmeias de um apiário e dos alertas. -->
         <activity
             android:name=".ui.colmeia.HiveDetailActivity"
             android:exported="false" />

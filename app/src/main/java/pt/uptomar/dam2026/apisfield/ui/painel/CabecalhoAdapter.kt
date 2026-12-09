@@ -19,7 +19,7 @@ import java.util.Locale
 /**
  * Cabeçalho do painel, como primeiro elemento da lista.
  *
- * É um adapter de um só elemento, junto ao das colmeias com um ConcatAdapter. Assim o cabeçalho
+ * É um adapter de um só elemento, junto ao dos apiários com um ConcatAdapter. Assim o cabeçalho
  * desliza com a lista, o que deixa mais espaço com o telemóvel deitado, e a RecyclerView continua
  * a reciclar os cartões (não continuaria dentro de um ScrollView).
  */
@@ -28,14 +28,14 @@ class CabecalhoAdapter : RecyclerView.Adapter<CabecalhoAdapter.CabecalhoViewHold
     /**
      * Conteúdo do cabeçalho. A data e a saudação são as do momento em que é criado.
      *
-     * @property todasAsColmeias o utilizador é administrador e vê as colmeias de todos: o título da
-     * lista passa de "As tuas colmeias" para "Todas as colmeias".
+     * @property todosOsApiarios o utilizador é administrador e vê os apiários de todos: o título da
+     * lista passa de "Os teus apiários" para "Todos os apiários".
      */
     data class Cabecalho(
         val nome: String,
         val agora: LocalDateTime,
         val resumo: DashboardSummary,
-        val todasAsColmeias: Boolean = false,
+        val todosOsApiarios: Boolean = false,
     )
 
     private var cabecalho: Cabecalho? = null
@@ -78,7 +78,7 @@ class CabecalhoAdapter : RecyclerView.Adapter<CabecalhoAdapter.CabecalhoViewHold
             binding.cartaoOffline.isVisible = c.resumo.offline > 0
 
             binding.tvTituloLista.setText(
-                if (c.todasAsColmeias) R.string.painel_todas_as_colmeias else R.string.painel_as_tuas_colmeias
+                if (c.todosOsApiarios) R.string.painel_todos_os_apiarios else R.string.painel_os_teus_apiarios
             )
         }
 

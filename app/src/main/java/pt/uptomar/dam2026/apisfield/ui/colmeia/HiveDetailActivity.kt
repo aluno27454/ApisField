@@ -123,8 +123,10 @@ class HiveDetailActivity : AppCompatActivity() {
 
     private fun mostrarColmeia(colmeia: Hive) {
         binding.tvNome.text = colmeia.name
-        binding.tvLocal.text = colmeia.location.label
-        binding.tvLocal.isVisible = colmeia.location.label.isNotBlank()
+        // O apiário e, se houver, o nome do sítio: "Apiário do Nabão · Margem do Nabão, Tomar".
+        val local = colmeia.location.label
+        binding.tvLocal.text =
+            if (local.isBlank()) colmeia.apiaryName else getString(R.string.detalhe_apiario_e_local, colmeia.apiaryName, local)
 
         binding.faixaEstado.backgroundTintList = cores(colmeia.status.cor())
         binding.tvEstado.setText(colmeia.status.texto())
@@ -214,13 +216,14 @@ class HiveDetailActivity : AppCompatActivity() {
     }
 
     /**
-     * Mostra a colmeia na app de mapas do telemóvel, com um intent `geo:`.
+     * Mostra o apiário da colmeia na app de mapas do telemóvel, com um intent `geo:`. A colmeia não
+     * tem coordenadas próprias: a localização é a do apiário.
      *
      * Referência: https://developer.android.com/guide/components/intents-common#Maps
      */
     private fun abrirNoMapa(colmeia: Hive) {
         val (latitude, longitude) = colmeia.location
-        val uri = "geo:$latitude,$longitude?q=$latitude,$longitude(${Uri.encode(colmeia.name)})".toUri()
+        val uri = "geo:$latitude,$longitude?q=$latitude,$longitude(${Uri.encode(colmeia.apiaryName)})".toUri()
         try {
             startActivity(Intent(Intent.ACTION_VIEW, uri))
         } catch (e: ActivityNotFoundException) {
@@ -264,7 +267,7 @@ class HiveDetailActivity : AppCompatActivity() {
     companion object {
         private const val EXTRA_ID = "id"
 
-        /** Intent para abrir o detalhe da colmeia [id], a usar no painel e nos alertas. */
+        /** Intent para abrir o detalhe da colmeia [id], a usar nas colmeias de um apiário e nos alertas. */
         fun intent(context: Context, id: Int): Intent =
             Intent(context, HiveDetailActivity::class.java).putExtra(EXTRA_ID, id)
     }

@@ -59,11 +59,22 @@
     </plurals>
     <string name="painel_total">Total</string>
     <string name="painel_saudaveis">Saudáveis</string>
-    <string name="painel_as_tuas_colmeias">As tuas colmeias</string>
-    <string name="painel_todas_as_colmeias">Todas as colmeias</string>
-    <string name="painel_vazio_titulo">Ainda não tens colmeias</string>
-    <string name="painel_vazio_texto">Quando tiveres uma Hive Box, as leituras aparecem aqui.</string>
-    <string name="painel_erro_titulo">Não deu para carregar as colmeias</string>
+    <string name="painel_os_teus_apiarios">Os teus apiários</string>
+    <string name="painel_todos_os_apiarios">Todos os apiários</string>
+    <string name="painel_vazio_titulo">Ainda não tens apiários</string>
+    <string name="painel_vazio_texto">Quando registares um apiário, as tuas colmeias aparecem aqui.</string>
+    <string name="painel_erro_titulo">Não deu para carregar os apiários</string>
+
+    <!-- Apiário: a lista e o ecrã com as suas colmeias -->
+    <plurals name="apiario_colmeias">
+        <item quantity="one">%1$d colmeia</item>
+        <item quantity="other">%1$d colmeias</item>
+    </plurals>
+    <string name="apiario_sem_colmeias">Sem colmeias</string>
+    <string name="apiario_vazio_titulo">Este apiário ainda não tem colmeias</string>
+    <string name="apiario_vazio_texto">As colmeias que puseres aqui aparecem nesta lista.</string>
+    <string name="apiario_erro_titulo">Não deu para carregar as colmeias</string>
+    <string name="detalhe_apiario_e_local">%1$s · %2$s</string>
 
     <!-- Carregamento e erro (todos os ecrãs) -->
     <string name="a_carregar">A carregar…</string>

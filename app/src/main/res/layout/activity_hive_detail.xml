@@ -79,7 +79,7 @@
                             android:textAppearance="?attr/textAppearanceBodyMedium"
                             android:textColor="@color/medio"
                             app:drawableStartCompat="@drawable/ic_local"
-                            tools:text="Margem do Nabão, Tomar" />
+                            tools:text="Apiário do Nabão · Margem do Nabão, Tomar" />
 
                         <LinearLayout
                             android:layout_width="match_parent"

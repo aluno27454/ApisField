@@ -173,7 +173,7 @@
         android:layout_marginTop="24dp"
         android:layout_marginBottom="4dp"
         android:accessibilityHeading="true"
-        android:text="@string/painel_as_tuas_colmeias"
+        android:text="@string/painel_os_teus_apiarios"
         android:textAppearance="?attr/textAppearanceTitleMedium"
         android:textColor="@color/escuro"
         android:textStyle="bold" />
