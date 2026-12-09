@@ -22,6 +22,7 @@ import kotlinx.coroutines.launch
 import pt.uptomar.dam2026.apisfield.ApisFieldApp
 import pt.uptomar.dam2026.apisfield.R
 import pt.uptomar.dam2026.apisfield.databinding.FragmentPainelBinding
+import pt.uptomar.dam2026.apisfield.domain.model.Role
 import pt.uptomar.dam2026.apisfield.domain.primeiroNome
 import pt.uptomar.dam2026.apisfield.ui.colmeia.HiveDetailActivity
 import pt.uptomar.dam2026.apisfield.ui.common.EcraUiState
@@ -99,10 +100,12 @@ class PainelFragment : Fragment(), MenuProvider {
     }
 
     private fun mostrarDados(dados: PainelDados) {
-        val nome = primeiroNome(appContainer.sessao.utilizador.value?.name.orEmpty())
+        val utilizador = appContainer.sessao.utilizador.value
+        val nome = primeiroNome(utilizador?.name.orEmpty())
+        val admin = utilizador?.role == Role.ADMIN
         // Só a hora conta. Com os segundos, o cabeçalho seria sempre "diferente" e piscava a cada atualização.
         val agora = LocalDateTime.now().truncatedTo(ChronoUnit.HOURS)
-        cabecalho.mostrar(CabecalhoAdapter.Cabecalho(nome, agora, dados.resumo))
+        cabecalho.mostrar(CabecalhoAdapter.Cabecalho(nome, agora, dados.resumo, admin))
         colmeias.submitList(dados.colmeias)
     }
 
