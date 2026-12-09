@@ -46,7 +46,7 @@ Seguimos o formato [Conventional Commits](https://www.conventionalcommits.org/pt
 | `style` | Formatação |
 | `chore` | Build, CI, dependências |
 
-Âmbitos mais usados: `painel`, `colmeias`, `visitas`, `vespas`, `triangulacao`, `alertas`, `maos-livres`, `sobre`, `auth`, `rede`, `dados`, `ui`, `ci`.
+Âmbitos mais usados: `painel`, `apiarios`, `colmeias`, `visitas`, `alertas`, `sobre`, `auth`, `rede`, `dados`, `ui`, `ci`.
 
 Exemplo: `feat(visitas): pré-selecionar a colmeia mais próxima por GPS`
 
@@ -67,7 +67,7 @@ Exemplo: `feat(visitas): pré-selecionar a colmeia mais próxima por GPS`
 ## Antes de abrir um PR
 
 - [ ] `./gradlew lint test assembleDebug` passa sem erros
-- [ ] Testado num dispositivo ou emulador (bússola, voz e proximidade só num dispositivo real)
+- [ ] Testado num dispositivo ou emulador (GPS e câmara de preferência num dispositivo real)
 - [ ] Sem textos no código; strings novas em `strings.xml`
 - [ ] KDoc e comentários nas partes novas
 - [ ] Bibliotecas novas justificadas e referenciadas (Sobre + ARQUITETURA.md)
