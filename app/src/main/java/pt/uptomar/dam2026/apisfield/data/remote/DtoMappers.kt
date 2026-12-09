@@ -6,7 +6,6 @@ import pt.uptomar.dam2026.apisfield.data.remote.dto.HiveHistoryDto
 import pt.uptomar.dam2026.apisfield.data.remote.dto.SensorReadingDto
 import pt.uptomar.dam2026.apisfield.data.remote.dto.UserDto
 import pt.uptomar.dam2026.apisfield.data.remote.dto.VisitDto
-import pt.uptomar.dam2026.apisfield.data.remote.dto.WaspSightingDto
 import pt.uptomar.dam2026.apisfield.domain.model.Alert
 import pt.uptomar.dam2026.apisfield.domain.model.AlertType
 import pt.uptomar.dam2026.apisfield.domain.model.BroodLevel
@@ -19,11 +18,9 @@ import pt.uptomar.dam2026.apisfield.domain.model.HiveStatus
 import pt.uptomar.dam2026.apisfield.domain.model.Role
 import pt.uptomar.dam2026.apisfield.domain.model.SensorReading
 import pt.uptomar.dam2026.apisfield.domain.model.Severity
-import pt.uptomar.dam2026.apisfield.domain.model.SightingType
 import pt.uptomar.dam2026.apisfield.domain.model.Temperament
 import pt.uptomar.dam2026.apisfield.domain.model.User
 import pt.uptomar.dam2026.apisfield.domain.model.Visit
-import pt.uptomar.dam2026.apisfield.domain.model.WaspSighting
 import java.time.Instant
 import java.time.LocalDate
 
@@ -83,9 +80,4 @@ fun VisitDto.toDomain() = Visit(
     longitude = longitude,
     photoIds = photoIds,
     authorId = authorId,
-)
-
-fun WaspSightingDto.toDomain() = WaspSighting(
-    id, type.toEnum<SightingType>(), latitude, longitude, accuracy, notes,
-    Instant.parse(date), photoId, authorId, authorName, distanceKm,
 )
