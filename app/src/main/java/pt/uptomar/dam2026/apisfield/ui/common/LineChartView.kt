@@ -12,6 +12,7 @@ import androidx.core.content.withStyledAttributes
 import pt.uptomar.dam2026.apisfield.R
 import pt.uptomar.dam2026.apisfield.domain.model.SensorReading
 import java.util.Locale
+import kotlin.math.pow
 
 /**
  * Gráfico de linha desenhado à mão, com o [Canvas] do Android: eixos, rótulos dos dias, linha e pontos.
@@ -65,7 +66,8 @@ class LineChartView @JvmOverloads constructor(
     /** Mostra [novas] leituras, por ordem de dia. */
     fun mostrar(novas: List<SensorReading>) {
         leituras = novas
-        escala = ChartScale.de(novas.map { it.value })
+        // O passo mínimo das marcas acompanha as casas decimais (0,1 com uma casa), para não se repetirem.
+        escala = ChartScale.de(novas.map { it.value }, passoMinimo = 10.0.pow(-casasDecimais))
         invalidate() // pede ao sistema que volte a chamar o onDraw
     }
 
@@ -86,7 +88,7 @@ class LineChartView @JvmOverloads constructor(
         // Retângulo da linha: o que sobra depois dos valores (à esquerda), da unidade (em cima)
         // e dos dias (em baixo).
         val alturaTexto = pincelTexto.fontSpacing
-        val marcas = listOf(escala.min, (escala.min + escala.max) / 2, escala.max)
+        val marcas = escala.marcas
         val larguraValores = marcas.maxOf { pincelTexto.measureText(formatar(it)) }
         val esquerda = paddingLeft + larguraValores + dp(8f)
         // Metade de um rótulo fica para cada lado do ponto, por isso o último dia precisa de espaço.

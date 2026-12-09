@@ -83,7 +83,7 @@ class ChartScaleTest {
         val escala = ChartScale.de(HiveHistoryDto(dias, dias, dias).toDomain().weight.map { it.value })
 
         assertNotNull(escala)
-        assertTrue(escala!!.min > 33)
+        assertTrue(escala!!.min >= 33) // com o zero, a escala começaria em 0
     }
 
     @Test
