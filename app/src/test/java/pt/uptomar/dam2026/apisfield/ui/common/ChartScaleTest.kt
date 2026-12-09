@@ -15,23 +15,46 @@ class ChartScaleTest {
     private val tolerancia = 0.0001f
 
     @Test
-    fun oMinimoFicaPertoDoFundoEOMaximoPertoDoTopo() {
+    fun osValoresFicamDentroDaEscalaSemTocarNasBordas() {
         val escala = ChartScale.de(listOf(30.0, 35.0, 40.0))!!
 
-        // Margem de 10% da amplitude (1 grau) de cada lado, para os pontos não tocarem nas bordas.
-        assertEquals(29.0, escala.min, 0.0001)
-        assertEquals(41.0, escala.max, 0.0001)
-        assertEquals(1f / 12, escala.fracao(30.0), tolerancia)
+        // Entre 30 e 40, com a margem, o eixo vai de 25 a 45 em passos de 5.
+        assertMarcas(listOf(25.0, 30.0, 35.0, 40.0, 45.0), escala)
+        assertEquals(0.25f, escala.fracao(30.0), tolerancia)
         assertEquals(0.5f, escala.fracao(35.0), tolerancia)
-        assertEquals(11f / 12, escala.fracao(40.0), tolerancia)
+        assertEquals(0.75f, escala.fracao(40.0), tolerancia)
+    }
+
+    @Test
+    fun umaVariacaoPequenaNaoRepeteValoresNoEixo() {
+        // Caso visto no telemóvel: com 0,1 °C de variação, o eixo mostrava "35,1 / 35,1 / 35,0".
+        val escala = ChartScale.de(listOf(35.1, 35.0, 35.1, 35.0, 35.1, 35.0, 35.1), passoMinimo = 0.1)!!
+
+        assertMarcas(listOf(34.9, 35.0, 35.1, 35.2), escala)
+    }
+
+    @Test
+    fun asMarcasDoCo2SaoNumerosRedondos() {
+        val escala = ChartScale.de(listOf(1377.0, 1353.0, 1379.0, 1355.0, 1381.0, 1357.0, 1383.0))!!
+
+        assertMarcas(listOf(1350.0, 1360.0, 1370.0, 1380.0, 1390.0), escala)
+    }
+
+    @Test
+    fun aEscalaVaiDaPrimeiraAUltimaMarca() {
+        val escala = ChartScale.de(listOf(34.2, 34.9, 35.6), passoMinimo = 0.1)!!
+
+        assertEquals(escala.marcas.first(), escala.min, 0.0001)
+        assertEquals(escala.marcas.last(), escala.max, 0.0001)
+        assertTrue(escala.fracao(34.2) > 0f && escala.fracao(35.6) < 1f)
     }
 
     @Test
     fun comValoresTodosIguaisALinhaFicaAMeio() {
-        val escala = ChartScale.de(listOf(38.4, 38.4, 38.4))!!
+        val escala = ChartScale.de(listOf(38.4, 38.4, 38.4), passoMinimo = 0.1)!!
 
         assertEquals(0.5f, escala.fracao(38.4), tolerancia) // sem dividir por zero
-        assertTrue(escala.max > escala.min)
+        assertMarcas(listOf(38.3, 38.4, 38.5), escala)
     }
 
     @Test
@@ -73,5 +96,11 @@ class ChartScaleTest {
     @Test
     fun umSoDiaFicaAMeio() {
         assertEquals(0.5f, ChartScale.posicaoDia(0, 1), tolerancia)
+    }
+
+    /** Compara as marcas do eixo com tolerância: 0,1 + 0,2 não dá exatamente 0,3 em `Double`. */
+    private fun assertMarcas(esperadas: List<Double>, escala: ChartScale) {
+        assertEquals(esperadas.size, escala.marcas.size)
+        esperadas.zip(escala.marcas).forEach { (esperada, marca) -> assertEquals(esperada, marca, 0.0001) }
     }
 }
