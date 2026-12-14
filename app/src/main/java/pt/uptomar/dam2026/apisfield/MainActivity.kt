@@ -26,7 +26,7 @@ import pt.uptomar.dam2026.apisfield.ui.sobre.SobreActivity
  * Ecrã principal da app, mostrado depois do login.
  *
  * Contém a barra superior (com o menu **Sobre** e **Terminar sessão**) e a barra de navegação
- * inferior com os quatro separadores: Painel, Visitas, Vespas e Alertas. O conteúdo de cada
+ * inferior com os três separadores: Painel, Visitas e Alertas. O conteúdo de cada
  * separador é um Fragment, trocado pelo Navigation Component segundo `res/navigation/nav_graph.xml`.
  *
  * Enquanto está visível, observa a sessão: se ela terminar (pelo menu ou por um 401 da API),
