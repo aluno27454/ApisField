@@ -20,6 +20,6 @@
 
     <fragment
         android:id="@+id/alertas"
-        android:name="pt.uptomar.dam2026.apisfield.ui.common.EmConstrucaoFragment"
+        android:name="pt.uptomar.dam2026.apisfield.ui.alertas.AlertasFragment"
         android:label="@string/separador_alertas" />
 </navigation>
