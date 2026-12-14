@@ -24,11 +24,14 @@ class ApiaryRepositoryImpl(
     private val cache: ApiaryDao,
 ) : ApiaryRepository {
 
-    /** Se o pedido falhar, a cache fica como estava: mais vale a lista antiga do que nenhuma. */
+    /**
+     * Se o pedido falhar, a cache fica como estava: mais vale a lista antiga do que nenhuma.
+     * Se só a gravação na cache falhar, a lista chega na mesma ([gravarNaCache]).
+     */
     override suspend fun apiarios(): ApiResult<List<Apiary>> {
         val resultado = safeApiCall { api.getApiaries().map { it.toDomain() } }
         if (resultado is ApiResult.Sucesso) {
-            cache.substituirTodos(resultado.dados.map { it.toEntity() })
+            gravarNaCache { cache.substituirTodos(resultado.dados.map { it.toEntity() }) }
         }
         return resultado
     }
