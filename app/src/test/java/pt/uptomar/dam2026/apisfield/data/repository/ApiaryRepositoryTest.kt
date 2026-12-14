@@ -25,12 +25,19 @@ import pt.uptomar.dam2026.apisfield.domain.model.HiveStatus
  */
 class ApiaryRepositoryTest {
 
-    /** [ApiaryDao] em memória: guarda a última lista recebida em [apiarios]. */
+    /**
+     * [ApiaryDao] em memória: guarda a última lista recebida em [apiarios].
+     * Com [falhar], a gravação lança uma exceção, como o Room com o disco cheio.
+     */
     private class ApiaryDaoFalso : ApiaryDao() {
         val apiarios = MutableStateFlow(emptyList<ApiaryEntity>())
+        var falhar = false
         override fun observarTodos(): Flow<List<ApiaryEntity>> = apiarios
         override suspend fun apagarTodos() { apiarios.value = emptyList() }
-        override suspend fun inserir(apiarios: List<ApiaryEntity>) { this.apiarios.value += apiarios }
+        override suspend fun inserir(apiarios: List<ApiaryEntity>) {
+            check(!falhar) { "disco cheio" }
+            this.apiarios.value += apiarios
+        }
     }
 
     private val servidor = MockWebServer()
@@ -91,6 +98,16 @@ class ApiaryRepositoryTest {
 
         assertEquals(ApiResult.Falha(ApiError.Servidor(500)), repositorio.apiarios())
         assertEquals(2, cache.apiarios.value.size)
+    }
+
+    @Test
+    fun seAGravacaoNaCacheFalharAListaChegaNaMesma() = runTest {
+        cache.falhar = true
+        servidor.enqueue(MockResponse().setBody(DOIS_APIARIOS))
+
+        val resultado = repositorio.apiarios()
+
+        assertEquals(2, (resultado as ApiResult.Sucesso).dados.size)
     }
 
     private companion object {
