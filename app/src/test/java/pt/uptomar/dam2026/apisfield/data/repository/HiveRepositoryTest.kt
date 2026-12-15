@@ -26,12 +26,19 @@ import pt.uptomar.dam2026.apisfield.domain.model.HiveStatus
  */
 class HiveRepositoryTest {
 
-    /** [HiveDao] em memória: guarda a última lista recebida em [colmeias]. */
+    /**
+     * [HiveDao] em memória: guarda a última lista recebida em [colmeias].
+     * Com [falhar], a gravação lança uma exceção, como o Room com o disco cheio.
+     */
     private class HiveDaoFalso(inicial: List<HiveEntity> = emptyList()) : HiveDao() {
         val colmeias = MutableStateFlow(inicial)
+        var falhar = false
         override fun observarTodas(): Flow<List<HiveEntity>> = colmeias
         override suspend fun apagarTodas() { colmeias.value = emptyList() }
-        override suspend fun inserir(colmeias: List<HiveEntity>) { this.colmeias.value += colmeias }
+        override suspend fun inserir(colmeias: List<HiveEntity>) {
+            check(!falhar) { "disco cheio" }
+            this.colmeias.value += colmeias
+        }
     }
 
     private val servidor = MockWebServer()
@@ -134,6 +141,16 @@ class HiveRepositoryTest {
         repositorio.colmeias()
 
         assertEquals(listOf("Sobreiro Velho"), cache.colmeias.value.map { it.name })
+    }
+
+    @Test
+    fun seAGravacaoNaCacheFalharAListaChegaNaMesma() = runTest {
+        cache.falhar = true
+        servidor.enqueue(MockResponse().setBody(UMA_COLMEIA))
+
+        val resultado = repositorio.colmeias()
+
+        assertEquals(listOf("Sobreiro Velho"), (resultado as ApiResult.Sucesso).dados.map { it.name })
     }
 
     private companion object {

@@ -41,11 +41,14 @@ class HiveRepositoryImpl(
     private val cache: HiveDao,
 ) : HiveRepository {
 
-    /** Se o pedido falhar, a cache fica como estava: mais vale a lista antiga do que nenhuma. */
+    /**
+     * Se o pedido falhar, a cache fica como estava: mais vale a lista antiga do que nenhuma.
+     * Se só a gravação na cache falhar, a lista chega na mesma ([gravarNaCache]).
+     */
     override suspend fun colmeias(): ApiResult<List<Hive>> {
         val resultado = safeApiCall { api.getHives().map { it.toDomain() } }
         if (resultado is ApiResult.Sucesso) {
-            cache.substituirTodas(resultado.dados.map { it.toEntity() })
+            gravarNaCache { cache.substituirTodas(resultado.dados.map { it.toEntity() }) }
         }
         return resultado
     }
