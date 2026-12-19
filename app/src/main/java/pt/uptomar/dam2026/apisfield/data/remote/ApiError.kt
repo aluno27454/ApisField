@@ -8,47 +8,47 @@ import pt.uptomar.dam2026.apisfield.R
  *
  * É uma sealed class: o compilador conhece todos os casos, por isso um `when (erro)` sem
  * `else` obriga a tratar cada um. Os repositórios decidem o que fazer (ver tabela em
- * docs/ARQUITETURA.md) e a UI mostra a mensagem de [mensagem].
+ * docs/ARQUITETURA.md) e a UI mostra a mensagem de [message].
  */
 sealed class ApiError {
     /** Sem rede, servidor inacessível ou tempo esgotado. */
-    data object SemLigacao : ApiError()
+    data object NoConnection : ApiError()
 
     /** 401: sem sessão ou token expirado. A app deve voltar ao login. */
-    data object NaoAutenticado : ApiError()
+    data object Unauthorized : ApiError()
 
     /** 403: autenticado, mas sem permissão para esta ação. */
-    data object SemPermissao : ApiError()
+    data object Forbidden : ApiError()
 
     /** 404: não existe, ou pertence a outro utilizador. */
-    data object NaoEncontrado : ApiError()
+    data object NotFound : ApiError()
 
     /** 409: conflito, por exemplo um email que já está registado. */
-    data object Conflito : ApiError()
+    data object Conflict : ApiError()
 
     /**
      * 400: a API rejeitou os dados.
-     * @property erros mensagens por campo, com o nome do campo em camelCase (ex.: `"email"`),
+     * @property errors mensagens por campo, com o nome do campo em camelCase (ex.: `"email"`),
      * para os formulários as mostrarem junto do campo certo.
      */
-    data class Validacao(val erros: Map<String, List<String>>) : ApiError()
+    data class Validation(val errors: Map<String, List<String>>) : ApiError()
 
     /** 5xx ou outro código inesperado. */
-    data class Servidor(val codigo: Int) : ApiError()
+    data class Server(val code: Int) : ApiError()
 
     /** A API respondeu com sucesso, mas o conteúdo não tem a forma esperada. */
-    data object RespostaInvalida : ApiError()
+    data object InvalidResponse : ApiError()
 }
 
 /** Mensagem a mostrar ao utilizador para este erro. */
 @StringRes
-fun ApiError.mensagem(): Int = when (this) {
-    ApiError.SemLigacao -> R.string.erro_sem_ligacao
-    ApiError.NaoAutenticado -> R.string.erro_nao_autenticado
-    ApiError.SemPermissao -> R.string.erro_sem_permissao
-    ApiError.NaoEncontrado -> R.string.erro_nao_encontrado
-    ApiError.Conflito -> R.string.erro_conflito
-    is ApiError.Validacao -> R.string.erro_validacao
-    is ApiError.Servidor -> R.string.erro_servidor
-    ApiError.RespostaInvalida -> R.string.erro_resposta_invalida
+fun ApiError.message(): Int = when (this) {
+    ApiError.NoConnection -> R.string.error_no_connection
+    ApiError.Unauthorized -> R.string.error_unauthorized
+    ApiError.Forbidden -> R.string.error_forbidden
+    ApiError.NotFound -> R.string.error_not_found
+    ApiError.Conflict -> R.string.error_conflict
+    is ApiError.Validation -> R.string.error_validation
+    is ApiError.Server -> R.string.error_server
+    ApiError.InvalidResponse -> R.string.error_invalid_response
 }

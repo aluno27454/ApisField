@@ -19,8 +19,8 @@ import androidx.navigation.ui.setupWithNavController
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 import pt.uptomar.dam2026.apisfield.databinding.ActivityMainBinding
+import pt.uptomar.dam2026.apisfield.ui.about.AboutActivity
 import pt.uptomar.dam2026.apisfield.ui.auth.LoginActivity
-import pt.uptomar.dam2026.apisfield.ui.sobre.SobreActivity
 
 /**
  * Ecrã principal da app, mostrado depois do login.
@@ -41,11 +41,11 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        aplicarMargensDoSistema()
+        applySystemInsets()
 
         setSupportActionBar(binding.toolbar)
-        configurarNavegacao()
-        voltarAoLoginSeASessaoTerminar()
+        setUpNavigation()
+        returnToLoginWhenSessionEnds()
     }
 
     private val container get() = (application as ApisFieldApp).container
@@ -54,11 +54,11 @@ class MainActivity : AppCompatActivity() {
      * Quando a sessão deixa de existir, abre o login e fecha este ecrã. Cobre o "Terminar sessão"
      * e o 401 da API (token expirado), tratado no AuthInterceptor.
      */
-    private fun voltarAoLoginSeASessaoTerminar() {
+    private fun returnToLoginWhenSessionEnds() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                container.sessao.utilizador.collect { utilizador ->
-                    if (utilizador == null) {
+                container.session.user.collect { user ->
+                    if (user == null) {
                         startActivity(
                             Intent(this@MainActivity, LoginActivity::class.java)
                                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
@@ -76,23 +76,23 @@ class MainActivity : AppCompatActivity() {
      * Terminar a sessão apaga os dados guardados no telemóvel. Se houver visitas
      * que ainda não chegaram à API, a mensagem diz quantas são, porque essas perdem-se.
      */
-    private fun confirmarTerminarSessao() {
+    private fun confirmLogout() {
         lifecycleScope.launch {
-            val porEnviar = container.authRepository.registosPorEnviar()
-            val mensagem = buildString {
-                append(getString(R.string.terminar_sessao_mensagem))
-                if (porEnviar > 0) {
+            val unsentCount = container.authRepository.unsentVisitCount()
+            val message = buildString {
+                append(getString(R.string.logout_message))
+                if (unsentCount > 0) {
                     append("\n\n")
-                    val aviso = R.plurals.terminar_sessao_aviso_por_enviar
-                    append(resources.getQuantityString(aviso, porEnviar, porEnviar))
+                    val warning = R.plurals.logout_unsent_warning
+                    append(resources.getQuantityString(warning, unsentCount, unsentCount))
                 }
             }
             MaterialAlertDialogBuilder(this@MainActivity)
-                .setTitle(R.string.terminar_sessao_titulo)
-                .setMessage(mensagem)
-                .setNegativeButton(R.string.cancelar, null)
-                .setPositiveButton(R.string.terminar_sessao_confirmar) { _, _ ->
-                    lifecycleScope.launch { container.authRepository.terminarSessao() }
+                .setTitle(R.string.logout_title)
+                .setMessage(message)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.logout_confirm) { _, _ ->
+                    lifecycleScope.launch { container.authRepository.logout() }
                 }
                 .show()
         }
@@ -104,14 +104,14 @@ class MainActivity : AppCompatActivity() {
      * Os quatro separadores são destinos de topo, por isso a toolbar nunca mostra a seta de "voltar"
      * ao alternar entre eles.
      */
-    private fun configurarNavegacao() {
+    private fun setUpNavigation() {
         // O NavHostFragment é obtido pelo FragmentManager porque, com FragmentContainerView,
         // o NavController ainda não existe quando a Activity é criada.
         val navHost = supportFragmentManager.findFragmentById(R.id.navHost) as NavHostFragment
         val navController = navHost.navController
 
-        val destinosDeTopo = setOf(R.id.painel, R.id.visitas, R.id.alertas)
-        setupActionBarWithNavController(navController, AppBarConfiguration(destinosDeTopo))
+        val topLevelDestinations = setOf(R.id.dashboard, R.id.visits, R.id.alerts)
+        setupActionBarWithNavController(navController, AppBarConfiguration(topLevelDestinations))
         binding.bottomNav.setupWithNavController(navController)
     }
 
@@ -119,27 +119,27 @@ class MainActivity : AppCompatActivity() {
      * Com o ecrã de ponta a ponta (edge-to-edge), o conteúdo desenha-se por baixo das barras
      * do sistema. Aqui afastam-se a toolbar da barra de estado e a barra inferior da barra de gestos.
      */
-    private fun aplicarMargensDoSistema() {
+    private fun applySystemInsets() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
-            val barras = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            binding.toolbar.updatePadding(top = barras.top)
-            binding.bottomNav.updatePadding(bottom = barras.bottom)
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            binding.toolbar.updatePadding(top = bars.top)
+            binding.bottomNav.updatePadding(bottom = bars.bottom)
             insets
         }
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.menu_principal, menu)
+        menuInflater.inflate(R.menu.menu_main, menu)
         return true
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
-        R.id.acaoSobre -> {
-            startActivity(Intent(this, SobreActivity::class.java))
+        R.id.actionAbout -> {
+            startActivity(Intent(this, AboutActivity::class.java))
             true
         }
-        R.id.acaoTerminarSessao -> {
-            confirmarTerminarSessao()
+        R.id.actionLogout -> {
+            confirmLogout()
             true
         }
         else -> super.onOptionsItemSelected(item)

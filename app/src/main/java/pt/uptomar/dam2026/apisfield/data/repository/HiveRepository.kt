@@ -15,19 +15,19 @@ interface HiveRepository {
      * Pede a lista de colmeias à API. O administrador recebe as de todos os utilizadores.
      * Quando o pedido corre bem, a lista fica também guardada no telemóvel.
      */
-    suspend fun colmeias(): ApiResult<List<Hive>>
+    suspend fun hives(): ApiResult<List<Hive>>
 
     /**
      * Pede à API só as colmeias de um apiário. Não mexe na cache, que guarda a lista completa
-     * (ver [colmeias]).
+     * (ver [hives]).
      */
-    suspend fun colmeiasDoApiario(apiaryId: Int): ApiResult<List<Hive>>
+    suspend fun hivesOfApiary(apiaryId: Int): ApiResult<List<Hive>>
 
-    /** Pede uma colmeia à API. Se não existir ou for de outro utilizador, o erro é NaoEncontrado. */
-    suspend fun colmeia(id: Int): ApiResult<Hive>
+    /** Pede uma colmeia à API. Se não existir ou for de outro utilizador, o erro é NotFound. */
+    suspend fun hive(id: Int): ApiResult<Hive>
 
     /** Pede as leituras dos últimos 7 dias de uma colmeia. */
-    suspend fun historico(id: Int): ApiResult<HiveHistory>
+    suspend fun history(id: Int): ApiResult<HiveHistory>
 }
 
 /**
@@ -43,22 +43,22 @@ class HiveRepositoryImpl(
 
     /**
      * Se o pedido falhar, a cache fica como estava: mais vale a lista antiga do que nenhuma.
-     * Se só a gravação na cache falhar, a lista chega na mesma ([gravarNaCache]).
+     * Se só a gravação na cache falhar, a lista chega na mesma ([writeToCache]).
      */
-    override suspend fun colmeias(): ApiResult<List<Hive>> {
-        val resultado = safeApiCall { api.getHives().map { it.toDomain() } }
-        if (resultado is ApiResult.Sucesso) {
-            gravarNaCache { cache.substituirTodas(resultado.dados.map { it.toEntity() }) }
+    override suspend fun hives(): ApiResult<List<Hive>> {
+        val result = safeApiCall { api.getHives().map { it.toDomain() } }
+        if (result is ApiResult.Success) {
+            writeToCache { cache.replaceAll(result.data.map { it.toEntity() }) }
         }
-        return resultado
+        return result
     }
 
-    override suspend fun colmeiasDoApiario(apiaryId: Int): ApiResult<List<Hive>> =
+    override suspend fun hivesOfApiary(apiaryId: Int): ApiResult<List<Hive>> =
         safeApiCall { api.getHives(apiaryId).map { it.toDomain() } }
 
-    override suspend fun colmeia(id: Int): ApiResult<Hive> =
+    override suspend fun hive(id: Int): ApiResult<Hive> =
         safeApiCall { api.getHive(id).toDomain() }
 
-    override suspend fun historico(id: Int): ApiResult<HiveHistory> =
+    override suspend fun history(id: Int): ApiResult<HiveHistory> =
         safeApiCall { api.getHiveHistory(id).toDomain() }
 }

@@ -9,13 +9,13 @@
         android:id="@+id/toolbar"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="@color/escuro"
+        android:background="@color/dark"
         android:minHeight="?attr/actionBarSize"
         android:theme="@style/ThemeOverlay.ApisField.Toolbar"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:titleTextColor="@color/claro" />
+        app:titleTextColor="@color/light" />
 
     <!-- Contentor onde o Navigation Component troca os Fragments de cada separador. -->
     <androidx.fragment.app.FragmentContainerView
@@ -34,14 +34,14 @@
         android:id="@+id/bottomNav"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="@color/branco"
+        android:background="@color/white"
         app:itemActiveIndicatorStyle="@null"
-        app:itemIconTint="@color/cor_item_navegacao"
-        app:itemTextColor="@color/cor_item_navegacao"
+        app:itemIconTint="@color/nav_item_color"
+        app:itemTextColor="@color/nav_item_color"
         app:labelVisibilityMode="labeled"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:menu="@menu/menu_navegacao" />
+        app:menu="@menu/menu_navigation" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

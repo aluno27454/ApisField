@@ -17,7 +17,7 @@ import kotlin.math.pow
 /**
  * Gráfico de linha desenhado à mão, com o [Canvas] do Android: eixos, rótulos dos dias, linha e pontos.
  *
- * No XML escolhem-se a cor (`corLinha`), a unidade (`unidade`) e as casas decimais (`casasDecimais`).
+ * No XML escolhem-se a cor (`lineColor`), a unidade (`unit`) e as casas decimais (`decimals`).
  * Os dias sem dados não têm ponto, mas a linha passa por cima deles, de um dia com dados ao seguinte.
  *
  * Referência: https://developer.android.com/develop/ui/views/layout/custom-views/custom-drawing
@@ -27,47 +27,47 @@ class LineChartView @JvmOverloads constructor(
     attrs: AttributeSet? = null,
 ) : View(context, attrs) {
 
-    private var leituras: List<SensorReading> = emptyList()
-    private var escala: ChartScale? = null
+    private var readings: List<SensorReading> = emptyList()
+    private var scale: ChartScale? = null
 
-    private var unidade = ""
-    private var casasDecimais = 0
+    private var unit = ""
+    private var decimals = 0
 
     // Os objetos de desenho criam-se uma vez: o onDraw pode correr dezenas de vezes por segundo e
     // criá-los lá obrigaria o sistema a estar sempre a limpar memória.
-    private val pincelGrelha = Paint().apply {
-        color = ContextCompat.getColor(context, R.color.borda)
+    private val gridPaint = Paint().apply {
+        color = ContextCompat.getColor(context, R.color.border)
         strokeWidth = dp(1f)
     }
-    private val pincelTexto = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = ContextCompat.getColor(context, R.color.medio)
+    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = ContextCompat.getColor(context, R.color.medium)
         // Em sp, para respeitar o tamanho de letra escolhido no telemóvel.
         textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 11f, resources.displayMetrics)
     }
-    private val pincelLinha = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = dp(2.5f)
         strokeJoin = Paint.Join.ROUND
         strokeCap = Paint.Cap.ROUND
     }
-    private val pincelPonto = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val caminho = Path()
+    private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val path = Path()
 
     init {
         context.withStyledAttributes(attrs, R.styleable.LineChartView) {
-            val cor = getColor(R.styleable.LineChartView_corLinha, ContextCompat.getColor(context, R.color.mel))
-            pincelLinha.color = cor
-            pincelPonto.color = cor
-            unidade = getString(R.styleable.LineChartView_unidade).orEmpty()
-            casasDecimais = getInt(R.styleable.LineChartView_casasDecimais, 0)
+            val color = getColor(R.styleable.LineChartView_lineColor, ContextCompat.getColor(context, R.color.honey))
+            linePaint.color = color
+            dotPaint.color = color
+            unit = getString(R.styleable.LineChartView_unit).orEmpty()
+            decimals = getInt(R.styleable.LineChartView_decimals, 0)
         }
     }
 
-    /** Mostra [novas] leituras, por ordem de dia. */
-    fun mostrar(novas: List<SensorReading>) {
-        leituras = novas
+    /** Mostra as leituras [newReadings], por ordem de dia. */
+    fun show(newReadings: List<SensorReading>) {
+        readings = newReadings
         // O passo mínimo das marcas acompanha as casas decimais (0,1 com uma casa), para não se repetirem.
-        escala = ChartScale.de(novas.map { it.value }, passoMinimo = 10.0.pow(-casasDecimais))
+        scale = ChartScale.of(newReadings.map { it.value }, minStep = 10.0.pow(-decimals))
         invalidate() // pede ao sistema que volte a chamar o onDraw
     }
 
@@ -75,73 +75,73 @@ class LineChartView @JvmOverloads constructor(
      * Texto com todos os valores (ex.: "Seg 34,8 °C, Ter sem dados"), para o leitor de ecrã:
      * um desenho no Canvas não lhe diz nada.
      */
-    fun resumo(): String = leituras.joinToString(", ") { leitura ->
-        val valor = leitura.value
-        val texto = if (valor == null) context.getString(R.string.grafico_sem_dados) else "${formatar(valor)} $unidade"
-        "${leitura.label} $texto"
+    fun summary(): String = readings.joinToString(", ") { reading ->
+        val value = reading.value
+        val text = if (value == null) context.getString(R.string.chart_no_data) else "${formatValue(value)} $unit"
+        "${reading.label} $text"
     }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        val escala = escala ?: return
+        val scale = scale ?: return
 
         // Retângulo da linha: o que sobra depois dos valores (à esquerda), da unidade (em cima)
         // e dos dias (em baixo).
-        val alturaTexto = pincelTexto.fontSpacing
-        val marcas = escala.marcas
-        val larguraValores = marcas.maxOf { pincelTexto.measureText(formatar(it)) }
-        val esquerda = paddingLeft + larguraValores + dp(8f)
+        val textHeight = textPaint.fontSpacing
+        val ticks = scale.ticks
+        val valuesWidth = ticks.maxOf { textPaint.measureText(formatValue(it)) }
+        val chartLeft = paddingLeft + valuesWidth + dp(8f)
         // Metade de um rótulo fica para cada lado do ponto, por isso o último dia precisa de espaço.
-        val direita = width - paddingRight - dp(16f)
-        val topo = paddingTop + alturaTexto * 2f
-        val fundo = height - paddingBottom - alturaTexto * 1.5f
+        val chartRight = width - paddingRight - dp(16f)
+        val chartTop = paddingTop + textHeight * 2f
+        val chartBottom = height - paddingBottom - textHeight * 1.5f
 
         // Conversão de valores em píxeis. No Canvas o y cresce para baixo: o valor mais alto
         // (fração 1) tem de ficar no topo, que é o y mais pequeno.
-        fun y(valor: Double) = fundo - escala.fracao(valor) * (fundo - topo)
+        fun y(value: Double) = chartBottom - scale.fraction(value) * (chartBottom - chartTop)
 
         // O primeiro e o último dia ficam um pouco para dentro das bordas.
-        val inicio = esquerda + dp(12f)
-        fun x(dia: Int) = inicio + ChartScale.posicaoDia(dia, leituras.size) * (direita - inicio)
+        val firstDayX = chartLeft + dp(12f)
+        fun x(day: Int) = firstDayX + ChartScale.dayPosition(day, readings.size) * (chartRight - firstDayX)
 
-        desenharEixos(canvas, marcas, esquerda, direita, ::y)
-        desenharDias(canvas, ::x)
-        desenharLinha(canvas, ::x, ::y)
+        drawAxes(canvas, ticks, chartLeft, chartRight, ::y)
+        drawDays(canvas, ::x)
+        drawSeries(canvas, ::x, ::y)
     }
 
-    private fun desenharEixos(canvas: Canvas, marcas: List<Double>, esquerda: Float, direita: Float, y: (Double) -> Float) {
-        pincelTexto.textAlign = Paint.Align.LEFT
-        canvas.drawText(unidade, paddingLeft.toFloat(), paddingTop - pincelTexto.ascent(), pincelTexto)
+    private fun drawAxes(canvas: Canvas, ticks: List<Double>, chartLeft: Float, chartRight: Float, y: (Double) -> Float) {
+        textPaint.textAlign = Paint.Align.LEFT
+        canvas.drawText(unit, paddingLeft.toFloat(), paddingTop - textPaint.ascent(), textPaint)
 
-        pincelTexto.textAlign = Paint.Align.RIGHT
+        textPaint.textAlign = Paint.Align.RIGHT
         // Desloca o texto para ficar centrado na linha; o drawText usa a linha de base, e não o meio.
-        val centrar = -(pincelTexto.ascent() + pincelTexto.descent()) / 2
-        marcas.forEach { marca ->
-            canvas.drawLine(esquerda, y(marca), direita, y(marca), pincelGrelha)
-            canvas.drawText(formatar(marca), esquerda - dp(8f), y(marca) + centrar, pincelTexto)
+        val centerOffset = -(textPaint.ascent() + textPaint.descent()) / 2
+        ticks.forEach { tick ->
+            canvas.drawLine(chartLeft, y(tick), chartRight, y(tick), gridPaint)
+            canvas.drawText(formatValue(tick), chartLeft - dp(8f), y(tick) + centerOffset, textPaint)
         }
     }
 
-    private fun desenharDias(canvas: Canvas, x: (Int) -> Float) {
-        pincelTexto.textAlign = Paint.Align.CENTER
-        val base = height - paddingBottom - pincelTexto.descent()
-        leituras.forEachIndexed { dia, leitura -> canvas.drawText(leitura.label, x(dia), base, pincelTexto) }
+    private fun drawDays(canvas: Canvas, x: (Int) -> Float) {
+        textPaint.textAlign = Paint.Align.CENTER
+        val baseline = height - paddingBottom - textPaint.descent()
+        readings.forEachIndexed { day, reading -> canvas.drawText(reading.label, x(day), baseline, textPaint) }
     }
 
-    private fun desenharLinha(canvas: Canvas, x: (Int) -> Float, y: (Double) -> Float) {
-        caminho.rewind()
-        leituras.forEachIndexed { dia, leitura ->
-            val valor = leitura.value ?: return@forEachIndexed // sem dados: segue para o próximo dia
-            if (caminho.isEmpty) caminho.moveTo(x(dia), y(valor)) else caminho.lineTo(x(dia), y(valor))
+    private fun drawSeries(canvas: Canvas, x: (Int) -> Float, y: (Double) -> Float) {
+        path.rewind()
+        readings.forEachIndexed { day, reading ->
+            val value = reading.value ?: return@forEachIndexed // sem dados: segue para o próximo dia
+            if (path.isEmpty) path.moveTo(x(day), y(value)) else path.lineTo(x(day), y(value))
         }
-        canvas.drawPath(caminho, pincelLinha)
+        canvas.drawPath(path, linePaint)
 
-        leituras.forEachIndexed { dia, leitura ->
-            leitura.value?.let { canvas.drawCircle(x(dia), y(it), dp(4f), pincelPonto) }
+        readings.forEachIndexed { day, reading ->
+            reading.value?.let { canvas.drawCircle(x(day), y(it), dp(4f), dotPaint) }
         }
     }
 
-    private fun formatar(valor: Double) = String.format(Locale.getDefault(), "%.${casasDecimais}f", valor)
+    private fun formatValue(value: Double) = String.format(Locale.getDefault(), "%.${decimals}f", value)
 
-    private fun dp(valor: Float) = valor * resources.displayMetrics.density
+    private fun dp(value: Float) = value * resources.displayMetrics.density
 }

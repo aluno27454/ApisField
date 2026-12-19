@@ -20,7 +20,7 @@ import pt.uptomar.dam2026.apisfield.data.remote.ApiResult
 import pt.uptomar.dam2026.apisfield.data.repository.AuthRepository
 import pt.uptomar.dam2026.apisfield.domain.model.Role
 import pt.uptomar.dam2026.apisfield.domain.model.User
-import pt.uptomar.dam2026.apisfield.ui.common.Texto
+import pt.uptomar.dam2026.apisfield.ui.common.UiText
 
 /**
  * Testes do [LoginViewModel] com um repositório falso, sem rede.
@@ -32,102 +32,102 @@ import pt.uptomar.dam2026.apisfield.ui.common.Texto
 @OptIn(ExperimentalCoroutinesApi::class)
 class LoginViewModelTest {
 
-    /** Repositório falso: devolve o [resultado] escolhido pelo teste e conta as chamadas. */
-    private class AuthFalso(var resultado: ApiResult<User>) : AuthRepository {
-        var chamadas = 0
+    /** Repositório falso: devolve o [result] escolhido pelo teste e conta as chamadas. */
+    private class FakeAuth(var result: ApiResult<User>) : AuthRepository {
+        var calls = 0
         override suspend fun login(email: String, password: String): ApiResult<User> {
-            chamadas++
-            return resultado
+            calls++
+            return result
         }
-        override suspend fun registar(nome: String, email: String, password: String) = resultado
-        override suspend fun registosPorEnviar() = 0
-        override suspend fun terminarSessao() = Unit
+        override suspend fun register(name: String, email: String, password: String) = result
+        override suspend fun unsentVisitCount() = 0
+        override suspend fun logout() = Unit
     }
 
     private val dispatcher = StandardTestDispatcher()
     private val andre = User(1, "André", "andre@apisfield.pt", Role.USER)
 
     @Before
-    fun preparar() = Dispatchers.setMain(dispatcher)
+    fun setUp() = Dispatchers.setMain(dispatcher)
 
     @After
-    fun terminar() = Dispatchers.resetMain()
+    fun tearDown() = Dispatchers.resetMain()
 
     @Test
-    fun camposInvalidosNaoChegamAFazerOPedido() = runTest(dispatcher) {
-        val auth = AuthFalso(ApiResult.Sucesso(andre))
+    fun invalidFieldsDoNotSendTheRequest() = runTest(dispatcher) {
+        val auth = FakeAuth(ApiResult.Success(andre))
         val vm = LoginViewModel(auth)
 
-        vm.entrar("nao-e-email", "")
+        vm.login("nao-e-email", "")
         advanceUntilIdle()
 
-        assertEquals(0, auth.chamadas)
-        assertEquals(setOf(Campo.EMAIL, Campo.PASSWORD), vm.estado.value.erros.keys)
+        assertEquals(0, auth.calls)
+        assertEquals(setOf(Field.EMAIL, Field.PASSWORD), vm.state.value.errors.keys)
     }
 
     @Test
-    fun duranteOPedidoFicaAEnviarEDepoisConcluido() = runTest(dispatcher) {
-        val vm = LoginViewModel(AuthFalso(ApiResult.Sucesso(andre)))
+    fun isSubmittingDuringTheRequestAndThenDone() = runTest(dispatcher) {
+        val vm = LoginViewModel(FakeAuth(ApiResult.Success(andre)))
 
-        vm.entrar("andre@apisfield.pt", "Abelha2026!")
-        assertTrue(vm.estado.value.aEnviar) // o pedido ainda não correu
+        vm.login("andre@apisfield.pt", "Abelha2026!")
+        assertTrue(vm.state.value.isSubmitting) // o pedido ainda não correu
 
         advanceUntilIdle()
-        assertFalse(vm.estado.value.aEnviar)
-        assertTrue(vm.estado.value.concluido)
+        assertFalse(vm.state.value.isSubmitting)
+        assertTrue(vm.state.value.isDone)
     }
 
     @Test
-    fun toqueRepetidoNoBotaoSoFazUmPedido() = runTest(dispatcher) {
-        val auth = AuthFalso(ApiResult.Sucesso(andre))
+    fun repeatedButtonTapsSendOnlyOneRequest() = runTest(dispatcher) {
+        val auth = FakeAuth(ApiResult.Success(andre))
         val vm = LoginViewModel(auth)
 
-        vm.entrar("andre@apisfield.pt", "Abelha2026!")
-        vm.entrar("andre@apisfield.pt", "Abelha2026!")
+        vm.login("andre@apisfield.pt", "Abelha2026!")
+        vm.login("andre@apisfield.pt", "Abelha2026!")
         advanceUntilIdle()
 
-        assertEquals(1, auth.chamadas)
+        assertEquals(1, auth.calls)
     }
 
     @Test
-    fun credenciaisErradasMostramMensagemDeLogin() = runTest(dispatcher) {
-        val vm = LoginViewModel(AuthFalso(ApiResult.Falha(ApiError.NaoAutenticado)))
+    fun wrongCredentialsShowTheLoginMessage() = runTest(dispatcher) {
+        val vm = LoginViewModel(FakeAuth(ApiResult.Failure(ApiError.Unauthorized)))
 
-        vm.entrar("andre@apisfield.pt", "errada")
+        vm.login("andre@apisfield.pt", "errada")
         advanceUntilIdle()
 
-        assertEquals(Texto.Recurso(R.string.login_erro_credenciais), vm.estado.value.mensagem)
-        assertFalse(vm.estado.value.concluido)
+        assertEquals(UiText.Resource(R.string.login_error_credentials), vm.state.value.message)
+        assertFalse(vm.state.value.isDone)
     }
 
     @Test
-    fun semRedeMostraMensagemDeSemLigacao() = runTest(dispatcher) {
-        val vm = LoginViewModel(AuthFalso(ApiResult.Falha(ApiError.SemLigacao)))
+    fun noNetworkShowsTheNoConnectionMessage() = runTest(dispatcher) {
+        val vm = LoginViewModel(FakeAuth(ApiResult.Failure(ApiError.NoConnection)))
 
-        vm.entrar("andre@apisfield.pt", "Abelha2026!")
+        vm.login("andre@apisfield.pt", "Abelha2026!")
         advanceUntilIdle()
 
-        assertEquals(Texto.Recurso(R.string.erro_sem_ligacao), vm.estado.value.mensagem)
+        assertEquals(UiText.Resource(R.string.error_no_connection), vm.state.value.message)
     }
 
     @Test
-    fun errosDaApiPorCampoAparecemNoCampoCerto() = runTest(dispatcher) {
-        val erro = ApiError.Validacao(mapOf("email" to listOf("O email não é válido.")))
-        val vm = LoginViewModel(AuthFalso(ApiResult.Falha(erro)))
+    fun apiFieldErrorsAppearInTheRightField() = runTest(dispatcher) {
+        val error = ApiError.Validation(mapOf("email" to listOf("O email não é válido.")))
+        val vm = LoginViewModel(FakeAuth(ApiResult.Failure(error)))
 
-        vm.entrar("andre@apisfield.pt", "Abelha2026!")
+        vm.login("andre@apisfield.pt", "Abelha2026!")
         advanceUntilIdle()
 
-        assertEquals(Texto.Literal("O email não é válido."), vm.estado.value.erros[Campo.EMAIL])
+        assertEquals(UiText.Literal("O email não é válido."), vm.state.value.errors[Field.EMAIL])
     }
 
     @Test
-    fun escreverNoCampoLimpaOErro() = runTest(dispatcher) {
-        val vm = LoginViewModel(AuthFalso(ApiResult.Sucesso(andre)))
-        vm.entrar("", "x")
+    fun typingInTheFieldClearsTheError() = runTest(dispatcher) {
+        val vm = LoginViewModel(FakeAuth(ApiResult.Success(andre)))
+        vm.login("", "x")
 
-        vm.limparErro(Campo.EMAIL)
+        vm.clearError(Field.EMAIL)
 
-        assertNull(vm.estado.value.erros[Campo.EMAIL])
+        assertNull(vm.state.value.errors[Field.EMAIL])
     }
 }

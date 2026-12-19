@@ -16,7 +16,7 @@ import pt.uptomar.dam2026.apisfield.BuildConfig
  * O Room gera, durante a compilação (com o KSP), o código SQL de cada DAO e verifica as consultas:
  * um erro numa `@Query` aparece ao compilar, e não só quando a app corre.
  *
- * `exportSchema = false` porque ainda não há migrações (ver [criar]).
+ * `exportSchema = false` porque ainda não há migrações (ver [create]).
  *
  * Versões: 1, colmeias e visitas; 2, apiários e o apiário de cada colmeia (issue #47).
  *
@@ -30,12 +30,12 @@ import pt.uptomar.dam2026.apisfield.BuildConfig
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
 
-    abstract fun apiarios(): ApiaryDao
-    abstract fun colmeias(): HiveDao
-    abstract fun visitas(): VisitDao
+    abstract fun apiaries(): ApiaryDao
+    abstract fun hives(): HiveDao
+    abstract fun visits(): VisitDao
 
     companion object {
-        private const val NOME = "apisfield.db"
+        private const val NAME = "apisfield.db"
 
         /**
          * Abre (ou cria) a base de dados. Deve existir uma só instância na app: é o AppContainer
@@ -46,8 +46,8 @@ abstract class AppDatabase : RoomDatabase() {
          * desenvolvimento não faz mal). Em release isso nunca acontece em silêncio: antes de
          * publicar uma alteração às tabelas é preciso escrever a migração.
          */
-        fun criar(context: Context): AppDatabase {
-            val builder = Room.databaseBuilder(context, AppDatabase::class.java, NOME)
+        fun create(context: Context): AppDatabase {
+            val builder = Room.databaseBuilder(context, AppDatabase::class.java, NAME)
             if (BuildConfig.DEBUG) builder.fallbackToDestructiveMigration(dropAllTables = true)
             return builder.build()
         }

@@ -11,74 +11,74 @@ import kotlin.math.pow
  * Não conhece píxeis nem o Canvas, por isso pode ser testada sem Android; é a [LineChartView]
  * que multiplica a fração pela altura disponível.
  *
- * @property marcas valores das linhas horizontais do eixo, de baixo para cima. São números
+ * @property ticks valores das linhas horizontais do eixo, de baixo para cima. São números
  * "redondos" (múltiplos de 1, 2 ou 5 × 10ⁿ), e a escala vai da primeira à última.
  */
-data class ChartScale(val marcas: List<Double>) {
+data class ChartScale(val ticks: List<Double>) {
 
     /** Valor no fundo do gráfico. */
-    val min: Double get() = marcas.first()
+    val min: Double get() = ticks.first()
 
     /** Valor no topo do gráfico. */
-    val max: Double get() = marcas.last()
+    val max: Double get() = ticks.last()
 
-    /** Posição de [valor] na altura do gráfico: 0 é o fundo e 1 é o topo. */
-    fun fracao(valor: Double): Float = ((valor - min) / (max - min)).toFloat()
+    /** Posição de [value] na altura do gráfico: 0 é o fundo e 1 é o topo. */
+    fun fraction(value: Double): Float = ((value - min) / (max - min)).toFloat()
 
     companion object {
         /** Margem acima do máximo e abaixo do mínimo, em fração da amplitude. */
-        private const val MARGEM = 0.1
+        private const val MARGIN = 0.1
 
         /** Número de intervalos pretendido entre as marcas; o arredondamento pode dar mais um ou dois. */
-        private const val INTERVALOS = 4
+        private const val INTERVALS = 4
 
         /** Folga para os erros de arredondamento dos `Double` (ex.: 35,0 / 0,1 = 349,99999...). */
-        private const val FOLGA = 1e-9
+        private const val TOLERANCE = 1e-9
 
         /**
-         * Escala para [valores], ignorando os dias sem dados (null).
+         * Escala para [values], ignorando os dias sem dados (null).
          *
          * A escala não começa em zero: entre 34 e 36 °C a variação é que interessa, e a partir
          * do zero a linha pareceria plana.
          *
-         * @param passoMinimo a menor distância entre marcas. Deve corresponder às casas decimais
+         * @param minStep a menor distância entre marcas. Deve corresponder às casas decimais
          * mostradas (0,1 para uma casa): com um passo menor, duas marcas arredondadas dariam o
          * mesmo texto (ex.: "35,1" duas vezes).
          * @return null se não houver nenhum valor para desenhar.
          */
-        fun de(valores: List<Double?>, passoMinimo: Double = 1.0): ChartScale? {
-            val comDados = valores.filterNotNull()
-            if (comDados.isEmpty()) return null
+        fun of(values: List<Double?>, minStep: Double = 1.0): ChartScale? {
+            val withData = values.filterNotNull()
+            if (withData.isEmpty()) return null
 
-            val min = comDados.min()
-            val max = comDados.max()
+            val min = withData.min()
+            val max = withData.max()
 
             // Com os valores todos iguais não há amplitude: uma marca para cada lado e a linha fica a meio.
-            if (max == min) return ChartScale(listOf(min - passoMinimo, min, min + passoMinimo))
+            if (max == min) return ChartScale(listOf(min - minStep, min, min + minStep))
 
-            val margem = (max - min) * MARGEM
-            val passo = maxOf(passoRedondo((max - min + 2 * margem) / INTERVALOS), passoMinimo)
+            val margin = (max - min) * MARGIN
+            val step = maxOf(roundStep((max - min + 2 * margin) / INTERVALS), minStep)
 
             // As marcas são múltiplos inteiros do passo, para não acumularem erros de arredondamento.
-            val primeira = floor((min - margem) / passo + FOLGA).toLong()
-            val ultima = ceil((max + margem) / passo - FOLGA).toLong()
-            return ChartScale((primeira..ultima).map { it * passo })
+            val first = floor((min - margin) / step + TOLERANCE).toLong()
+            val last = ceil((max + margin) / step - TOLERANCE).toLong()
+            return ChartScale((first..last).map { it * step })
         }
 
-        /** O menor valor 1, 2 ou 5 × 10ⁿ que não é inferior a [bruto] (ex.: 3 → 5, 9 → 10, 0,03 → 0,05). */
-        internal fun passoRedondo(bruto: Double): Double {
-            val potencia = 10.0.pow(floor(log10(bruto)))
-            val fator = bruto / potencia
-            return potencia * when {
-                fator <= 1 + FOLGA -> 1.0
-                fator <= 2 + FOLGA -> 2.0
-                fator <= 5 + FOLGA -> 5.0
+        /** O menor valor 1, 2 ou 5 × 10ⁿ que não é inferior a [raw] (ex.: 3 → 5, 9 → 10, 0,03 → 0,05). */
+        internal fun roundStep(raw: Double): Double {
+            val power = 10.0.pow(floor(log10(raw)))
+            val factor = raw / power
+            return power * when {
+                factor <= 1 + TOLERANCE -> 1.0
+                factor <= 2 + TOLERANCE -> 2.0
+                factor <= 5 + TOLERANCE -> 5.0
                 else -> 10.0
             }
         }
 
-        /** Posição horizontal do dia [indice] em [total] dias: 0 é a esquerda e 1 é a direita. */
-        fun posicaoDia(indice: Int, total: Int): Float =
-            if (total <= 1) 0.5f else indice.toFloat() / (total - 1)
+        /** Posição horizontal do dia [index] em [total] dias: 0 é a esquerda e 1 é a direita. */
+        fun dayPosition(index: Int, total: Int): Float =
+            if (total <= 1) 0.5f else index.toFloat() / (total - 1)
     }
 }

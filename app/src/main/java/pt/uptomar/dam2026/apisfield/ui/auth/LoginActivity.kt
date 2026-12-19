@@ -37,8 +37,8 @@ class LoginActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if ((application as ApisFieldApp).container.sessao.utilizador.value != null) {
-            abrirEcraPrincipal()
+        if ((application as ApisFieldApp).container.session.user.value != null) {
+            openMainScreen()
             finish()
             return
         }
@@ -46,44 +46,44 @@ class LoginActivity : AppCompatActivity() {
         enableEdgeToEdge()
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        aplicarMargensDoSistema()
+        applySystemInsets()
 
-        binding.btnEntrar.setOnClickListener { entrar() }
+        binding.btnLogin.setOnClickListener { login() }
         // "Concluído" no teclado, no campo da palavra-passe, faz o mesmo que o botão.
-        binding.etPassword.setOnEditorActionListener { _, acao, _ ->
-            if (acao == EditorInfo.IME_ACTION_DONE) entrar()
-            acao == EditorInfo.IME_ACTION_DONE
+        binding.etPassword.setOnEditorActionListener { _, action, _ ->
+            if (action == EditorInfo.IME_ACTION_DONE) login()
+            action == EditorInfo.IME_ACTION_DONE
         }
-        binding.btnCriarConta.setOnClickListener { startActivity(Intent(this, RegistoActivity::class.java)) }
-        limparErroAoEscrever(binding.etEmail, Campo.EMAIL)
-        limparErroAoEscrever(binding.etPassword, Campo.PASSWORD)
+        binding.btnCreateAccount.setOnClickListener { startActivity(Intent(this, RegisterActivity::class.java)) }
+        clearErrorOnTyping(binding.etEmail, Field.EMAIL)
+        clearErrorOnTyping(binding.etPassword, Field.PASSWORD)
 
-        observarEstado()
+        observeState()
     }
 
-    private fun entrar() = vm.entrar(binding.etEmail.text.toString(), binding.etPassword.text.toString())
+    private fun login() = vm.login(binding.etEmail.text.toString(), binding.etPassword.text.toString())
 
     /**
      * Quando o utilizador volta a escrever num campo com erro, o erro desaparece.
      * Só conta se o campo tiver o foco: ao rodar o ecrã, o Android repõe o texto sozinho e isso
      * não deve apagar os erros.
      */
-    private fun limparErroAoEscrever(campo: TextInputEditText, qual: Campo) {
-        campo.doAfterTextChanged { if (campo.hasFocus()) vm.limparErro(qual) }
+    private fun clearErrorOnTyping(input: TextInputEditText, field: Field) {
+        input.doAfterTextChanged { if (input.hasFocus()) vm.clearError(field) }
     }
 
     /** Desenha cada novo estado enquanto o ecrã está visível (STARTED). */
-    private fun observarEstado() {
+    private fun observeState() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                vm.estado.collect { estado ->
-                    mostrarEstado(
-                        estado,
-                        mapOf(Campo.EMAIL to binding.tilEmail, Campo.PASSWORD to binding.tilPassword),
-                        binding.tvMensagem, binding.btnEntrar, binding.progresso,
+                vm.state.collect { state ->
+                    showState(
+                        state,
+                        mapOf(Field.EMAIL to binding.tilEmail, Field.PASSWORD to binding.tilPassword),
+                        binding.tvMessage, binding.btnLogin, binding.progress,
                     )
-                    if (estado.concluido) {
-                        abrirEcraPrincipal()
+                    if (state.isDone) {
+                        openMainScreen()
                         finish()
                     }
                 }
@@ -92,7 +92,7 @@ class LoginActivity : AppCompatActivity() {
     }
 
     /** Afasta o conteúdo das barras do sistema e do teclado (ecrã de ponta a ponta). */
-    private fun aplicarMargensDoSistema() {
+    private fun applySystemInsets() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
             val m = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
             v.updatePadding(left = m.left, top = m.top, right = m.right, bottom = m.bottom)

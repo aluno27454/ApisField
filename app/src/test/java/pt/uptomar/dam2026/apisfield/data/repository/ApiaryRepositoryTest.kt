@@ -26,92 +26,92 @@ import pt.uptomar.dam2026.apisfield.domain.model.HiveStatus
 class ApiaryRepositoryTest {
 
     /**
-     * [ApiaryDao] em memória: guarda a última lista recebida em [apiarios].
-     * Com [falhar], a gravação lança uma exceção, como o Room com o disco cheio.
+     * [ApiaryDao] em memória: guarda a última lista recebida em [apiaries].
+     * Com [shouldFail], a gravação lança uma exceção, como o Room com o disco cheio.
      */
-    private class ApiaryDaoFalso : ApiaryDao() {
-        val apiarios = MutableStateFlow(emptyList<ApiaryEntity>())
-        var falhar = false
-        override fun observarTodos(): Flow<List<ApiaryEntity>> = apiarios
-        override suspend fun apagarTodos() { apiarios.value = emptyList() }
-        override suspend fun inserir(apiarios: List<ApiaryEntity>) {
-            check(!falhar) { "disco cheio" }
-            this.apiarios.value += apiarios
+    private class FakeApiaryDao : ApiaryDao() {
+        val apiaries = MutableStateFlow(emptyList<ApiaryEntity>())
+        var shouldFail = false
+        override fun observeAll(): Flow<List<ApiaryEntity>> = apiaries
+        override suspend fun deleteAll() { apiaries.value = emptyList() }
+        override suspend fun insert(apiaries: List<ApiaryEntity>) {
+            check(!shouldFail) { "disco cheio" }
+            this.apiaries.value += apiaries
         }
     }
 
-    private val servidor = MockWebServer()
-    private val cache = ApiaryDaoFalso()
-    private lateinit var repositorio: ApiaryRepository
+    private val server = MockWebServer()
+    private val cache = FakeApiaryDao()
+    private lateinit var repository: ApiaryRepository
 
     @Before
-    fun preparar() {
-        servidor.start()
-        repositorio = ApiaryRepositoryImpl(
-            createApiService(servidor.url("/").toString(), tokenProvider = { "t" }, registarPedidos = false),
+    fun setUp() {
+        server.start()
+        repository = ApiaryRepositoryImpl(
+            createApiService(server.url("/").toString(), tokenProvider = { "t" }, logRequests = false),
             cache,
         )
     }
 
     @After
-    fun terminar() = servidor.shutdown()
+    fun tearDown() = server.shutdown()
 
     @Test
-    fun converteOsApiariosParaODominio() = runTest {
-        servidor.enqueue(MockResponse().setBody(DOIS_APIARIOS))
+    fun convertsApiariesToDomain() = runTest {
+        server.enqueue(MockResponse().setBody(TWO_APIARIES))
 
-        val apiarios = (repositorio.apiarios() as ApiResult.Sucesso).dados
+        val apiaries = (repository.apiaries() as ApiResult.Success).data
 
-        val paialvo = apiarios.first()
+        val paialvo = apiaries.first()
         assertEquals("Apiário de Paialvo", paialvo.name)
         assertEquals("Paialvo", paialvo.label)
         assertEquals(39.5718, paialvo.latitude, 0.0)
         assertEquals(2, paialvo.hiveCount)
         assertEquals(HiveStatus.DANGER, paialvo.status)
-        assertEquals("/api/apiaries", servidor.takeRequest().path)
+        assertEquals("/api/apiaries", server.takeRequest().path)
     }
 
     @Test
-    fun umApiarioSemColmeiasNaoTemEstado() = runTest {
-        servidor.enqueue(MockResponse().setBody(DOIS_APIARIOS))
+    fun apiaryWithoutHivesHasNoStatus() = runTest {
+        server.enqueue(MockResponse().setBody(TWO_APIARIES))
 
-        val vazio = (repositorio.apiarios() as ApiResult.Sucesso).dados.last()
+        val empty = (repository.apiaries() as ApiResult.Success).data.last()
 
-        assertEquals(0, vazio.hiveCount)
-        assertNull(vazio.status)
+        assertEquals(0, empty.hiveCount)
+        assertNull(empty.status)
     }
 
     @Test
-    fun guardaNaCacheALista() = runTest {
-        servidor.enqueue(MockResponse().setBody(DOIS_APIARIOS))
+    fun savesTheListInTheCache() = runTest {
+        server.enqueue(MockResponse().setBody(TWO_APIARIES))
 
-        val apiarios = (repositorio.apiarios() as ApiResult.Sucesso).dados
+        val apiaries = (repository.apiaries() as ApiResult.Success).data
 
-        assertEquals(apiarios, cache.apiarios.value.map { it.toDomain() })
+        assertEquals(apiaries, cache.apiaries.value.map { it.toDomain() })
     }
 
     @Test
-    fun seOPedidoFalharACacheFicaComoEstava() = runTest {
-        servidor.enqueue(MockResponse().setBody(DOIS_APIARIOS))
-        repositorio.apiarios()
-        servidor.enqueue(MockResponse().setResponseCode(500))
+    fun cacheIsUntouchedWhenTheRequestFails() = runTest {
+        server.enqueue(MockResponse().setBody(TWO_APIARIES))
+        repository.apiaries()
+        server.enqueue(MockResponse().setResponseCode(500))
 
-        assertEquals(ApiResult.Falha(ApiError.Servidor(500)), repositorio.apiarios())
-        assertEquals(2, cache.apiarios.value.size)
+        assertEquals(ApiResult.Failure(ApiError.Server(500)), repository.apiaries())
+        assertEquals(2, cache.apiaries.value.size)
     }
 
     @Test
-    fun seAGravacaoNaCacheFalharAListaChegaNaMesma() = runTest {
-        cache.falhar = true
-        servidor.enqueue(MockResponse().setBody(DOIS_APIARIOS))
+    fun listStillArrivesWhenCacheWriteFails() = runTest {
+        cache.shouldFail = true
+        server.enqueue(MockResponse().setBody(TWO_APIARIES))
 
-        val resultado = repositorio.apiarios()
+        val result = repository.apiaries()
 
-        assertEquals(2, (resultado as ApiResult.Sucesso).dados.size)
+        assertEquals(2, (result as ApiResult.Success).data.size)
     }
 
     private companion object {
-        const val DOIS_APIARIOS = """[
+        const val TWO_APIARIES = """[
             {"id":2,"name":"Apiário de Paialvo","label":"Paialvo","latitude":39.5718,"longitude":-8.4689,
              "ownerId":2,"hiveCount":2,"status":"danger"},
             {"id":4,"name":"Apiário Novo","label":"","latitude":39.6,"longitude":-8.4,

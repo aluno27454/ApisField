@@ -2,174 +2,174 @@
     <string name="app_name">ApisField</string>
 
     <!-- Separadores da barra inferior -->
-    <string name="separador_painel">Painel</string>
-    <string name="separador_visitas">Visitas</string>
-    <string name="separador_alertas">Alertas</string>
+    <string name="tab_dashboard">Painel</string>
+    <string name="tab_visits">Visitas</string>
+    <string name="tab_alerts">Alertas</string>
 
     <!-- Menu da barra superior -->
-    <string name="menu_sobre">Sobre</string>
-    <string name="menu_terminar_sessao">Terminar sessão</string>
+    <string name="menu_about">Sobre</string>
+    <string name="menu_logout">Terminar sessão</string>
 
     <!-- Login e registo -->
-    <string name="login_subtitulo">Acompanha as tuas colmeias no campo.</string>
-    <string name="campo_email">Email</string>
-    <string name="campo_password">Palavra-passe</string>
-    <string name="campo_nome">Nome</string>
-    <string name="campo_confirmacao">Confirmar palavra-passe</string>
-    <string name="login_entrar">Entrar</string>
-    <string name="login_sem_conta">Ainda não tens conta?</string>
-    <string name="login_criar_conta">Criar conta</string>
-    <string name="login_erro_credenciais">Email ou palavra-passe errados.</string>
-    <string name="registo_titulo">Criar conta</string>
-    <string name="registo_criar">Criar conta</string>
-    <string name="registo_erro_email_em_uso">Este email já tem conta. Inicia sessão.</string>
-    <string name="registo_ajuda_password">Pelo menos 8 caracteres, com letras e números.</string>
-    <string name="campo_obrigatorio">Preenche este campo.</string>
-    <string name="campo_email_invalido">Escreve um email válido.</string>
-    <string name="campo_password_fraca">Pelo menos 8 caracteres, com letras e números.</string>
-    <string name="campo_nome_tamanho">O nome tem de ter entre 2 e 60 caracteres.</string>
-    <string name="campo_confirmacao_diferente">As palavras-passe não são iguais.</string>
-    <string name="a_enviar">A enviar…</string>
+    <string name="login_subtitle">Acompanha as tuas colmeias no campo.</string>
+    <string name="field_email">Email</string>
+    <string name="field_password">Palavra-passe</string>
+    <string name="field_name">Nome</string>
+    <string name="field_confirmation">Confirmar palavra-passe</string>
+    <string name="login_submit">Entrar</string>
+    <string name="login_no_account">Ainda não tens conta?</string>
+    <string name="login_create_account">Criar conta</string>
+    <string name="login_error_credentials">Email ou palavra-passe errados.</string>
+    <string name="register_title">Criar conta</string>
+    <string name="register_submit">Criar conta</string>
+    <string name="register_error_email_in_use">Este email já tem conta. Inicia sessão.</string>
+    <string name="register_password_help">Pelo menos 8 caracteres, com letras e números.</string>
+    <string name="field_required">Preenche este campo.</string>
+    <string name="field_email_invalid">Escreve um email válido.</string>
+    <string name="field_password_weak">Pelo menos 8 caracteres, com letras e números.</string>
+    <string name="field_name_length">O nome tem de ter entre 2 e 60 caracteres.</string>
+    <string name="field_confirmation_mismatch">As palavras-passe não são iguais.</string>
+    <string name="submitting">A enviar…</string>
 
     <!-- Terminar sessão -->
-    <string name="terminar_sessao_titulo">Terminar sessão?</string>
-    <string name="terminar_sessao_mensagem">Vais ter de voltar a iniciar sessão para ver as tuas colmeias.</string>
-    <plurals name="terminar_sessao_aviso_por_enviar">
+    <string name="logout_title">Terminar sessão?</string>
+    <string name="logout_message">Vais ter de voltar a iniciar sessão para ver as tuas colmeias.</string>
+    <plurals name="logout_unsent_warning">
         <item quantity="one">Tens %d visita por enviar (gravada sem rede). Se terminares a sessão, perde-se.</item>
         <item quantity="other">Tens %d visitas por enviar (gravadas sem rede). Se terminares a sessão, perdem-se.</item>
     </plurals>
-    <string name="terminar_sessao_confirmar">Terminar</string>
-    <string name="cancelar">Cancelar</string>
+    <string name="logout_confirm">Terminar</string>
+    <string name="cancel">Cancelar</string>
 
     <!-- Painel -->
-    <string name="painel_atualizar">Atualizar</string>
-    <string name="painel_bom_dia">Bom dia, %1$s</string>
-    <string name="painel_boa_tarde">Boa tarde, %1$s</string>
-    <string name="painel_boa_noite">Boa noite, %1$s</string>
-    <string name="painel_tranquilo">Tudo tranquilo no apiário</string>
-    <plurals name="painel_em_atencao">
+    <string name="action_refresh">Atualizar</string>
+    <string name="dashboard_good_morning">Bom dia, %1$s</string>
+    <string name="dashboard_good_afternoon">Boa tarde, %1$s</string>
+    <string name="dashboard_good_evening">Boa noite, %1$s</string>
+    <string name="dashboard_all_calm">Tudo tranquilo no apiário</string>
+    <plurals name="dashboard_hives_warning">
         <item quantity="one">%1$d colmeia a precisar de atenção</item>
         <item quantity="many">%1$d colmeias a precisar de atenção</item>
         <item quantity="other">%1$d colmeias a precisar de atenção</item>
     </plurals>
-    <plurals name="painel_em_perigo">
+    <plurals name="dashboard_hives_danger">
         <item quantity="one">%1$d colmeia em perigo</item>
         <item quantity="many">%1$d colmeias em perigo</item>
         <item quantity="other">%1$d colmeias em perigo</item>
     </plurals>
-    <string name="painel_total">Total</string>
-    <string name="painel_saudaveis">Saudáveis</string>
-    <string name="painel_os_teus_apiarios">Os teus apiários</string>
-    <string name="painel_todos_os_apiarios">Todos os apiários</string>
-    <string name="painel_vazio_titulo">Ainda não tens apiários</string>
-    <string name="painel_vazio_texto">Quando registares um apiário, as tuas colmeias aparecem aqui.</string>
-    <string name="painel_erro_titulo">Não deu para carregar os apiários</string>
+    <string name="dashboard_total">Total</string>
+    <string name="dashboard_healthy">Saudáveis</string>
+    <string name="dashboard_your_apiaries">Os teus apiários</string>
+    <string name="dashboard_all_apiaries">Todos os apiários</string>
+    <string name="dashboard_empty_title">Ainda não tens apiários</string>
+    <string name="dashboard_empty_text">Quando registares um apiário, as tuas colmeias aparecem aqui.</string>
+    <string name="dashboard_error_title">Não deu para carregar os apiários</string>
 
     <!-- Apiário: a lista e o ecrã com as suas colmeias -->
-    <plurals name="apiario_colmeias">
+    <plurals name="apiary_hives">
         <item quantity="one">%1$d colmeia</item>
         <item quantity="other">%1$d colmeias</item>
     </plurals>
-    <string name="apiario_sem_colmeias">Sem colmeias</string>
-    <string name="apiario_vazio_titulo">Este apiário ainda não tem colmeias</string>
-    <string name="apiario_vazio_texto">As colmeias que puseres aqui aparecem nesta lista.</string>
-    <string name="apiario_erro_titulo">Não deu para carregar as colmeias</string>
-    <string name="detalhe_apiario_e_local">%1$s · %2$s</string>
+    <string name="apiary_no_hives">Sem colmeias</string>
+    <string name="apiary_empty_title">Este apiário ainda não tem colmeias</string>
+    <string name="apiary_empty_text">As colmeias que puseres aqui aparecem nesta lista.</string>
+    <string name="apiary_error_title">Não deu para carregar as colmeias</string>
+    <string name="detail_apiary_and_place">%1$s · %2$s</string>
 
     <!-- Alertas -->
-    <string name="alertas_vazio_titulo">Sem alertas</string>
-    <string name="alertas_vazio_texto">Quando uma colmeia sair do normal, o aviso aparece aqui.</string>
-    <string name="alertas_erro_titulo">Não deu para carregar os alertas</string>
-    <string name="alerta_por_ler">Por ler</string>
-    <string name="tempo_agora">agora</string>
-    <plurals name="tempo_minutos">
+    <string name="alerts_empty_title">Sem alertas</string>
+    <string name="alerts_empty_text">Quando uma colmeia sair do normal, o aviso aparece aqui.</string>
+    <string name="alerts_error_title">Não deu para carregar os alertas</string>
+    <string name="alert_unread">Por ler</string>
+    <string name="time_now">agora</string>
+    <plurals name="time_minutes">
         <item quantity="one">há %1$d min</item>
         <item quantity="other">há %1$d min</item>
     </plurals>
-    <plurals name="tempo_horas">
+    <plurals name="time_hours">
         <item quantity="one">há %1$d h</item>
         <item quantity="other">há %1$d h</item>
     </plurals>
-    <plurals name="tempo_dias">
+    <plurals name="time_days">
         <item quantity="one">há %1$d dia</item>
         <item quantity="other">há %1$d dias</item>
     </plurals>
 
     <!-- Carregamento e erro (todos os ecrãs) -->
-    <string name="a_carregar">A carregar…</string>
-    <string name="tentar_outra_vez">Tentar outra vez</string>
+    <string name="loading">A carregar…</string>
+    <string name="try_again">Tentar outra vez</string>
 
     <!-- Colmeias -->
-    <string name="estado_saudavel">Saudável</string>
-    <string name="estado_atencao">Atenção</string>
-    <string name="estado_perigo">Perigo</string>
-    <string name="estado_offline">Offline</string>
-    <string name="modelo_pro" translatable="false">PRO</string>
-    <string name="modelo_starter" translatable="false">STARTER</string>
-    <string name="colmeia_temperatura">%1$.1f °C</string>
-    <string name="colmeia_peso">%1$.1f kg</string>
-    <string name="colmeia_co2">CO₂ %1$.0f ppm</string>
-    <string name="colmeia_bateria">Bateria %1$d%%</string>
-    <string name="colmeia_vespa">Vespa asiática</string>
-    <string name="colmeia_sem_comunicacao">Sem comunicação</string>
+    <string name="status_healthy">Saudável</string>
+    <string name="status_warning">Atenção</string>
+    <string name="status_danger">Perigo</string>
+    <string name="status_offline">Offline</string>
+    <string name="model_pro" translatable="false">PRO</string>
+    <string name="model_starter" translatable="false">STARTER</string>
+    <string name="hive_temperature">%1$.1f °C</string>
+    <string name="hive_weight">%1$.1f kg</string>
+    <string name="hive_co2">CO₂ %1$.0f ppm</string>
+    <string name="hive_battery">Bateria %1$d%%</string>
+    <string name="hive_wasp">Vespa asiática</string>
+    <string name="hive_no_communication">Sem comunicação</string>
 
     <!-- Detalhe da colmeia -->
-    <string name="detalhe_erro_titulo">Não deu para abrir a colmeia</string>
-    <string name="detalhe_atualizado">Atualizado às %1$s</string>
-    <string name="detalhe_aviso_offline">Sem comunicação. As leituras podem estar desatualizadas.</string>
-    <string name="detalhe_aviso_vespa">Vespa asiática detetada à entrada da colmeia.</string>
-    <string name="detalhe_sensores">Sensores</string>
+    <string name="detail_error_title">Não deu para abrir a colmeia</string>
+    <string name="detail_updated">Atualizado às %1$s</string>
+    <string name="detail_offline_notice">Sem comunicação. As leituras podem estar desatualizadas.</string>
+    <string name="detail_wasp_notice">Vespa asiática detetada à entrada da colmeia.</string>
+    <string name="detail_sensors">Sensores</string>
     <string name="sensor_temp_interior">Temperatura interior</string>
     <string name="sensor_temp_exterior">Temperatura exterior</string>
-    <string name="sensor_humidade">Humidade</string>
-    <string name="sensor_peso">Peso</string>
+    <string name="sensor_humidity">Humidade</string>
+    <string name="sensor_weight">Peso</string>
     <string name="sensor_co2">CO₂</string>
-    <string name="sensor_bateria">Bateria</string>
-    <string name="sensor_sinal">Sinal</string>
-    <string name="valor_percentagem">%1$d%%</string>
-    <string name="valor_ppm">%1$.0f ppm</string>
-    <string name="limite_max_temperatura">Acima do máximo de %1$d °C</string>
-    <string name="limite_max_ppm">Acima do máximo de %1$d ppm</string>
-    <string name="limite_min_percentagem">Abaixo do mínimo de %1$d%%</string>
-    <string name="grafico_titulo">Últimos 7 dias</string>
-    <string name="grafico_sem_dados">sem dados</string>
-    <string name="grafico_vazio">Ainda não há leituras destes dias.</string>
-    <string name="grafico_descricao">Gráfico dos últimos 7 dias: %1$s</string>
-    <string name="unidade_celsius" translatable="false">°C</string>
-    <string name="unidade_kg" translatable="false">kg</string>
-    <string name="unidade_ppm" translatable="false">ppm</string>
-    <string name="detalhe_registar_visita">Registar visita</string>
-    <string name="detalhe_ver_visitas">Ver visitas</string>
-    <string name="detalhe_abrir_mapa">Abrir no mapa</string>
-    <string name="detalhe_sem_mapa">Não há nenhuma app de mapas instalada.</string>
+    <string name="sensor_battery">Bateria</string>
+    <string name="sensor_signal">Sinal</string>
+    <string name="value_percentage">%1$d%%</string>
+    <string name="value_ppm">%1$.0f ppm</string>
+    <string name="limit_max_temperature">Acima do máximo de %1$d °C</string>
+    <string name="limit_max_ppm">Acima do máximo de %1$d ppm</string>
+    <string name="limit_min_percentage">Abaixo do mínimo de %1$d%%</string>
+    <string name="chart_title">Últimos 7 dias</string>
+    <string name="chart_no_data">sem dados</string>
+    <string name="chart_empty">Ainda não há leituras destes dias.</string>
+    <string name="chart_description">Gráfico dos últimos 7 dias: %1$s</string>
+    <string name="unit_celsius" translatable="false">°C</string>
+    <string name="unit_kg" translatable="false">kg</string>
+    <string name="unit_ppm" translatable="false">ppm</string>
+    <string name="detail_register_visit">Registar visita</string>
+    <string name="detail_view_visits">Ver visitas</string>
+    <string name="detail_open_map">Abrir no mapa</string>
+    <string name="detail_no_map">Não há nenhuma app de mapas instalada.</string>
 
     <!-- Ecrã Sobre -->
-    <string name="sobre_titulo">Sobre</string>
-    <string name="sobre_versao">Versão %1$s</string>
-    <string name="sobre_seccao_trabalho">Trabalho prático</string>
-    <string name="sobre_curso">Licenciatura em Engenharia Informática</string>
-    <string name="sobre_unidade_curricular">Desenvolvimento de Aplicações Móveis</string>
-    <string name="sobre_ano_letivo">Ano letivo 2026/27</string>
-    <string name="sobre_instituicao">Universidade Politécnica de Tomar</string>
-    <string name="sobre_seccao_autores">Autores</string>
+    <string name="about_title">Sobre</string>
+    <string name="about_version">Versão %1$s</string>
+    <string name="about_section_project">Trabalho prático</string>
+    <string name="about_degree">Licenciatura em Engenharia Informática</string>
+    <string name="about_course_unit">Desenvolvimento de Aplicações Móveis</string>
+    <string name="about_academic_year">Ano letivo 2026/27</string>
+    <string name="about_institution">Universidade Politécnica de Tomar</string>
+    <string name="about_section_authors">Autores</string>
 
     <!-- Autores: nomes próprios e números de aluno não se traduzem. -->
-    <string name="autor_andre_nome" translatable="false">André Vassalo</string>
-    <string name="autor_andre_numero">N.º 27454</string>
-    <string name="autor_andre_foto">Fotografia de André Vassalo</string>
-    <string name="autor_samuel_nome" translatable="false">Samuel Ponte</string>
-    <string name="autor_samuel_numero">N.º 27227</string>
-    <string name="autor_samuel_foto">Fotografia de Samuel Ponte</string>
+    <string name="author_andre_name" translatable="false">André Vassalo</string>
+    <string name="author_andre_number">N.º 27454</string>
+    <string name="author_andre_photo">Fotografia de André Vassalo</string>
+    <string name="author_samuel_name" translatable="false">Samuel Ponte</string>
+    <string name="author_samuel_number">N.º 27227</string>
+    <string name="author_samuel_photo">Fotografia de Samuel Ponte</string>
 
     <!--
         Bibliotecas e código de terceiros usados na app, com a origem (regra da UC).
         As duas listas andam a par: o nome na posição i corresponde à origem na posição i.
         Sempre que entrar uma biblioteca nova, acrescentá-la aqui e em docs/ARQUITETURA.md.
     -->
-    <string name="sobre_seccao_bibliotecas">Bibliotecas e código de terceiros</string>
-    <string name="sobre_bibliotecas_ajuda">Toca numa linha para abrir a página de origem.</string>
-    <string name="sobre_erro_sem_browser">Não há nenhuma app para abrir ligações.</string>
-    <string-array name="sobre_bibliotecas_nomes" translatable="false">
+    <string name="about_section_libraries">Bibliotecas e código de terceiros</string>
+    <string name="about_libraries_help">Toca numa linha para abrir a página de origem.</string>
+    <string name="about_error_no_browser">Não há nenhuma app para abrir ligações.</string>
+    <string-array name="about_libraries_names" translatable="false">
         <item>AndroidX Core, AppCompat, Activity e ConstraintLayout</item>
         <item>Material Components for Android</item>
         <item>AndroidX Navigation</item>
@@ -181,7 +181,7 @@
         <item>Room</item>
         <item>KSP (Kotlin Symbol Processing)</item>
     </string-array>
-    <string-array name="sobre_bibliotecas_origens" translatable="false">
+    <string-array name="about_libraries_sources" translatable="false">
         <item>https://developer.android.com/jetpack/androidx</item>
         <item>https://github.com/material-components/material-components-android</item>
         <item>https://developer.android.com/guide/navigation</item>
@@ -195,16 +195,16 @@
     </string-array>
 
     <!-- Erros da API (data/remote/ApiError.kt) -->
-    <string name="erro_sem_ligacao">Sem ligação. Verifica a Internet e tenta outra vez.</string>
-    <string name="erro_nao_autenticado">A sessão terminou. Inicia sessão outra vez.</string>
-    <string name="erro_sem_permissao">Não tens permissão para fazer isto.</string>
-    <string name="erro_nao_encontrado">Não foi encontrado. Pode ter sido apagado.</string>
-    <string name="erro_conflito">Já existe um registo com estes dados.</string>
-    <string name="erro_validacao">Revê os campos assinalados.</string>
-    <string name="erro_servidor">O servidor teve um problema. Tenta mais tarde.</string>
-    <string name="erro_resposta_invalida">O servidor enviou uma resposta inesperada.</string>
+    <string name="error_no_connection">Sem ligação. Verifica a Internet e tenta outra vez.</string>
+    <string name="error_unauthorized">A sessão terminou. Inicia sessão outra vez.</string>
+    <string name="error_forbidden">Não tens permissão para fazer isto.</string>
+    <string name="error_not_found">Não foi encontrado. Pode ter sido apagado.</string>
+    <string name="error_conflict">Já existe um registo com estes dados.</string>
+    <string name="error_validation">Revê os campos assinalados.</string>
+    <string name="error_server">O servidor teve um problema. Tenta mais tarde.</string>
+    <string name="error_invalid_response">O servidor enviou uma resposta inesperada.</string>
 
     <!-- Ecrã temporário -->
-    <string name="em_construcao">Em construção</string>
-    <string name="em_construcao_descricao">Este separador vai ficar disponível numa próxima versão.</string>
+    <string name="under_construction">Em construção</string>
+    <string name="under_construction_description">Este separador vai ficar disponível numa próxima versão.</string>
 </resources>

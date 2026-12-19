@@ -15,7 +15,7 @@ interface ApiaryRepository {
      * O administrador recebe os de todos os utilizadores. Quando o pedido corre bem, a lista fica
      * também guardada no telemóvel.
      */
-    suspend fun apiarios(): ApiResult<List<Apiary>>
+    suspend fun apiaries(): ApiResult<List<Apiary>>
 }
 
 /** Implementação real, sobre a API, com uma cópia da última lista no Room ([cache]). */
@@ -26,13 +26,13 @@ class ApiaryRepositoryImpl(
 
     /**
      * Se o pedido falhar, a cache fica como estava: mais vale a lista antiga do que nenhuma.
-     * Se só a gravação na cache falhar, a lista chega na mesma ([gravarNaCache]).
+     * Se só a gravação na cache falhar, a lista chega na mesma ([writeToCache]).
      */
-    override suspend fun apiarios(): ApiResult<List<Apiary>> {
-        val resultado = safeApiCall { api.getApiaries().map { it.toDomain() } }
-        if (resultado is ApiResult.Sucesso) {
-            gravarNaCache { cache.substituirTodos(resultado.dados.map { it.toEntity() }) }
+    override suspend fun apiaries(): ApiResult<List<Apiary>> {
+        val result = safeApiCall { api.getApiaries().map { it.toDomain() } }
+        if (result is ApiResult.Success) {
+            writeToCache { cache.replaceAll(result.data.map { it.toEntity() }) }
         }
-        return resultado
+        return result
     }
 }

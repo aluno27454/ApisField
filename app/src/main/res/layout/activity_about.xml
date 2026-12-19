@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ecrã Sobre: toolbar no topo e, por baixo, o conteúdo com scroll (cabe em ecrãs pequenos e em paisagem). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/dark"
+        android:minHeight="?attr/actionBarSize"
+        android:theme="@style/ThemeOverlay.ApisField.Toolbar"
+        app:titleTextColor="@color/light" />
+
+    <!-- O id permite ao ScrollView repor sozinho a posição do scroll quando o ecrã roda. -->
+    <ScrollView
+        android:id="@+id/scrollAbout"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false">
+
+        <LinearLayout
+            android:id="@+id/content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="24dp">
+
+            <!-- Cabeçalho: nome e versão da app. O hexágono é só decorativo. -->
+            <ImageView
+                android:layout_width="72dp"
+                android:layout_height="72dp"
+                android:layout_gravity="center_horizontal"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_hexagon" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:text="@string/app_name"
+                android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                android:textColor="@color/dark"
+                android:textStyle="bold" />
+
+            <!-- Preenchido no código com a versão definida em app/build.gradle.kts. -->
+            <TextView
+                android:id="@+id/tvVersion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="@color/medium" />
+
+            <!-- Identificação do trabalho -->
+            <TextView
+                style="@style/Widget.ApisField.About.SectionTitle"
+                android:text="@string/about_section_project" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/about_degree"
+                android:textAppearance="?attr/textAppearanceBodyLarge"
+                android:textColor="@color/dark" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/about_course_unit"
+                android:textAppearance="?attr/textAppearanceBodyLarge"
+                android:textColor="@color/dark" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/about_academic_year"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="@color/medium" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/about_institution"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="@color/medium" />
+
+            <!-- Autores: um ao lado do outro, cada um com fotografia, nome e número. -->
+            <TextView
+                style="@style/Widget.ApisField.About.SectionTitle"
+                android:text="@string/about_section_authors" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        style="@style/Widget.ApisField.About.AuthorPhoto"
+                        android:contentDescription="@string/author_andre_photo"
+                        android:src="@drawable/photo_andre" />
+
+                    <TextView
+                        style="@style/Widget.ApisField.About.AuthorName"
+                        android:text="@string/author_andre_name" />
+
+                    <TextView
+                        style="@style/Widget.ApisField.About.AuthorNumber"
+                        android:text="@string/author_andre_number" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        style="@style/Widget.ApisField.About.AuthorPhoto"
+                        android:contentDescription="@string/author_samuel_photo"
+                        android:src="@drawable/photo_samuel" />
+
+                    <TextView
+                        style="@style/Widget.ApisField.About.AuthorName"
+                        android:text="@string/author_samuel_name" />
+
+                    <TextView
+                        style="@style/Widget.ApisField.About.AuthorNumber"
+                        android:text="@string/author_samuel_number" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Bibliotecas e código de terceiros: as linhas são acrescentadas no código
+                 a partir das listas em strings.xml. -->
+            <TextView
+                style="@style/Widget.ApisField.About.SectionTitle"
+                android:text="@string/about_section_libraries" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="4dp"
+                android:text="@string/about_libraries_help"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="@color/medium" />
+
+            <LinearLayout
+                android:id="@+id/libraryList"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+        </LinearLayout>
+    </ScrollView>
+
+</LinearLayout>

@@ -12,95 +12,95 @@ import pt.uptomar.dam2026.apisfield.data.remote.toDomain
 /** Testes da escala do gráfico: conversão de valores e de dias em posições entre 0 e 1. */
 class ChartScaleTest {
 
-    private val tolerancia = 0.0001f
+    private val delta = 0.0001f
 
     @Test
-    fun osValoresFicamDentroDaEscalaSemTocarNasBordas() {
-        val escala = ChartScale.de(listOf(30.0, 35.0, 40.0))!!
+    fun valuesStayInsideTheScaleWithoutTouchingTheEdges() {
+        val scale = ChartScale.of(listOf(30.0, 35.0, 40.0))!!
 
         // Entre 30 e 40, com a margem, o eixo vai de 25 a 45 em passos de 5.
-        assertMarcas(listOf(25.0, 30.0, 35.0, 40.0, 45.0), escala)
-        assertEquals(0.25f, escala.fracao(30.0), tolerancia)
-        assertEquals(0.5f, escala.fracao(35.0), tolerancia)
-        assertEquals(0.75f, escala.fracao(40.0), tolerancia)
+        assertTicks(listOf(25.0, 30.0, 35.0, 40.0, 45.0), scale)
+        assertEquals(0.25f, scale.fraction(30.0), delta)
+        assertEquals(0.5f, scale.fraction(35.0), delta)
+        assertEquals(0.75f, scale.fraction(40.0), delta)
     }
 
     @Test
-    fun umaVariacaoPequenaNaoRepeteValoresNoEixo() {
+    fun smallVariationDoesNotRepeatAxisValues() {
         // Caso visto no telemóvel: com 0,1 °C de variação, o eixo mostrava "35,1 / 35,1 / 35,0".
-        val escala = ChartScale.de(listOf(35.1, 35.0, 35.1, 35.0, 35.1, 35.0, 35.1), passoMinimo = 0.1)!!
+        val scale = ChartScale.of(listOf(35.1, 35.0, 35.1, 35.0, 35.1, 35.0, 35.1), minStep = 0.1)!!
 
-        assertMarcas(listOf(34.9, 35.0, 35.1, 35.2), escala)
+        assertTicks(listOf(34.9, 35.0, 35.1, 35.2), scale)
     }
 
     @Test
-    fun asMarcasDoCo2SaoNumerosRedondos() {
-        val escala = ChartScale.de(listOf(1377.0, 1353.0, 1379.0, 1355.0, 1381.0, 1357.0, 1383.0))!!
+    fun co2TicksAreRoundNumbers() {
+        val scale = ChartScale.of(listOf(1377.0, 1353.0, 1379.0, 1355.0, 1381.0, 1357.0, 1383.0))!!
 
-        assertMarcas(listOf(1350.0, 1360.0, 1370.0, 1380.0, 1390.0), escala)
+        assertTicks(listOf(1350.0, 1360.0, 1370.0, 1380.0, 1390.0), scale)
     }
 
     @Test
-    fun aEscalaVaiDaPrimeiraAUltimaMarca() {
-        val escala = ChartScale.de(listOf(34.2, 34.9, 35.6), passoMinimo = 0.1)!!
+    fun scaleGoesFromFirstToLastTick() {
+        val scale = ChartScale.of(listOf(34.2, 34.9, 35.6), minStep = 0.1)!!
 
-        assertEquals(escala.marcas.first(), escala.min, 0.0001)
-        assertEquals(escala.marcas.last(), escala.max, 0.0001)
-        assertTrue(escala.fracao(34.2) > 0f && escala.fracao(35.6) < 1f)
+        assertEquals(scale.ticks.first(), scale.min, 0.0001)
+        assertEquals(scale.ticks.last(), scale.max, 0.0001)
+        assertTrue(scale.fraction(34.2) > 0f && scale.fraction(35.6) < 1f)
     }
 
     @Test
-    fun comValoresTodosIguaisALinhaFicaAMeio() {
-        val escala = ChartScale.de(listOf(38.4, 38.4, 38.4), passoMinimo = 0.1)!!
+    fun equalValuesPutTheLineInTheMiddle() {
+        val scale = ChartScale.of(listOf(38.4, 38.4, 38.4), minStep = 0.1)!!
 
-        assertEquals(0.5f, escala.fracao(38.4), tolerancia) // sem dividir por zero
-        assertMarcas(listOf(38.3, 38.4, 38.5), escala)
+        assertEquals(0.5f, scale.fraction(38.4), delta) // sem dividir por zero
+        assertTicks(listOf(38.3, 38.4, 38.5), scale)
     }
 
     @Test
-    fun osDiasSemDadosNaoContamParaAEscala() {
-        assertEquals(ChartScale.de(listOf(30.0, 40.0)), ChartScale.de(listOf(null, 30.0, null, 40.0)))
+    fun daysWithoutDataDoNotCountForTheScale() {
+        assertEquals(ChartScale.of(listOf(30.0, 40.0)), ChartScale.of(listOf(null, 30.0, null, 40.0)))
     }
 
     @Test
-    fun semNenhumValorNaoHaEscala() {
-        assertNull(ChartScale.de(emptyList()))
-        assertNull(ChartScale.de(listOf(null, null)))
+    fun noValuesMeansNoScale() {
+        assertNull(ChartScale.of(emptyList()))
+        assertNull(ChartScale.of(listOf(null, null)))
     }
 
     @Test
-    fun seAApiEnviarTudoAZeroNaoHaEscala() {
+    fun noScaleWhenTheApiSendsOnlyZeros() {
         // No contrato, 0 quer dizer "sem dados"; o mapeador converte-o em null.
         val zeros = List(7) { SensorReadingDto("Seg", "2026-11-23", 0.0) }
-        val historico = HiveHistoryDto(zeros, zeros, emptyList()).toDomain()
+        val history = HiveHistoryDto(zeros, zeros, emptyList()).toDomain()
 
-        assertNull(ChartScale.de(historico.temperature.map { it.value }))
+        assertNull(ChartScale.of(history.temperature.map { it.value }))
     }
 
     @Test
-    fun umZeroNoMeioNaoPuxaAEscalaParaBaixo() {
-        val dias = listOf(34.0, 0.0, 36.0).map { SensorReadingDto("Seg", "2026-11-23", it) }
-        val escala = ChartScale.de(HiveHistoryDto(dias, dias, dias).toDomain().weight.map { it.value })
+    fun zeroInTheMiddleDoesNotPullTheScaleDown() {
+        val days = listOf(34.0, 0.0, 36.0).map { SensorReadingDto("Seg", "2026-11-23", it) }
+        val scale = ChartScale.of(HiveHistoryDto(days, days, days).toDomain().weight.map { it.value })
 
-        assertNotNull(escala)
-        assertTrue(escala!!.min >= 33) // com o zero, a escala começaria em 0
+        assertNotNull(scale)
+        assertTrue(scale!!.min >= 33) // com o zero, a escala começaria em 0
     }
 
     @Test
-    fun osDiasFicamEspalhadosPorIgual() {
-        assertEquals(0f, ChartScale.posicaoDia(0, 7), tolerancia)
-        assertEquals(0.5f, ChartScale.posicaoDia(3, 7), tolerancia)
-        assertEquals(1f, ChartScale.posicaoDia(6, 7), tolerancia)
+    fun daysAreEvenlySpread() {
+        assertEquals(0f, ChartScale.dayPosition(0, 7), delta)
+        assertEquals(0.5f, ChartScale.dayPosition(3, 7), delta)
+        assertEquals(1f, ChartScale.dayPosition(6, 7), delta)
     }
 
     @Test
-    fun umSoDiaFicaAMeio() {
-        assertEquals(0.5f, ChartScale.posicaoDia(0, 1), tolerancia)
+    fun singleDayIsInTheMiddle() {
+        assertEquals(0.5f, ChartScale.dayPosition(0, 1), delta)
     }
 
     /** Compara as marcas do eixo com tolerância: 0,1 + 0,2 não dá exatamente 0,3 em `Double`. */
-    private fun assertMarcas(esperadas: List<Double>, escala: ChartScale) {
-        assertEquals(esperadas.size, escala.marcas.size)
-        esperadas.zip(escala.marcas).forEach { (esperada, marca) -> assertEquals(esperada, marca, 0.0001) }
+    private fun assertTicks(expectedTicks: List<Double>, scale: ChartScale) {
+        assertEquals(expectedTicks.size, scale.ticks.size)
+        expectedTicks.zip(scale.ticks).forEach { (expected, tick) -> assertEquals(expected, tick, 0.0001) }
     }
 }
