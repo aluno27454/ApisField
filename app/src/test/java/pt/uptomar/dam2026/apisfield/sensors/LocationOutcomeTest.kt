@@ -3,6 +3,7 @@ package pt.uptomar.dam2026.apisfield.sensors
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -64,5 +65,13 @@ class LocationOutcomeTest {
     fun accuracyIsRoundedToWholeMeters() {
         assertEquals(8, fix.copy(accuracyMeters = 7.6f).roundedAccuracyMeters)
         assertEquals(1, fix.copy(accuracyMeters = 0.3f).roundedAccuracyMeters)
+    }
+
+    @Test
+    fun unknownAccuracy_isNotAccurate() {
+        // Quando o Android não sabe a precisão, não se pode dizer que é boa.
+        val unknown = fix.copy(accuracyMeters = null)
+        assertFalse(unknown.isAccurate)
+        assertNull(unknown.roundedAccuracyMeters)
     }
 }
