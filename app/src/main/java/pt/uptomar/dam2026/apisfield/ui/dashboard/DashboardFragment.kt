@@ -38,7 +38,7 @@ import java.time.temporal.ChronoUnit
  */
 class DashboardFragment : Fragment(), MenuProvider {
 
-    // Só existe entre onCreateView e onDestroyView (ver UnderConstructionFragment).
+    // Só existe entre onCreateView e onDestroyView, para não manter as Views em memória com o Fragment escondido.
     private var _binding: FragmentDashboardBinding? = null
     private val binding get() = _binding!!
 

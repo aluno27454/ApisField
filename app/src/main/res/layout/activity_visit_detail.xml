@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Detalhe de uma visita: colmeia e data, o que se observou, o tratamento e as notas. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/dark"
+        android:minHeight="?attr/actionBarSize"
+        android:theme="@style/ThemeOverlay.ApisField.Toolbar"
+        app:titleTextColor="@color/light" />
+
+    <FrameLayout
+        android:id="@+id/body"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <!-- O id permite ao ScrollView repor sozinho a posição do scroll quando o ecrã roda. -->
+        <ScrollView
+            android:id="@+id/scroll"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:id="@+id/tvHive"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityHeading="true"
+                    android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                    android:textColor="@color/dark"
+                    android:textStyle="bold"
+                    tools:text="Sobreiro Velho" />
+
+                <TextView
+                    android:id="@+id/tvDate"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textColor="@color/medium"
+                    tools:text="14/12/2026, 10:05" />
+
+                <TextView
+                    android:id="@+id/tvSync"
+                    style="@style/Widget.ApisField.Notice"
+                    android:backgroundTint="@color/background_warning"
+                    android:drawablePadding="8dp"
+                    android:gravity="center_vertical"
+                    android:visibility="gone"
+                    app:drawableStartCompat="@drawable/ic_upload"
+                    app:drawableTint="@color/status_warning"
+                    tools:text="Por enviar"
+                    tools:visibility="visible" />
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    app:cardBackgroundColor="@color/white"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/border"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="8dp">
+
+                        <include
+                            android:id="@+id/rowQueen"
+                            layout="@layout/item_sensor" />
+
+                        <include
+                            android:id="@+id/rowBrood"
+                            layout="@layout/item_sensor" />
+
+                        <include
+                            android:id="@+id/rowTemperament"
+                            layout="@layout/item_sensor" />
+
+                        <include
+                            android:id="@+id/rowPhotos"
+                            layout="@layout/item_sensor" />
+
+                        <include
+                            android:id="@+id/rowLocation"
+                            layout="@layout/item_sensor" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <TextView
+                    style="@style/Widget.ApisField.About.SectionTitle"
+                    android:text="@string/visit_treatment" />
+
+                <TextView
+                    android:id="@+id/tvTreatment"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="?attr/textAppearanceBodyLarge"
+                    android:textColor="@color/dark"
+                    android:textIsSelectable="true" />
+
+                <TextView
+                    style="@style/Widget.ApisField.About.SectionTitle"
+                    android:text="@string/visit_notes" />
+
+                <TextView
+                    android:id="@+id/tvNotes"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="?attr/textAppearanceBodyLarge"
+                    android:textColor="@color/dark"
+                    android:textIsSelectable="true" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- Aparece por cima do conteúdo enquanto se apaga. -->
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/deleteProgress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/loading"
+            android:indeterminate="true"
+            android:visibility="gone" />
+    </FrameLayout>
+
+</LinearLayout>
