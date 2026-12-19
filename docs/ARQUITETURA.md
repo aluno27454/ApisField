@@ -60,7 +60,7 @@ Nenhuma exceção chega à UI sem tratamento.
 
 **Injeção de dependências.** É manual, num `AppContainer` criado no `ApisFieldApp`, como no [guia oficial](https://developer.android.com/training/dependency-injection/manual). Para o tamanho da app não se justifica o Hilt, e assim as dependências ficam explícitas.
 
-**Sensores.** A app usa o GPS (localização dos apiários e das visitas) e a câmara (fotos dos quadros). O GPS está isolado em `sensors/LocationProvider`, que pede atualizações só enquanto o ecrã está visível, para não gastar bateria. A câmara usa a app de câmara do sistema (`ActivityResultContracts.TakePicture`). Os cálculos (distância, apiário mais próximo) ficam em `domain/`, sem dependências Android, e têm testes unitários.
+**Sensores.** A app usa o GPS (localização dos apiários e das visitas) e a câmara (fotos dos quadros). O GPS está isolado em `sensors/LocationProvider`, que pede uma única posição quando o ecrã precisa dela, em vez de seguir a localização continuamente, para não gastar bateria. A câmara usa a app de câmara do sistema (`ActivityResultContracts.TakePicture`). Os cálculos (distância, apiário mais próximo) ficam em `domain/`, sem dependências Android, e têm testes unitários.
 
 **Apiários.** O GPS do telemóvel tem 5 a 15 m de erro e as colmeias de um apiário estão a 1–2 m umas das outras, por isso a localização é guardada no apiário e não em cada colmeia. Nas visitas, o GPS identifica o apiário e o apicultor escolhe a colmeia.
 
