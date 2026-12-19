@@ -28,6 +28,7 @@ import pt.uptomar.dam2026.apisfield.ui.auth.LoginActivity
  * Contém a barra superior (com o menu **Sobre** e **Terminar sessão**) e a barra de navegação
  * inferior com os três separadores: Painel, Visitas e Alertas. O conteúdo de cada
  * separador é um Fragment, trocado pelo Navigation Component segundo `res/navigation/nav_graph.xml`.
+ * O separador Alertas tem um badge com o número de alertas por ler.
  *
  * Enquanto está visível, observa a sessão: se ela terminar (pelo menu ou por um 401 da API),
  * volta ao ecrã de login.
@@ -46,6 +47,7 @@ class MainActivity : AppCompatActivity() {
         setSupportActionBar(binding.toolbar)
         setUpNavigation()
         returnToLoginWhenSessionEnds()
+        keepUnreadBadgeUpdated()
     }
 
     private val container get() = (application as ApisFieldApp).container
@@ -59,6 +61,7 @@ class MainActivity : AppCompatActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 container.session.user.collect { user ->
                     if (user == null) {
+                        container.alertRepository.clear()
                         startActivity(
                             Intent(this@MainActivity, LoginActivity::class.java)
                                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
@@ -67,6 +70,36 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             }
+        }
+    }
+
+    /**
+     * Mostra no separador Alertas quantos faltam ler e pede-os à API sempre que a app abre ou volta
+     * a ser mostrada. Se o pedido falhar, fica o último número conhecido: é só um indicador, e o
+     * separador Alertas é que mostra o erro.
+     */
+    private fun keepUnreadBadgeUpdated() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                // Com o separador Alertas aberto, é ele que faz o pedido.
+                if (binding.bottomNav.selectedItemId != R.id.alerts) {
+                    launch { container.alertRepository.refresh() }
+                }
+                container.alertRepository.unreadCount.collect(::showUnreadBadge)
+            }
+        }
+    }
+
+    private fun showUnreadBadge(count: Int) {
+        if (count == 0) {
+            binding.bottomNav.removeBadge(R.id.alerts)
+            return
+        }
+        binding.bottomNav.getOrCreateBadge(R.id.alerts).apply {
+            number = count
+            maxNumber = MAX_BADGE_NUMBER
+            // Lido pelo TalkBack a seguir ao nome do separador.
+            setContentDescriptionQuantityStringsResource(R.plurals.alerts_unread_badge)
         }
     }
 
@@ -143,5 +176,10 @@ class MainActivity : AppCompatActivity() {
             true
         }
         else -> super.onOptionsItemSelected(item)
+    }
+
+    private companion object {
+        /** Acima disto o badge mostra "99+". */
+        const val MAX_BADGE_NUMBER = 99
     }
 }

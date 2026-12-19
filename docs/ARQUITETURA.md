@@ -62,6 +62,8 @@ Nenhuma exceção chega à UI sem tratamento.
 
 **Sensores.** A app usa o GPS (localização dos apiários e das visitas) e a câmara (fotos dos quadros). O GPS está isolado em `sensors/LocationProvider`, que pede atualizações só enquanto o ecrã está visível, para não gastar bateria. A câmara usa a app de câmara do sistema (`ActivityResultContracts.TakePicture`). Os cálculos (distância, apiário mais próximo) ficam em `domain/`, sem dependências Android, e têm testes unitários.
 
+**Alertas.** O `AlertRepository` guarda em memória a última lista e é a fonte única do separador Alertas e do badge da barra inferior, para os dois mostrarem sempre o mesmo. Os alertas marcados como lidos ficam registados à parte: uma lista pedida antes de marcar, que chegue depois, não os volta a pôr por ler.
+
 **Apiários.** O GPS do telemóvel tem 5 a 15 m de erro e as colmeias de um apiário estão a 1–2 m umas das outras, por isso a localização é guardada no apiário e não em cada colmeia. Nas visitas, o GPS identifica o apiário e o apicultor escolhe a colmeia.
 
 ## Bibliotecas e código de terceiros
