@@ -73,3 +73,11 @@ data class ApiaryDto(
     val hiveCount: Int,
     val status: String?,
 )
+
+/** Corpo de `POST /api/apiaries` e `PUT /api/apiaries/{id}`. */
+data class ApiaryRequest(
+    val name: String,
+    val label: String,
+    val latitude: Double,
+    val longitude: Double,
+)

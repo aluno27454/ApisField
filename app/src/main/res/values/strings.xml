@@ -29,6 +29,9 @@
     <string name="field_password_weak">Pelo menos 8 caracteres, com letras e números.</string>
     <string name="field_name_length">O nome tem de ter entre 2 e 60 caracteres.</string>
     <string name="field_confirmation_mismatch">As palavras-passe não são iguais.</string>
+    <string name="field_label_length">A descrição do local tem no máximo 100 caracteres.</string>
+    <string name="field_latitude_invalid">Escreve uma latitude entre -90 e 90, por exemplo 39,6036.</string>
+    <string name="field_longitude_invalid">Escreve uma longitude entre -180 e 180, por exemplo -8,4091.</string>
     <string name="submitting">A enviar…</string>
 
     <!-- Terminar sessão -->
@@ -64,6 +67,7 @@
     <string name="dashboard_empty_title">Ainda não tens apiários</string>
     <string name="dashboard_empty_text">Quando registares um apiário, as tuas colmeias aparecem aqui.</string>
     <string name="dashboard_error_title">Não deu para carregar os apiários</string>
+    <string name="dashboard_new_apiary">Novo apiário</string>
 
     <!-- Apiário: a lista e o ecrã com as suas colmeias -->
     <plurals name="apiary_hives">
@@ -75,6 +79,38 @@
     <string name="apiary_empty_text">As colmeias que puseres aqui aparecem nesta lista.</string>
     <string name="apiary_error_title">Não deu para carregar as colmeias</string>
     <string name="detail_apiary_and_place">%1$s · %2$s</string>
+    <string name="apiary_edit">Editar apiário</string>
+
+    <!-- Formulário do apiário: criar, editar e apagar -->
+    <string name="apiary_form_new_title">Novo apiário</string>
+    <string name="apiary_form_edit_title">Editar apiário</string>
+    <string name="apiary_form_name">Nome</string>
+    <string name="apiary_form_label">Local (opcional)</string>
+    <string name="apiary_form_label_helper">Por exemplo: Paialvo, junto ao sobreiro</string>
+    <string name="apiary_form_location_title">Localização</string>
+    <string name="apiary_form_location_help">Quando estiveres no apiário, usa a localização do telemóvel. Também podes escrever as coordenadas.</string>
+    <string name="apiary_form_latitude">Latitude</string>
+    <string name="apiary_form_longitude">Longitude</string>
+    <string name="apiary_form_use_location">Usar a minha localização</string>
+    <string name="apiary_form_locating">A obter a localização…</string>
+    <string name="apiary_form_accuracy">Precisão: ±%1$d m</string>
+    <string name="apiary_form_accuracy_weak">Precisão fraca: ±%1$d m. Ao ar livre, espera uns segundos e tenta outra vez.</string>
+    <string name="apiary_form_accuracy_unknown">O telemóvel não indicou a precisão. Confirma as coordenadas antes de gravar.</string>
+    <string name="apiary_form_gps_denied">Sem a permissão de localização. Podes escrever as coordenadas à mão.</string>
+    <string name="apiary_form_gps_off">A localização do telemóvel está desligada. Liga-a nas definições ou escreve as coordenadas.</string>
+    <string name="apiary_form_gps_unavailable">O GPS não respondeu a tempo. Ao ar livre funciona melhor; também podes escrever as coordenadas.</string>
+    <string name="apiary_form_permission_title">Usar a localização?</string>
+    <string name="apiary_form_permission_message">A ApisField só usa a localização quando tocas no botão, para guardar onde fica o apiário. Nas visitas, serve para saber em que apiário estás.</string>
+    <string name="apiary_form_permission_continue">Continuar</string>
+    <string name="apiary_form_save">Gravar</string>
+    <string name="apiary_form_delete">Apagar apiário</string>
+    <string name="apiary_form_delete_title">Apagar este apiário?</string>
+    <string name="apiary_form_delete_message">O apiário deixa de aparecer no painel. Não dá para desfazer.</string>
+    <string name="apiary_form_delete_confirm">Apagar</string>
+    <string name="apiary_form_has_hives_title">O apiário tem colmeias</string>
+    <string name="apiary_form_has_hives_message">Para o apagar, apaga primeiro as colmeias dele ou muda-as para outro apiário.</string>
+    <string name="apiary_form_load_error_title">Não deu para abrir o apiário</string>
+    <string name="ok">OK</string>
 
     <!-- Alertas -->
     <string name="alerts_empty_title">Sem alertas</string>

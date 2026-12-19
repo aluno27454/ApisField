@@ -78,6 +78,13 @@ data class Apiary(
     val status: HiveStatus?,
 )
 
+/**
+ * Dados de um apiário a criar ou a alterar, já validados e sem espaços nas pontas.
+ *
+ * @property label descrição do local; pode ser vazia.
+ */
+data class ApiaryInput(val name: String, val label: String, val latitude: Double, val longitude: Double)
+
 /** Leitura de um dia do histórico. [value] é nulo quando não houve dados nesse dia. */
 data class SensorReading(val label: String, val date: LocalDate, val value: Double?)
 

@@ -14,6 +14,7 @@ import pt.uptomar.dam2026.apisfield.data.remote.message
 import pt.uptomar.dam2026.apisfield.data.repository.AuthRepository
 import pt.uptomar.dam2026.apisfield.domain.Validators
 import pt.uptomar.dam2026.apisfield.ui.common.UiText
+import pt.uptomar.dam2026.apisfield.ui.common.text
 
 /**
  * Estado e lógica do ecrã de login.

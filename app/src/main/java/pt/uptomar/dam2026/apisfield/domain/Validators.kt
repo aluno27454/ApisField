@@ -6,7 +6,16 @@ package pt.uptomar.dam2026.apisfield.domain
  * O domínio não conhece os textos: a UI converte cada motivo numa mensagem de `strings.xml`.
  * Assim as regras podem ser testadas sem Android.
  */
-enum class FieldError { REQUIRED, INVALID_EMAIL, WEAK_PASSWORD, NAME_LENGTH, CONFIRMATION_MISMATCH }
+enum class FieldError {
+    REQUIRED,
+    INVALID_EMAIL,
+    WEAK_PASSWORD,
+    NAME_LENGTH,
+    CONFIRMATION_MISMATCH,
+    LABEL_LENGTH,
+    INVALID_LATITUDE,
+    INVALID_LONGITUDE,
+}
 
 /**
  * Regras de validação dos formulários, iguais às da API (secção "Validação" de docs/CONTRATO.md).
@@ -64,4 +73,24 @@ object Validators {
         confirmation != password -> FieldError.CONFIRMATION_MISMATCH
         else -> null
     }
+
+    /** Descrição do local de um apiário: opcional, até 100 caracteres sem contar os espaços nas pontas. */
+    fun label(value: String): FieldError? =
+        if (value.trim().length > LABEL_MAX) FieldError.LABEL_LENGTH else null
+
+    /** Latitude em graus decimais, entre -90 e 90. Aceita vírgula ou ponto ([Coordinates.parse]). */
+    fun latitude(value: String): FieldError? = coordinate(value, LATITUDE_MAX, FieldError.INVALID_LATITUDE)
+
+    /** Longitude em graus decimais, entre -180 e 180. */
+    fun longitude(value: String): FieldError? = coordinate(value, LONGITUDE_MAX, FieldError.INVALID_LONGITUDE)
+
+    private fun coordinate(value: String, max: Double, invalid: FieldError): FieldError? {
+        if (value.isBlank()) return FieldError.REQUIRED
+        val number = Coordinates.parse(value) ?: return invalid
+        return if (number in -max..max) null else invalid
+    }
+
+    private const val LABEL_MAX = 100
+    private const val LATITUDE_MAX = 90.0
+    private const val LONGITUDE_MAX = 180.0
 }
