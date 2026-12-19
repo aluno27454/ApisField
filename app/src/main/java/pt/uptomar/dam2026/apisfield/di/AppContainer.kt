@@ -6,6 +6,8 @@ import pt.uptomar.dam2026.apisfield.data.local.AppDatabase
 import pt.uptomar.dam2026.apisfield.data.local.SessionStore
 import pt.uptomar.dam2026.apisfield.data.remote.ApiService
 import pt.uptomar.dam2026.apisfield.data.remote.createApiService
+import pt.uptomar.dam2026.apisfield.data.repository.AlertRepository
+import pt.uptomar.dam2026.apisfield.data.repository.AlertRepositoryImpl
 import pt.uptomar.dam2026.apisfield.data.repository.ApiaryRepository
 import pt.uptomar.dam2026.apisfield.data.repository.ApiaryRepositoryImpl
 import pt.uptomar.dam2026.apisfield.data.repository.AuthRepository
@@ -58,4 +60,7 @@ class AppContainer(private val appContext: Context) {
 
     /** Colmeias da API, com a última lista guardada na [baseDados]. */
     val hiveRepository: HiveRepository by lazy { HiveRepositoryImpl(api, baseDados.colmeias()) }
+
+    /** Alertas das colmeias, só da API. */
+    val alertRepository: AlertRepository by lazy { AlertRepositoryImpl(api) }
 }

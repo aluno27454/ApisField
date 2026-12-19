@@ -76,6 +76,25 @@
     <string name="apiario_erro_titulo">Não deu para carregar as colmeias</string>
     <string name="detalhe_apiario_e_local">%1$s · %2$s</string>
 
+    <!-- Alertas -->
+    <string name="alertas_vazio_titulo">Sem alertas</string>
+    <string name="alertas_vazio_texto">Quando uma colmeia sair do normal, o aviso aparece aqui.</string>
+    <string name="alertas_erro_titulo">Não deu para carregar os alertas</string>
+    <string name="alerta_por_ler">Por ler</string>
+    <string name="tempo_agora">agora</string>
+    <plurals name="tempo_minutos">
+        <item quantity="one">há %1$d min</item>
+        <item quantity="other">há %1$d min</item>
+    </plurals>
+    <plurals name="tempo_horas">
+        <item quantity="one">há %1$d h</item>
+        <item quantity="other">há %1$d h</item>
+    </plurals>
+    <plurals name="tempo_dias">
+        <item quantity="one">há %1$d dia</item>
+        <item quantity="other">há %1$d dias</item>
+    </plurals>
+
     <!-- Carregamento e erro (todos os ecrãs) -->
     <string name="a_carregar">A carregar…</string>
     <string name="tentar_outra_vez">Tentar outra vez</string>
