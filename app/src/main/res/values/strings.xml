@@ -117,6 +117,14 @@
     <string name="alerts_empty_text">Quando uma colmeia sair do normal, o aviso aparece aqui.</string>
     <string name="alerts_error_title">Não deu para carregar os alertas</string>
     <string name="alert_unread">Por ler</string>
+    <string name="action_mark_all_read">Marcar todos como lidos</string>
+    <string name="alerts_mark_all_title">Marcar todos como lidos?</string>
+    <string name="alerts_mark_all_message">Os alertas continuam na lista, mas deixam de contar como por ler.</string>
+    <string name="alerts_mark_all_confirm">Marcar</string>
+    <plurals name="alerts_unread_badge">
+        <item quantity="one">%1$d alerta por ler</item>
+        <item quantity="other">%1$d alertas por ler</item>
+    </plurals>
     <string name="time_now">agora</string>
     <plurals name="time_minutes">
         <item quantity="one">há %1$d min</item>
