@@ -93,19 +93,17 @@ class AlertsViewModelTest {
     }
 
     @Test
-    fun tappingAnUnreadAlertMarksItAsReadOnScreenImmediately() = runTest(dispatcher) {
+    fun tappingAnUnreadAlertMarksItAsRead() = runTest(dispatcher) {
         val fake = FakeAlerts(ApiResult.Success(listOf(newer, older)))
         val vm = AlertsViewModel(fake)
         advanceUntilIdle()
 
         vm.markAsRead(newer)
-
-        // Aparece lido antes de a API responder: o detalhe da colmeia abre logo por cima.
-        assertTrue(vm.list().first().read)
-        assertFalse(vm.list().last().read)
         advanceUntilIdle()
+
         assertEquals(listOf(2), fake.markedIds)
         assertTrue(vm.list().first().read)
+        assertFalse(vm.list().last().read)
     }
 
     @Test
@@ -122,12 +120,63 @@ class AlertsViewModelTest {
     }
 
     @Test
-    fun goesBackToUnreadAndShowsNoticeWhenMarkAsReadFails() = runTest(dispatcher) {
+    fun staysUnreadAndShowsNoticeWhenMarkAsReadFails() = runTest(dispatcher) {
         val fake = FakeAlerts(ApiResult.Success(listOf(newer)), markResult = ApiResult.Failure(ApiError.NoConnection))
         val vm = AlertsViewModel(fake)
         advanceUntilIdle()
 
         vm.markAsRead(newer)
+        advanceUntilIdle()
+
+        assertFalse(vm.list().single().read)
+        assertEquals(R.string.error_no_connection, vm.state.value.notice)
+    }
+
+    @Test
+    fun showsRightAwayTheListTheBadgeAlreadyLoaded() = runTest(dispatcher) {
+        val fake = FakeAlerts(ApiResult.Success(listOf(newer)))
+        fake.refresh() // o que a MainActivity faz ao abrir a app
+        fake.list = ApiResult.Failure(ApiError.NoConnection)
+        val vm = AlertsViewModel(fake)
+        advanceUntilIdle()
+
+        assertEquals(listOf(newer), vm.list())
+        assertEquals(R.string.error_no_connection, vm.state.value.notice)
+    }
+
+    @Test
+    fun refreshingAnEmptyListEndsInTheEmptyState() = runTest(dispatcher) {
+        // A lista vazia não muda, mas o ecrã tem de sair do estado "a carregar".
+        val vm = AlertsViewModel(FakeAlerts(ApiResult.Success(emptyList())))
+        advanceUntilIdle()
+
+        vm.refresh()
+        advanceUntilIdle()
+
+        assertEquals(UiState.Empty, vm.state.value.content)
+    }
+
+    @Test
+    fun markAllMarksEveryAlertAsRead() = runTest(dispatcher) {
+        val fake = FakeAlerts(ApiResult.Success(listOf(newer, older)))
+        val vm = AlertsViewModel(fake)
+        advanceUntilIdle()
+
+        vm.markAllAsRead()
+        advanceUntilIdle()
+
+        assertEquals(1, fake.markAllCalls)
+        assertTrue(vm.list().all { it.read })
+        assertNull(vm.state.value.notice)
+    }
+
+    @Test
+    fun showsNoticeWhenMarkAllFails() = runTest(dispatcher) {
+        val fake = FakeAlerts(ApiResult.Success(listOf(newer)), markResult = ApiResult.Failure(ApiError.NoConnection))
+        val vm = AlertsViewModel(fake)
+        advanceUntilIdle()
+
+        vm.markAllAsRead()
         advanceUntilIdle()
 
         assertFalse(vm.list().single().read)

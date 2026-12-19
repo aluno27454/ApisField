@@ -14,13 +14,19 @@ import pt.uptomar.dam2026.apisfield.domain.model.Alert
 import pt.uptomar.dam2026.apisfield.ui.common.ScreenUiState
 import pt.uptomar.dam2026.apisfield.ui.common.UiState
 
-/** Carrega os alertas e marca-os como lidos. O primeiro carregamento é feito ao criar o ViewModel. */
+/**
+ * Carrega os alertas e marca-os como lidos. A lista vem do [AlertRepository], que a partilha com o
+ * badge da barra inferior. O primeiro carregamento é feito ao criar o ViewModel.
+ */
 class AlertsViewModel(private val alerts: AlertRepository) : ViewModel() {
 
     private val _state = MutableStateFlow(ScreenUiState<List<Alert>>())
     val state: StateFlow<ScreenUiState<List<Alert>>> = _state.asStateFlow()
 
     init {
+        viewModelScope.launch {
+            alerts.alerts.collect { list -> _state.update { it.copy(content = contentOf(list)) } }
+        }
         refresh()
     }
 
@@ -30,7 +36,7 @@ class AlertsViewModel(private val alerts: AlertRepository) : ViewModel() {
 
         _state.update { it.loading() }
         viewModelScope.launch {
-            val result = alerts.alerts()
+            val result = alerts.refresh()
             _state.update {
                 when (result) {
                     is ApiResult.Success -> it.withContent(contentOf(result.data))
@@ -42,29 +48,23 @@ class AlertsViewModel(private val alerts: AlertRepository) : ViewModel() {
 
     /**
      * Marca o [alert] como lido, ao tocar nele. Aparece lido logo, sem esperar pela API, porque o
-     * detalhe da colmeia abre por cima no mesmo instante. Se a API falhar, volta a ficar por ler
-     * e aparece um aviso.
+     * detalhe da colmeia abre por cima no mesmo instante. Se a API falhar, aparece um aviso.
      */
     fun markAsRead(alert: Alert) {
-        if (alert.read) return
-
-        setRead(alert.id, read = true)
-        viewModelScope.launch {
-            val result = alerts.markAsRead(alert.id)
-            if (result is ApiResult.Failure) {
-                setRead(alert.id, read = false)
-                _state.update { it.copy(notice = result.error.message()) }
-            }
-        }
+        if (!alert.read) mark { alerts.markAsRead(alert.id) }
     }
+
+    /** Marca todos os alertas como lidos, depois de o utilizador confirmar. */
+    fun markAllAsRead() = mark { alerts.markAllAsRead() }
 
     /** A Snackbar já apareceu: sem isto, voltava a aparecer ao rodar o ecrã. */
     fun noticeShown() = _state.update { it.copy(notice = null) }
 
-    private fun setRead(id: Int, read: Boolean) = _state.update { state ->
-        val content = state.content
-        if (content !is UiState.Success) return@update state
-        state.copy(content = UiState.Success(content.data.map { if (it.id == id) it.copy(read = read) else it }))
+    private fun mark(request: suspend () -> ApiResult<Unit>) {
+        viewModelScope.launch {
+            val result = request()
+            if (result is ApiResult.Failure) _state.update { it.copy(notice = result.error.message()) }
+        }
     }
 
     /** A API já os manda por ordem, mas a ordem do ecrã não deve depender disso. */

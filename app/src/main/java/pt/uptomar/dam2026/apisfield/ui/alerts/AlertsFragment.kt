@@ -16,6 +16,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 import pt.uptomar.dam2026.apisfield.ApisFieldApp
@@ -28,7 +29,7 @@ import pt.uptomar.dam2026.apisfield.ui.hive.HiveDetailActivity
 
 /**
  * Separador Alertas: o que se passou nas colmeias, do mais recente para o mais antigo.
- * Tocar num alerta marca-o como lido e abre o detalhe da colmeia.
+ * Tocar num alerta marca-o como lido e abre o detalhe da colmeia. Na toolbar dá para os marcar todos.
  *
  * A lógica está no [AlertsViewModel]; aqui só se desenha o estado.
  */
@@ -68,6 +69,12 @@ class AlertsFragment : Fragment(), MenuProvider {
         }
     }
 
+    /** Atualiza ao voltar ao separador. Na primeira vez não repete o pedido que o ViewModel já fez. */
+    override fun onStart() {
+        super.onStart()
+        vm.refresh()
+    }
+
     private fun show(state: ScreenUiState<List<Alert>>) {
         val content = state.content
         binding.list.isVisible = content is UiState.Success
@@ -90,6 +97,9 @@ class AlertsFragment : Fragment(), MenuProvider {
             }
         }
 
+        // Mostra ou esconde a ação "Marcar todos como lidos" (ver onPrepareMenu).
+        requireActivity().invalidateMenu()
+
         state.notice?.let {
             Snackbar.make(binding.root, it, Snackbar.LENGTH_LONG).show()
             vm.noticeShown()
@@ -97,12 +107,34 @@ class AlertsFragment : Fragment(), MenuProvider {
     }
 
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) =
-        menuInflater.inflate(R.menu.menu_refresh, menu)
+        menuInflater.inflate(R.menu.menu_alerts, menu)
 
-    override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
-        if (menuItem.itemId != R.id.actionRefresh) return false
-        vm.refresh()
-        return true
+    override fun onPrepareMenu(menu: Menu) {
+        val content = vm.state.value.content
+        menu.findItem(R.id.actionMarkAllRead)?.isVisible =
+            content is UiState.Success && content.data.any { !it.read }
+    }
+
+    override fun onMenuItemSelected(menuItem: MenuItem): Boolean = when (menuItem.itemId) {
+        R.id.actionRefresh -> {
+            vm.refresh()
+            true
+        }
+        R.id.actionMarkAllRead -> {
+            confirmMarkAllRead()
+            true
+        }
+        else -> false
+    }
+
+    /** Pede confirmação, porque não há forma de voltar a pôr os alertas por ler. */
+    private fun confirmMarkAllRead() {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.alerts_mark_all_title)
+            .setMessage(R.string.alerts_mark_all_message)
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.alerts_mark_all_confirm) { _, _ -> vm.markAllAsRead() }
+            .show()
     }
 
     override fun onDestroyView() {
