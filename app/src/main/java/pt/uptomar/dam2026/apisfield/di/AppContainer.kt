@@ -14,6 +14,8 @@ import pt.uptomar.dam2026.apisfield.data.repository.AuthRepository
 import pt.uptomar.dam2026.apisfield.data.repository.AuthRepositoryImpl
 import pt.uptomar.dam2026.apisfield.data.repository.HiveRepository
 import pt.uptomar.dam2026.apisfield.data.repository.HiveRepositoryImpl
+import pt.uptomar.dam2026.apisfield.sensors.FusedLocationProvider
+import pt.uptomar.dam2026.apisfield.sensors.LocationProvider
 
 /**
  * Contentor de dependências da app (injeção de dependências manual).
@@ -63,4 +65,7 @@ class AppContainer(private val appContext: Context) {
 
     /** Alertas das colmeias, só da API. */
     val alertRepository: AlertRepository by lazy { AlertRepositoryImpl(api) }
+
+    /** GPS, partilhado pelo formulário dos apiários e pelas visitas. */
+    val locationProvider: LocationProvider by lazy { FusedLocationProvider(appContext) }
 }

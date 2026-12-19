@@ -188,6 +188,7 @@
         <item>AndroidX Lifecycle (ViewModel)</item>
         <item>Room</item>
         <item>KSP (Kotlin Symbol Processing)</item>
+        <item>Google Play Services Location</item>
     </string-array>
     <string-array name="about_libraries_sources" translatable="false">
         <item>https://developer.android.com/jetpack/androidx</item>
@@ -200,6 +201,7 @@
         <item>https://developer.android.com/jetpack/androidx/releases/lifecycle</item>
         <item>https://developer.android.com/training/data-storage/room</item>
         <item>https://github.com/google/ksp</item>
+        <item>https://developers.google.com/android/guides/setup</item>
     </string-array>
 
     <!-- Erros da API (data/remote/ApiError.kt) -->

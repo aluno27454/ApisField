@@ -60,7 +60,7 @@ Nenhuma exceção chega à UI sem tratamento.
 
 **Injeção de dependências.** É manual, num `AppContainer` criado no `ApisFieldApp`, como no [guia oficial](https://developer.android.com/training/dependency-injection/manual). Para o tamanho da app não se justifica o Hilt, e assim as dependências ficam explícitas.
 
-**Sensores.** A app usa o GPS (localização dos apiários e das visitas) e a câmara (fotos dos quadros). O GPS está isolado em `sensors/LocationProvider`, que pede atualizações só enquanto o ecrã está visível, para não gastar bateria. A câmara usa a app de câmara do sistema (`ActivityResultContracts.TakePicture`). Os cálculos (distância, apiário mais próximo) ficam em `domain/`, sem dependências Android, e têm testes unitários.
+**Sensores.** A app usa o GPS (localização dos apiários e das visitas) e a câmara (fotos dos quadros). O GPS está isolado em `sensors/LocationProvider`, que pede uma única posição quando o ecrã precisa dela, em vez de seguir a localização continuamente, para não gastar bateria. A câmara usa a app de câmara do sistema (`ActivityResultContracts.TakePicture`). Os cálculos (distância, apiário mais próximo) ficam em `domain/`, sem dependências Android, e têm testes unitários.
 
 **Alertas.** O `AlertRepository` guarda em memória a última lista e é a fonte única do separador Alertas e do badge da barra inferior, para os dois mostrarem sempre o mesmo. Os alertas marcados como lidos ficam registados à parte: uma lista pedida antes de marcar, que chegue depois, não os volta a pôr por ler.
 
