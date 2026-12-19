@@ -13,6 +13,10 @@ class DatesTest {
     private fun time(date: String, now: String) = timeOrDate(Instant.parse(date), Instant.parse(now), lisbon)
 
     @Test
+    fun fullDateHasTheYearAndLocalTime() =
+        assertEquals("01/07/2026, 00:30", dateAndTime(Instant.parse("2026-06-30T23:30:00Z"), lisbon))
+
+    @Test
     fun sameDayShowsOnlyTheTime() {
         assertEquals("10:05", time("2026-11-25T10:05:40Z", "2026-11-25T18:00:00Z"))
     }

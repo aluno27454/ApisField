@@ -74,18 +74,34 @@ class AuthRepositoryImpl(
         // NonCancellable: se o ecrã fechar a meio, as duas limpezas fazem-se na mesma; nunca fica
         // a base de dados apagada com a sessão ainda iniciada.
         withContext(Dispatchers.IO + NonCancellable) {
-            database.clearAllTables()
-            // Atenção: as fotografias das visitas (issue #14) vão ficar em ficheiros, fora da base de
-            // dados; quando existirem, também têm de ser apagadas aqui.
+            deleteLocalData()
             session.clear()
         }
     }
 
+    private fun deleteLocalData() {
+        database.clearAllTables()
+        // Atenção: as fotografias das visitas (issue #14) vão ficar em ficheiros, fora da base de
+        // dados; quando existirem, também têm de ser apagadas aqui.
+    }
+
+    /**
+     * Guarda a sessão de [user]. Se a sessão anterior expirou e quem entra agora é outra pessoa, apaga
+     * antes os dados que ficaram da primeira: não os pode ver, nem enviar as visitas dela como suas.
+     */
+    internal suspend fun startSession(token: String, user: User) {
+        withContext(Dispatchers.IO + NonCancellable) {
+            val previous = session.previousUserId
+            if (previous != null && previous != user.id) deleteLocalData()
+            session.save(token, user)
+        }
+    }
+
     /** Guarda o token e o utilizador quando o pedido corre bem e devolve só o utilizador. */
-    private fun saveIfSuccess(result: ApiResult<Pair<String, User>>): ApiResult<User> = when (result) {
+    private suspend fun saveIfSuccess(result: ApiResult<Pair<String, User>>): ApiResult<User> = when (result) {
         is ApiResult.Success -> {
             val (token, user) = result.data
-            session.save(token, user)
+            startSession(token, user)
             ApiResult.Success(user)
         }
         is ApiResult.Failure -> result

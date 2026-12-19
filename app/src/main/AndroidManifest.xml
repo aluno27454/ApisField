@@ -59,6 +59,18 @@
             android:name=".ui.hive.HiveDetailActivity"
             android:exported="false" />
 
+        <!-- Visitas de uma colmeia, aberto a partir do detalhe dela. -->
+        <activity
+            android:name=".ui.visits.VisitsActivity"
+            android:exported="false"
+            android:label="@string/tab_visits" />
+
+        <!-- Detalhe de uma visita, aberto a partir da lista de visitas. -->
+        <activity
+            android:name=".ui.visits.VisitDetailActivity"
+            android:exported="false"
+            android:label="@string/visit_title" />
+
         <!-- Ecrã Sobre, aberto pelo menu da MainActivity. Não é exportado: só a própria app o abre. -->
         <activity
             android:name=".ui.about.AboutActivity"

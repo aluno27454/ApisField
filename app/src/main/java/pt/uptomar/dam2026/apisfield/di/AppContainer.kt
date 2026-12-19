@@ -14,6 +14,8 @@ import pt.uptomar.dam2026.apisfield.data.repository.AuthRepository
 import pt.uptomar.dam2026.apisfield.data.repository.AuthRepositoryImpl
 import pt.uptomar.dam2026.apisfield.data.repository.HiveRepository
 import pt.uptomar.dam2026.apisfield.data.repository.HiveRepositoryImpl
+import pt.uptomar.dam2026.apisfield.data.repository.VisitRepository
+import pt.uptomar.dam2026.apisfield.data.repository.VisitRepositoryImpl
 import pt.uptomar.dam2026.apisfield.sensors.FusedLocationProvider
 import pt.uptomar.dam2026.apisfield.sensors.LocationProvider
 
@@ -62,6 +64,9 @@ class AppContainer(private val appContext: Context) {
 
     /** Colmeias da API, com a última lista guardada na [database]. */
     val hiveRepository: HiveRepository by lazy { HiveRepositoryImpl(api, database.hives()) }
+
+    /** Visitas: as da API e as que estão por enviar, todas na [database]. */
+    val visitRepository: VisitRepository by lazy { VisitRepositoryImpl(api, database.visits()) }
 
     /** Alertas das colmeias, só da API. */
     val alertRepository: AlertRepository by lazy { AlertRepositoryImpl(api) }

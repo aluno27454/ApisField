@@ -35,7 +35,7 @@ import pt.uptomar.dam2026.apisfield.ui.hive.HiveDetailActivity
  */
 class AlertsFragment : Fragment(), MenuProvider {
 
-    // Só existe entre onCreateView e onDestroyView (ver UnderConstructionFragment).
+    // Só existe entre onCreateView e onDestroyView, para não manter as Views em memória com o Fragment escondido.
     private var _binding: FragmentAlertsBinding? = null
     private val binding get() = _binding!!
 

@@ -44,7 +44,8 @@ data class VisitEntity(
  * Fotografia de um quadro, tirada durante uma visita (issue #14).
  *
  * A imagem fica num ficheiro na área privada da app ([filePath]); a base de dados só guarda o
- * caminho, porque guardar imagens dentro do SQLite torna-o lento e grande.
+ * caminho, porque guardar imagens dentro do SQLite torna-o lento e grande. Nas fotografias de
+ * visitas que vieram da API, o caminho está vazio: a imagem não está no telemóvel.
  * [serverId] é o id da fotografia na API, depois de enviada.
  *
  * A chave estrangeira com `onDelete = CASCADE` faz com que, ao apagar uma visita, o SQLite apague
