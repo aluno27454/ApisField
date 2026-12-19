@@ -11,10 +11,10 @@
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/escuro"
+        android:background="@color/dark"
         android:minHeight="?attr/actionBarSize"
         android:theme="@style/ThemeOverlay.ApisField.Toolbar"
-        app:titleTextColor="@color/claro" />
+        app:titleTextColor="@color/light" />
 
     <FrameLayout
         android:id="@+id/corpo"
@@ -40,10 +40,10 @@
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:cardBackgroundColor="@color/branco"
+                    app:cardBackgroundColor="@color/white"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="0dp"
-                    app:strokeColor="@color/borda"
+                    app:strokeColor="@color/border"
                     app:strokeWidth="1dp">
 
                     <LinearLayout
@@ -56,8 +56,8 @@
                             android:id="@+id/faixaEstado"
                             android:layout_width="48dp"
                             android:layout_height="5dp"
-                            android:background="@drawable/fundo_pilula"
-                            tools:backgroundTint="@color/estado_saudavel" />
+                            android:background="@drawable/bg_pill"
+                            tools:backgroundTint="@color/status_healthy" />
 
                         <TextView
                             android:id="@+id/tvNome"
@@ -66,7 +66,7 @@
                             android:layout_marginTop="12dp"
                             android:accessibilityHeading="true"
                             android:textAppearance="?attr/textAppearanceHeadlineSmall"
-                            android:textColor="@color/escuro"
+                            android:textColor="@color/dark"
                             android:textStyle="bold"
                             tools:text="Colmeia do Nabão" />
 
@@ -77,8 +77,8 @@
                             android:layout_marginTop="4dp"
                             android:drawablePadding="4dp"
                             android:textAppearance="?attr/textAppearanceBodyMedium"
-                            android:textColor="@color/medio"
-                            app:drawableStartCompat="@drawable/ic_local"
+                            android:textColor="@color/medium"
+                            app:drawableStartCompat="@drawable/ic_place"
                             tools:text="Apiário do Nabão · Margem do Nabão, Tomar" />
 
                         <LinearLayout
@@ -91,7 +91,7 @@
                                 android:id="@+id/tvEstado"
                                 style="@style/Widget.ApisField.Chip"
                                 android:drawablePadding="6dp"
-                                app:drawableStartCompat="@drawable/ponto_pequeno"
+                                app:drawableStartCompat="@drawable/dot_small"
                                 tools:text="Saudável" />
 
                             <TextView
@@ -108,35 +108,35 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
                             android:textAppearance="?attr/textAppearanceBodySmall"
-                            android:textColor="@color/medio"
+                            android:textColor="@color/medium"
                             tools:text="Atualizado às 10:05" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
                 <TextView
                     android:id="@+id/tvAvisoVespa"
-                    style="@style/Widget.ApisField.Aviso"
-                    android:backgroundTint="@color/fundo_perigo"
-                    android:text="@string/detalhe_aviso_vespa"
-                    android:textColor="@color/estado_perigo"
+                    style="@style/Widget.ApisField.Notice"
+                    android:backgroundTint="@color/background_danger"
+                    android:text="@string/detail_wasp_notice"
+                    android:textColor="@color/status_danger"
                     android:textStyle="bold"
                     android:visibility="gone" />
 
                 <TextView
                     android:id="@+id/tvAvisoOffline"
-                    style="@style/Widget.ApisField.Aviso"
-                    android:backgroundTint="@color/fundo_offline"
-                    android:text="@string/detalhe_aviso_offline"
+                    style="@style/Widget.ApisField.Notice"
+                    android:backgroundTint="@color/background_offline"
+                    android:text="@string/detail_offline_notice"
                     android:visibility="gone" />
 
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    app:cardBackgroundColor="@color/branco"
+                    app:cardBackgroundColor="@color/white"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="0dp"
-                    app:strokeColor="@color/borda"
+                    app:strokeColor="@color/border"
                     app:strokeWidth="1dp">
 
                     <!-- As linhas repetem os ids de item_sensor, mas cada uma tem o seu binding. -->
@@ -152,9 +152,9 @@
                             android:layout_height="wrap_content"
                             android:layout_marginBottom="4dp"
                             android:accessibilityHeading="true"
-                            android:text="@string/detalhe_sensores"
+                            android:text="@string/detail_sensors"
                             android:textAppearance="?attr/textAppearanceTitleMedium"
-                            android:textColor="@color/escuro"
+                            android:textColor="@color/dark"
                             android:textStyle="bold" />
 
                         <include
@@ -191,10 +191,10 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    app:cardBackgroundColor="@color/branco"
+                    app:cardBackgroundColor="@color/white"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="0dp"
-                    app:strokeColor="@color/borda"
+                    app:strokeColor="@color/border"
                     app:strokeWidth="1dp">
 
                     <LinearLayout
@@ -207,9 +207,9 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:accessibilityHeading="true"
-                            android:text="@string/grafico_titulo"
+                            android:text="@string/chart_title"
                             android:textAppearance="?attr/textAppearanceTitleMedium"
-                            android:textColor="@color/escuro"
+                            android:textColor="@color/dark"
                             android:textStyle="bold" />
 
                         <!-- A carregar, sem dados ou erro. -->
@@ -219,7 +219,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
                             android:textAppearance="?attr/textAppearanceBodyMedium"
-                            android:textColor="@color/medio"
+                            android:textColor="@color/medium"
                             tools:text="A carregar…" />
 
                         <LinearLayout
@@ -243,15 +243,15 @@
                                     android:layout_marginBottom="4dp"
                                     android:text="@string/sensor_temp_interior"
                                     android:textAppearance="?attr/textAppearanceLabelLarge"
-                                    android:textColor="@color/escuro" />
+                                    android:textColor="@color/dark" />
 
                                 <pt.uptomar.dam2026.apisfield.ui.common.LineChartView
                                     android:id="@+id/graficoTemperatura"
                                     android:layout_width="match_parent"
                                     android:layout_height="160dp"
-                                    app:casasDecimais="1"
-                                    app:corLinha="@color/estado_perigo"
-                                    app:unidade="@string/unidade_celsius" />
+                                    app:decimals="1"
+                                    app:lineColor="@color/status_danger"
+                                    app:unit="@string/unit_celsius" />
                             </LinearLayout>
 
                             <LinearLayout
@@ -265,17 +265,17 @@
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:layout_marginBottom="4dp"
-                                    android:text="@string/sensor_peso"
+                                    android:text="@string/sensor_weight"
                                     android:textAppearance="?attr/textAppearanceLabelLarge"
-                                    android:textColor="@color/escuro" />
+                                    android:textColor="@color/dark" />
 
                                 <pt.uptomar.dam2026.apisfield.ui.common.LineChartView
                                     android:id="@+id/graficoPeso"
                                     android:layout_width="match_parent"
                                     android:layout_height="160dp"
-                                    app:casasDecimais="1"
-                                    app:corLinha="@color/floresta"
-                                    app:unidade="@string/unidade_kg" />
+                                    app:decimals="1"
+                                    app:lineColor="@color/forest"
+                                    app:unit="@string/unit_kg" />
                             </LinearLayout>
 
                             <LinearLayout
@@ -291,15 +291,15 @@
                                     android:layout_marginBottom="4dp"
                                     android:text="@string/sensor_co2"
                                     android:textAppearance="?attr/textAppearanceLabelLarge"
-                                    android:textColor="@color/escuro" />
+                                    android:textColor="@color/dark" />
 
                                 <pt.uptomar.dam2026.apisfield.ui.common.LineChartView
                                     android:id="@+id/graficoCo2"
                                     android:layout_width="match_parent"
                                     android:layout_height="160dp"
-                                    app:casasDecimais="0"
-                                    app:corLinha="@color/mel"
-                                    app:unidade="@string/unidade_ppm" />
+                                    app:decimals="0"
+                                    app:lineColor="@color/honey"
+                                    app:unit="@string/unit_ppm" />
                             </LinearLayout>
                         </LinearLayout>
                     </LinearLayout>
@@ -310,23 +310,23 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:text="@string/detalhe_registar_visita" />
+                    android:text="@string/detail_register_visit" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnVerVisitas"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/detalhe_ver_visitas"
-                    android:textColor="@color/escuro" />
+                    android:text="@string/detail_view_visits"
+                    android:textColor="@color/dark" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnAbrirMapa"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/detalhe_abrir_mapa"
-                    android:textColor="@color/escuro" />
+                    android:text="@string/detail_open_map"
+                    android:textColor="@color/dark" />
             </LinearLayout>
         </ScrollView>
 
@@ -335,7 +335,7 @@
             android:id="@+id/progressoAtualizar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:contentDescription="@string/a_carregar"
+            android:contentDescription="@string/loading"
             android:indeterminate="true"
             android:visibility="gone" />
 
@@ -344,13 +344,13 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:contentDescription="@string/a_carregar"
+            android:contentDescription="@string/loading"
             android:indeterminate="true"
             android:visibility="gone" />
 
         <include
             android:id="@+id/mensagem"
-            layout="@layout/vista_mensagem" />
+            layout="@layout/view_message" />
     </FrameLayout>
 
 </LinearLayout>

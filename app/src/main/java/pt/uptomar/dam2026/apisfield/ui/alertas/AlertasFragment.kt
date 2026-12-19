@@ -20,7 +20,7 @@ import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 import pt.uptomar.dam2026.apisfield.ApisFieldApp
 import pt.uptomar.dam2026.apisfield.R
-import pt.uptomar.dam2026.apisfield.databinding.FragmentAlertasBinding
+import pt.uptomar.dam2026.apisfield.databinding.FragmentAlertsBinding
 import pt.uptomar.dam2026.apisfield.domain.model.Alert
 import pt.uptomar.dam2026.apisfield.ui.colmeia.HiveDetailActivity
 import pt.uptomar.dam2026.apisfield.ui.common.EcraUiState
@@ -35,7 +35,7 @@ import pt.uptomar.dam2026.apisfield.ui.common.UiState
 class AlertasFragment : Fragment(), MenuProvider {
 
     // Só existe entre onCreateView e onDestroyView (ver EmConstrucaoFragment).
-    private var _binding: FragmentAlertasBinding? = null
+    private var _binding: FragmentAlertsBinding? = null
     private val binding get() = _binding!!
 
     private val appContainer get() = (requireActivity().application as ApisFieldApp).container
@@ -50,7 +50,7 @@ class AlertasFragment : Fragment(), MenuProvider {
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-        _binding = FragmentAlertasBinding.inflate(inflater, container, false)
+        _binding = FragmentAlertsBinding.inflate(inflater, container, false)
         return binding.root
     }
 
@@ -79,12 +79,12 @@ class AlertasFragment : Fragment(), MenuProvider {
             is UiState.Loading -> Unit
             is UiState.Success -> alertas.submitList(conteudo.data)
             is UiState.Empty -> {
-                binding.mensagem.tvMensagemTitulo.setText(R.string.alertas_vazio_titulo)
-                binding.mensagem.tvMensagemTexto.setText(R.string.alertas_vazio_texto)
+                binding.mensagem.tvMensagemTitulo.setText(R.string.alerts_empty_title)
+                binding.mensagem.tvMensagemTexto.setText(R.string.alerts_empty_text)
                 binding.mensagem.btnTentar.isVisible = false
             }
             is UiState.Error -> {
-                binding.mensagem.tvMensagemTitulo.setText(R.string.alertas_erro_titulo)
+                binding.mensagem.tvMensagemTitulo.setText(R.string.alerts_error_title)
                 binding.mensagem.tvMensagemTexto.setText(conteudo.message)
                 binding.mensagem.btnTentar.isVisible = true
             }
@@ -97,7 +97,7 @@ class AlertasFragment : Fragment(), MenuProvider {
     }
 
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) =
-        menuInflater.inflate(R.menu.menu_atualizar, menu)
+        menuInflater.inflate(R.menu.menu_refresh, menu)
 
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
         if (menuItem.itemId != R.id.acaoAtualizar) return false

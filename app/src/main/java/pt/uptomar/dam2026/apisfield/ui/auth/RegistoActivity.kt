@@ -17,7 +17,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.google.android.material.textfield.TextInputEditText
 import kotlinx.coroutines.launch
 import pt.uptomar.dam2026.apisfield.ApisFieldApp
-import pt.uptomar.dam2026.apisfield.databinding.ActivityRegistoBinding
+import pt.uptomar.dam2026.apisfield.databinding.ActivityRegisterBinding
 
 /**
  * Ecrã de criação de conta, aberto a partir do login. Depois de criar a conta, a sessão fica
@@ -25,7 +25,7 @@ import pt.uptomar.dam2026.apisfield.databinding.ActivityRegistoBinding
  */
 class RegistoActivity : AppCompatActivity() {
 
-    private lateinit var binding: ActivityRegistoBinding
+    private lateinit var binding: ActivityRegisterBinding
 
     private val vm: RegistoViewModel by viewModels {
         viewModelFactory { initializer { RegistoViewModel((application as ApisFieldApp).container.authRepository) } }
@@ -34,7 +34,7 @@ class RegistoActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        binding = ActivityRegistoBinding.inflate(layoutInflater)
+        binding = ActivityRegisterBinding.inflate(layoutInflater)
         setContentView(binding.root)
         aplicarMargensDoSistema()
 

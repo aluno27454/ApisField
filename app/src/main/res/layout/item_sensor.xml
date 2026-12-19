@@ -21,7 +21,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textAppearance="?attr/textAppearanceBodyLarge"
-            android:textColor="@color/escuro"
+            android:textColor="@color/dark"
             tools:text="Temperatura interior" />
 
         <TextView
@@ -29,7 +29,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="@color/estado_perigo"
+            android:textColor="@color/status_danger"
             android:visibility="gone"
             tools:text="Acima do máximo de 37 °C"
             tools:visibility="visible" />
@@ -43,7 +43,7 @@
         android:layout_marginStart="12dp"
         android:fontFeatureSettings="tnum"
         android:textAppearance="?attr/textAppearanceTitleMedium"
-        android:textColor="@color/escuro"
+        android:textColor="@color/dark"
         tools:text="34,8 °C" />
 
 </LinearLayout>

@@ -13,7 +13,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import pt.uptomar.dam2026.apisfield.R
-import pt.uptomar.dam2026.apisfield.databinding.ItemAlertaBinding
+import pt.uptomar.dam2026.apisfield.databinding.ItemAlertBinding
 import pt.uptomar.dam2026.apisfield.domain.TempoRelativo
 import pt.uptomar.dam2026.apisfield.domain.model.Alert
 import pt.uptomar.dam2026.apisfield.domain.model.AlertType
@@ -29,7 +29,7 @@ class AlertasAdapter(private val aoTocar: (Alert) -> Unit) :
     ListAdapter<Alert, AlertasAdapter.AlertaViewHolder>(Diferenca) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-        AlertaViewHolder(ItemAlertaBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+        AlertaViewHolder(ItemAlertBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
     override fun onBindViewHolder(holder: AlertaViewHolder, position: Int) {
         val alerta = getItem(position)
@@ -37,7 +37,7 @@ class AlertasAdapter(private val aoTocar: (Alert) -> Unit) :
         holder.itemView.setOnClickListener { aoTocar(alerta) }
     }
 
-    class AlertaViewHolder(private val binding: ItemAlertaBinding) : RecyclerView.ViewHolder(binding.root) {
+    class AlertaViewHolder(private val binding: ItemAlertBinding) : RecyclerView.ViewHolder(binding.root) {
 
         private val context = binding.root.context
 
@@ -52,21 +52,21 @@ class AlertasAdapter(private val aoTocar: (Alert) -> Unit) :
 
             // Por ler: fundo creme, título a negrito e o ponto. Lido: como os outros cartões da app.
             val porLer = !alerta.read
-            binding.root.setCardBackgroundColor(ContextCompat.getColor(context, if (porLer) R.color.fundo_nao_lido else R.color.branco))
-            binding.root.strokeColor = ContextCompat.getColor(context, if (porLer) R.color.mel_claro else R.color.borda)
+            binding.root.setCardBackgroundColor(ContextCompat.getColor(context, if (porLer) R.color.background_unread else R.color.white))
+            binding.root.strokeColor = ContextCompat.getColor(context, if (porLer) R.color.honey_light else R.color.border)
             binding.tvColmeia.setTypeface(null, if (porLer) Typeface.BOLD else Typeface.NORMAL)
             binding.pontoPorLer.isVisible = porLer
             // O leitor de ecrã não vê o ponto nem o negrito: diz "Por ler" depois do texto do cartão.
-            ViewCompat.setStateDescription(binding.root, if (porLer) context.getString(R.string.alerta_por_ler) else null)
+            ViewCompat.setStateDescription(binding.root, if (porLer) context.getString(R.string.alert_unread) else null)
         }
 
         private fun tempo(t: TempoRelativo): String {
             val res = context.resources
             return when (t) {
-                TempoRelativo.Agora -> context.getString(R.string.tempo_agora)
-                is TempoRelativo.Minutos -> res.getQuantityString(R.plurals.tempo_minutos, t.minutos, t.minutos)
-                is TempoRelativo.Horas -> res.getQuantityString(R.plurals.tempo_horas, t.horas, t.horas)
-                is TempoRelativo.Dias -> res.getQuantityString(R.plurals.tempo_dias, t.dias, t.dias)
+                TempoRelativo.Agora -> context.getString(R.string.time_now)
+                is TempoRelativo.Minutos -> res.getQuantityString(R.plurals.time_minutes, t.minutos, t.minutos)
+                is TempoRelativo.Horas -> res.getQuantityString(R.plurals.time_hours, t.horas, t.horas)
+                is TempoRelativo.Dias -> res.getQuantityString(R.plurals.time_days, t.dias, t.dias)
             }
         }
 
@@ -83,25 +83,25 @@ class AlertasAdapter(private val aoTocar: (Alert) -> Unit) :
         /** O peso ainda não gera alertas (a API não tem limiar para ele): fica com o sino geral. */
         @DrawableRes
         fun icone(tipo: AlertType) = when (tipo) {
-            AlertType.WASP -> R.drawable.ic_alerta_vespa
-            AlertType.TEMPERATURE -> R.drawable.ic_alerta_temperatura
-            AlertType.BATTERY -> R.drawable.ic_alerta_bateria
-            AlertType.SIGNAL -> R.drawable.ic_alerta_sinal
-            AlertType.CO2 -> R.drawable.ic_alerta_co2
-            AlertType.WEIGHT -> R.drawable.ic_alertas
+            AlertType.WASP -> R.drawable.ic_alert_wasp
+            AlertType.TEMPERATURE -> R.drawable.ic_alert_temperature
+            AlertType.BATTERY -> R.drawable.ic_alert_battery
+            AlertType.SIGNAL -> R.drawable.ic_alert_signal
+            AlertType.CO2 -> R.drawable.ic_alert_co2
+            AlertType.WEIGHT -> R.drawable.ic_alerts
         }
 
         /** As mesmas cores dos estados das colmeias: perigo a vermelho, atenção a laranja. */
         @ColorRes
         fun cor(gravidade: Severity) = when (gravidade) {
-            Severity.DANGER -> R.color.estado_perigo
-            Severity.WARNING -> R.color.estado_atencao
+            Severity.DANGER -> R.color.status_danger
+            Severity.WARNING -> R.color.status_warning
         }
 
         @ColorRes
         fun corFundo(gravidade: Severity) = when (gravidade) {
-            Severity.DANGER -> R.color.fundo_perigo
-            Severity.WARNING -> R.color.fundo_atencao
+            Severity.DANGER -> R.color.background_danger
+            Severity.WARNING -> R.color.background_warning
         }
     }
 }

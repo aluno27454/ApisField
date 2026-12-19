@@ -11,7 +11,7 @@
         android:layout_width="72dp"
         android:layout_height="72dp"
         android:importantForAccessibility="no"
-        android:src="@drawable/ic_hexagono" />
+        android:src="@drawable/ic_hexagon" />
 
     <TextView
         android:id="@+id/tvTitulo"
@@ -19,24 +19,24 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:textAppearance="?attr/textAppearanceHeadlineSmall"
-        android:textColor="@color/escuro"
+        android:textColor="@color/dark"
         android:textStyle="bold" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:text="@string/em_construcao"
+        android:text="@string/under_construction"
         android:textAppearance="?attr/textAppearanceTitleMedium"
-        android:textColor="@color/mel_escuro" />
+        android:textColor="@color/honey_dark" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:gravity="center"
-        android:text="@string/em_construcao_descricao"
+        android:text="@string/under_construction_description"
         android:textAppearance="?attr/textAppearanceBodyMedium"
-        android:textColor="@color/medio" />
+        android:textColor="@color/medium" />
 
 </LinearLayout>

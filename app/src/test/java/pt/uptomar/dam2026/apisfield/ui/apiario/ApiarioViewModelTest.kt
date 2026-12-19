@@ -56,7 +56,7 @@ class ApiarioViewModelTest {
         val vm = ApiarioViewModel(3, ColmeiasFalsas(ApiResult.Falha(ApiError.SemLigacao)))
         advanceUntilIdle()
 
-        assertEquals(UiState.Error(R.string.erro_sem_ligacao), vm.estado.value.conteudo)
+        assertEquals(UiState.Error(R.string.error_no_connection), vm.estado.value.conteudo)
     }
 
     @Test
@@ -70,6 +70,6 @@ class ApiarioViewModelTest {
         advanceUntilIdle()
 
         assertEquals(UiState.Success(lista), vm.estado.value.conteudo)
-        assertEquals(R.string.erro_sem_ligacao, vm.estado.value.aviso)
+        assertEquals(R.string.error_no_connection, vm.estado.value.aviso)
     }
 }

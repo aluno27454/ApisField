@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import pt.uptomar.dam2026.apisfield.ApisFieldApp
 import pt.uptomar.dam2026.apisfield.R
-import pt.uptomar.dam2026.apisfield.databinding.ActivityApiarioBinding
+import pt.uptomar.dam2026.apisfield.databinding.ActivityApiaryBinding
 import pt.uptomar.dam2026.apisfield.domain.model.Apiary
 import pt.uptomar.dam2026.apisfield.domain.model.Hive
 import pt.uptomar.dam2026.apisfield.ui.colmeia.HiveDetailActivity
@@ -38,7 +38,7 @@ import pt.uptomar.dam2026.apisfield.ui.painel.ColmeiasAdapter
  */
 class ApiarioActivity : AppCompatActivity() {
 
-    private lateinit var binding: ActivityApiarioBinding
+    private lateinit var binding: ActivityApiaryBinding
 
     private val appContainer get() = (application as ApisFieldApp).container
 
@@ -55,7 +55,7 @@ class ApiarioActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        binding = ActivityApiarioBinding.inflate(layoutInflater)
+        binding = ActivityApiaryBinding.inflate(layoutInflater)
         setContentView(binding.root)
         aplicarMargensDoSistema()
 
@@ -90,12 +90,12 @@ class ApiarioActivity : AppCompatActivity() {
             is UiState.Loading -> Unit
             is UiState.Success -> colmeias.submitList(conteudo.data)
             is UiState.Empty -> {
-                binding.mensagem.tvMensagemTitulo.setText(R.string.apiario_vazio_titulo)
-                binding.mensagem.tvMensagemTexto.setText(R.string.apiario_vazio_texto)
+                binding.mensagem.tvMensagemTitulo.setText(R.string.apiary_empty_title)
+                binding.mensagem.tvMensagemTexto.setText(R.string.apiary_empty_text)
                 binding.mensagem.btnTentar.isVisible = false
             }
             is UiState.Error -> {
-                binding.mensagem.tvMensagemTitulo.setText(R.string.apiario_erro_titulo)
+                binding.mensagem.tvMensagemTitulo.setText(R.string.apiary_error_title)
                 binding.mensagem.tvMensagemTexto.setText(conteudo.message)
                 binding.mensagem.btnTentar.isVisible = true
             }
@@ -108,7 +108,7 @@ class ApiarioActivity : AppCompatActivity() {
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.menu_atualizar, menu)
+        menuInflater.inflate(R.menu.menu_refresh, menu)
         return true
     }
 

@@ -20,13 +20,13 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:textAppearance="?attr/textAppearanceBodyLarge"
-        android:textColor="@color/escuro" />
+        android:textColor="@color/dark" />
 
     <TextView
         android:id="@+id/tvOrigem"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:textAppearance="?attr/textAppearanceBodySmall"
-        android:textColor="@color/mel_escuro" />
+        android:textColor="@color/honey_dark" />
 
 </LinearLayout>

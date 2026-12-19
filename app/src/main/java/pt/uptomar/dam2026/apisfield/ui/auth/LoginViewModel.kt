@@ -54,7 +54,7 @@ class LoginViewModel(private val auth: AuthRepository) : ViewModel() {
 
     private fun FormularioUiState.comErro(erro: ApiError) = when (erro) {
         // No login, o 401 significa email ou palavra-passe errados (não sessão expirada).
-        ApiError.NaoAutenticado -> copy(aEnviar = false, mensagem = Texto.Recurso(R.string.login_erro_credenciais))
+        ApiError.NaoAutenticado -> copy(aEnviar = false, mensagem = Texto.Recurso(R.string.login_error_credentials))
         is ApiError.Validacao -> copy(aEnviar = false, erros = erro.porCampo(), mensagem = Texto.Recurso(erro.mensagem()))
         else -> copy(aEnviar = false, mensagem = Texto.Recurso(erro.mensagem()))
     }

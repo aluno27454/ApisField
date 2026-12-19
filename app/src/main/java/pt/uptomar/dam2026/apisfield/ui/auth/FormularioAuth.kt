@@ -26,11 +26,11 @@ data class FormularioUiState(
 /** Mensagem de `strings.xml` para cada motivo de recusa de um campo. */
 fun ErroCampo.texto(): Texto = Texto.Recurso(
     when (this) {
-        ErroCampo.OBRIGATORIO -> R.string.campo_obrigatorio
-        ErroCampo.EMAIL_INVALIDO -> R.string.campo_email_invalido
-        ErroCampo.PASSWORD_FRACA -> R.string.campo_password_fraca
-        ErroCampo.NOME_TAMANHO -> R.string.campo_nome_tamanho
-        ErroCampo.CONFIRMACAO_DIFERENTE -> R.string.campo_confirmacao_diferente
+        ErroCampo.OBRIGATORIO -> R.string.field_required
+        ErroCampo.EMAIL_INVALIDO -> R.string.field_email_invalid
+        ErroCampo.PASSWORD_FRACA -> R.string.field_password_weak
+        ErroCampo.NOME_TAMANHO -> R.string.field_name_length
+        ErroCampo.CONFIRMACAO_DIFERENTE -> R.string.field_confirmation_mismatch
     }
 )
 

@@ -13,7 +13,7 @@
         android:layout_width="72dp"
         android:layout_height="72dp"
         android:importantForAccessibility="no"
-        android:src="@drawable/ic_hexagono" />
+        android:src="@drawable/ic_hexagon" />
 
     <TextView
         android:id="@+id/tvMensagemTitulo"
@@ -22,7 +22,7 @@
         android:layout_marginTop="16dp"
         android:gravity="center"
         android:textAppearance="?attr/textAppearanceTitleMedium"
-        android:textColor="@color/escuro"
+        android:textColor="@color/dark"
         android:textStyle="bold" />
 
     <TextView
@@ -32,12 +32,12 @@
         android:layout_marginTop="4dp"
         android:gravity="center"
         android:textAppearance="?attr/textAppearanceBodyMedium"
-        android:textColor="@color/medio" />
+        android:textColor="@color/medium" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnTentar"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:text="@string/tentar_outra_vez" />
+        android:text="@string/try_again" />
 </LinearLayout>

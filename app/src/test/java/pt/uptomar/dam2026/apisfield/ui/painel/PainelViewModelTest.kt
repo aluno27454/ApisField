@@ -82,7 +82,7 @@ class PainelViewModelTest {
         val vm = painel(apiarios = ApiariosFalsos(ApiResult.Falha(ApiError.SemLigacao)))
         advanceUntilIdle()
 
-        assertEquals(UiState.Error(R.string.erro_sem_ligacao), vm.estado.value.conteudo)
+        assertEquals(UiState.Error(R.string.error_no_connection), vm.estado.value.conteudo)
         assertNull(vm.estado.value.aviso)
     }
 
@@ -91,7 +91,7 @@ class PainelViewModelTest {
         val vm = painel(colmeias = ColmeiasFalsas(ApiResult.Falha(ApiError.SemLigacao)))
         advanceUntilIdle()
 
-        assertEquals(UiState.Error(R.string.erro_sem_ligacao), vm.estado.value.conteudo)
+        assertEquals(UiState.Error(R.string.error_no_connection), vm.estado.value.conteudo)
     }
 
     @Test
@@ -135,7 +135,7 @@ class PainelViewModelTest {
         advanceUntilIdle()
 
         assertEquals(apiarios, (vm.estado.value.conteudo as UiState.Success).data.apiarios)
-        assertEquals(R.string.erro_sem_ligacao, vm.estado.value.aviso)
+        assertEquals(R.string.error_no_connection, vm.estado.value.aviso)
         assertFalse(vm.estado.value.aAtualizar)
 
         vm.avisoMostrado()

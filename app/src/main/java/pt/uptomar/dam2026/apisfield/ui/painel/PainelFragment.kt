@@ -21,7 +21,7 @@ import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 import pt.uptomar.dam2026.apisfield.ApisFieldApp
 import pt.uptomar.dam2026.apisfield.R
-import pt.uptomar.dam2026.apisfield.databinding.FragmentPainelBinding
+import pt.uptomar.dam2026.apisfield.databinding.FragmentDashboardBinding
 import pt.uptomar.dam2026.apisfield.domain.model.Role
 import pt.uptomar.dam2026.apisfield.domain.primeiroNome
 import pt.uptomar.dam2026.apisfield.ui.apiario.ApiarioActivity
@@ -39,7 +39,7 @@ import java.time.temporal.ChronoUnit
 class PainelFragment : Fragment(), MenuProvider {
 
     // Só existe entre onCreateView e onDestroyView (ver EmConstrucaoFragment).
-    private var _binding: FragmentPainelBinding? = null
+    private var _binding: FragmentDashboardBinding? = null
     private val binding get() = _binding!!
 
     private val appContainer get() = (requireActivity().application as ApisFieldApp).container
@@ -54,7 +54,7 @@ class PainelFragment : Fragment(), MenuProvider {
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-        _binding = FragmentPainelBinding.inflate(inflater, container, false)
+        _binding = FragmentDashboardBinding.inflate(inflater, container, false)
         return binding.root
     }
 
@@ -83,12 +83,12 @@ class PainelFragment : Fragment(), MenuProvider {
             is UiState.Loading -> Unit
             is UiState.Success -> mostrarDados(conteudo.data)
             is UiState.Empty -> {
-                binding.mensagem.tvMensagemTitulo.setText(R.string.painel_vazio_titulo)
-                binding.mensagem.tvMensagemTexto.setText(R.string.painel_vazio_texto)
+                binding.mensagem.tvMensagemTitulo.setText(R.string.dashboard_empty_title)
+                binding.mensagem.tvMensagemTexto.setText(R.string.dashboard_empty_text)
                 binding.mensagem.btnTentar.isVisible = false
             }
             is UiState.Error -> {
-                binding.mensagem.tvMensagemTitulo.setText(R.string.painel_erro_titulo)
+                binding.mensagem.tvMensagemTitulo.setText(R.string.dashboard_error_title)
                 binding.mensagem.tvMensagemTexto.setText(conteudo.message)
                 binding.mensagem.btnTentar.isVisible = true
             }
@@ -111,7 +111,7 @@ class PainelFragment : Fragment(), MenuProvider {
     }
 
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) =
-        menuInflater.inflate(R.menu.menu_atualizar, menu)
+        menuInflater.inflate(R.menu.menu_refresh, menu)
 
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
         if (menuItem.itemId != R.id.acaoAtualizar) return false

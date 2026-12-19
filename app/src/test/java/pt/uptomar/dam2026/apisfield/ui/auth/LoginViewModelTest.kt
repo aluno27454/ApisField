@@ -96,7 +96,7 @@ class LoginViewModelTest {
         vm.entrar("andre@apisfield.pt", "errada")
         advanceUntilIdle()
 
-        assertEquals(Texto.Recurso(R.string.login_erro_credenciais), vm.estado.value.mensagem)
+        assertEquals(Texto.Recurso(R.string.login_error_credentials), vm.estado.value.mensagem)
         assertFalse(vm.estado.value.concluido)
     }
 
@@ -107,7 +107,7 @@ class LoginViewModelTest {
         vm.entrar("andre@apisfield.pt", "Abelha2026!")
         advanceUntilIdle()
 
-        assertEquals(Texto.Recurso(R.string.erro_sem_ligacao), vm.estado.value.mensagem)
+        assertEquals(Texto.Recurso(R.string.error_no_connection), vm.estado.value.mensagem)
     }
 
     @Test

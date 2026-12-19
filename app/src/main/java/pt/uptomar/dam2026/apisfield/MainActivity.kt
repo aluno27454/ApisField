@@ -80,18 +80,18 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val porEnviar = container.authRepository.registosPorEnviar()
             val mensagem = buildString {
-                append(getString(R.string.terminar_sessao_mensagem))
+                append(getString(R.string.logout_message))
                 if (porEnviar > 0) {
                     append("\n\n")
-                    val aviso = R.plurals.terminar_sessao_aviso_por_enviar
+                    val aviso = R.plurals.logout_unsent_warning
                     append(resources.getQuantityString(aviso, porEnviar, porEnviar))
                 }
             }
             MaterialAlertDialogBuilder(this@MainActivity)
-                .setTitle(R.string.terminar_sessao_titulo)
+                .setTitle(R.string.logout_title)
                 .setMessage(mensagem)
-                .setNegativeButton(R.string.cancelar, null)
-                .setPositiveButton(R.string.terminar_sessao_confirmar) { _, _ ->
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.logout_confirm) { _, _ ->
                     lifecycleScope.launch { container.authRepository.terminarSessao() }
                 }
                 .show()
@@ -129,7 +129,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.menu_principal, menu)
+        menuInflater.inflate(R.menu.menu_main, menu)
         return true
     }
 

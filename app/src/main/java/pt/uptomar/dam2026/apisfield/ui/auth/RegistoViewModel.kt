@@ -49,7 +49,7 @@ class RegistoViewModel(private val auth: AuthRepository) : ViewModel() {
 
     private fun FormularioUiState.comErro(erro: ApiError) = when (erro) {
         // 409: o email já tem conta. O erro aparece no próprio campo do email.
-        ApiError.Conflito -> copy(aEnviar = false, erros = mapOf(Campo.EMAIL to Texto.Recurso(R.string.registo_erro_email_em_uso)))
+        ApiError.Conflito -> copy(aEnviar = false, erros = mapOf(Campo.EMAIL to Texto.Recurso(R.string.register_error_email_in_use)))
         is ApiError.Validacao -> copy(aEnviar = false, erros = erro.porCampo(), mensagem = Texto.Recurso(erro.mensagem()))
         else -> copy(aEnviar = false, mensagem = Texto.Recurso(erro.mensagem()))
     }

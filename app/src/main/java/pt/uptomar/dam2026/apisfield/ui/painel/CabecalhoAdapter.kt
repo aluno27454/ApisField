@@ -8,7 +8,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import pt.uptomar.dam2026.apisfield.R
-import pt.uptomar.dam2026.apisfield.databinding.ItemCabecalhoPainelBinding
+import pt.uptomar.dam2026.apisfield.databinding.ItemDashboardHeaderBinding
 import pt.uptomar.dam2026.apisfield.domain.DashboardSummary
 import pt.uptomar.dam2026.apisfield.domain.EstadoApiario
 import pt.uptomar.dam2026.apisfield.domain.Saudacao
@@ -54,13 +54,13 @@ class CabecalhoAdapter : RecyclerView.Adapter<CabecalhoAdapter.CabecalhoViewHold
     override fun getItemCount() = if (cabecalho == null) 0 else 1
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-        CabecalhoViewHolder(ItemCabecalhoPainelBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+        CabecalhoViewHolder(ItemDashboardHeaderBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
     override fun onBindViewHolder(holder: CabecalhoViewHolder, position: Int) {
         cabecalho?.let(holder::mostrar)
     }
 
-    class CabecalhoViewHolder(private val binding: ItemCabecalhoPainelBinding) : RecyclerView.ViewHolder(binding.root) {
+    class CabecalhoViewHolder(private val binding: ItemDashboardHeaderBinding) : RecyclerView.ViewHolder(binding.root) {
 
         private val context: Context = binding.root.context
 
@@ -78,25 +78,25 @@ class CabecalhoAdapter : RecyclerView.Adapter<CabecalhoAdapter.CabecalhoViewHold
             binding.cartaoOffline.isVisible = c.resumo.offline > 0
 
             binding.tvTituloLista.setText(
-                if (c.todosOsApiarios) R.string.painel_todos_os_apiarios else R.string.painel_os_teus_apiarios
+                if (c.todosOsApiarios) R.string.dashboard_all_apiaries else R.string.dashboard_your_apiaries
             )
         }
 
         private fun textoDe(saudacao: Saudacao) = when (saudacao) {
-            Saudacao.BOM_DIA -> R.string.painel_bom_dia
-            Saudacao.BOA_TARDE -> R.string.painel_boa_tarde
-            Saudacao.BOA_NOITE -> R.string.painel_boa_noite
+            Saudacao.BOM_DIA -> R.string.dashboard_good_morning
+            Saudacao.BOA_TARDE -> R.string.dashboard_good_afternoon
+            Saudacao.BOA_NOITE -> R.string.dashboard_good_evening
         }
 
         private fun mostrarEstado(estado: EstadoApiario) {
             val res = context.resources
             val (texto, cor) = when (estado) {
                 EstadoApiario.Tranquilo ->
-                    context.getString(R.string.painel_tranquilo) to R.color.estado_saudavel
+                    context.getString(R.string.dashboard_all_calm) to R.color.status_healthy
                 is EstadoApiario.Atencao ->
-                    res.getQuantityString(R.plurals.painel_em_atencao, estado.colmeias, estado.colmeias) to R.color.estado_atencao
+                    res.getQuantityString(R.plurals.dashboard_hives_warning, estado.colmeias, estado.colmeias) to R.color.status_warning
                 is EstadoApiario.Perigo ->
-                    res.getQuantityString(R.plurals.painel_em_perigo, estado.colmeias, estado.colmeias) to R.color.estado_perigo
+                    res.getQuantityString(R.plurals.dashboard_hives_danger, estado.colmeias, estado.colmeias) to R.color.status_danger
             }
             binding.tvEstado.text = texto
             binding.pontoEstado.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, cor))

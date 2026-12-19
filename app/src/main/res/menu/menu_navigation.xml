@@ -3,14 +3,14 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/painel"
-        android:icon="@drawable/ic_painel"
-        android:title="@string/separador_painel" />
+        android:icon="@drawable/ic_dashboard"
+        android:title="@string/tab_dashboard" />
     <item
         android:id="@+id/visitas"
-        android:icon="@drawable/ic_visitas"
-        android:title="@string/separador_visitas" />
+        android:icon="@drawable/ic_visits"
+        android:title="@string/tab_visits" />
     <item
         android:id="@+id/alertas"
-        android:icon="@drawable/ic_alertas"
-        android:title="@string/separador_alertas" />
+        android:icon="@drawable/ic_alerts"
+        android:title="@string/tab_alerts" />
 </menu>

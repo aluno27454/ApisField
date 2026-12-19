@@ -3,10 +3,10 @@
 <resources>
     <declare-styleable name="LineChartView">
         <!-- Cor da linha e dos pontos. -->
-        <attr name="corLinha" format="color" />
+        <attr name="lineColor" format="color" />
         <!-- Unidade mostrada por cima do eixo (ex.: °C). -->
-        <attr name="unidade" format="string" />
+        <attr name="unit" format="string" />
         <!-- Casas decimais dos valores do eixo. -->
-        <attr name="casasDecimais" format="integer" />
+        <attr name="decimals" format="integer" />
     </declare-styleable>
 </resources>

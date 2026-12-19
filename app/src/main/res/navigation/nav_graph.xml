@@ -11,15 +11,15 @@
     <fragment
         android:id="@+id/painel"
         android:name="pt.uptomar.dam2026.apisfield.ui.painel.PainelFragment"
-        android:label="@string/separador_painel" />
+        android:label="@string/tab_dashboard" />
 
     <fragment
         android:id="@+id/visitas"
         android:name="pt.uptomar.dam2026.apisfield.ui.common.EmConstrucaoFragment"
-        android:label="@string/separador_visitas" />
+        android:label="@string/tab_visits" />
 
     <fragment
         android:id="@+id/alertas"
         android:name="pt.uptomar.dam2026.apisfield.ui.alertas.AlertasFragment"
-        android:label="@string/separador_alertas" />
+        android:label="@string/tab_alerts" />
 </navigation>

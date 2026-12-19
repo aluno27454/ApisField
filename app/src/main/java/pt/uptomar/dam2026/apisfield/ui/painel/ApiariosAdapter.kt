@@ -10,7 +10,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import pt.uptomar.dam2026.apisfield.R
-import pt.uptomar.dam2026.apisfield.databinding.ItemApiarioBinding
+import pt.uptomar.dam2026.apisfield.databinding.ItemApiaryBinding
 import pt.uptomar.dam2026.apisfield.domain.model.Apiary
 import pt.uptomar.dam2026.apisfield.ui.common.cor
 import pt.uptomar.dam2026.apisfield.ui.common.corFundo
@@ -25,7 +25,7 @@ class ApiariosAdapter(private val aoTocar: (Apiary) -> Unit) :
     ListAdapter<Apiary, ApiariosAdapter.ApiarioViewHolder>(Diferenca) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-        ApiarioViewHolder(ItemApiarioBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+        ApiarioViewHolder(ItemApiaryBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
     override fun onBindViewHolder(holder: ApiarioViewHolder, position: Int) {
         val apiario = getItem(position)
@@ -33,7 +33,7 @@ class ApiariosAdapter(private val aoTocar: (Apiary) -> Unit) :
         holder.itemView.setOnClickListener { aoTocar(apiario) }
     }
 
-    class ApiarioViewHolder(private val binding: ItemApiarioBinding) : RecyclerView.ViewHolder(binding.root) {
+    class ApiarioViewHolder(private val binding: ItemApiaryBinding) : RecyclerView.ViewHolder(binding.root) {
 
         private val context = binding.root.context
 
@@ -42,15 +42,15 @@ class ApiariosAdapter(private val aoTocar: (Apiary) -> Unit) :
             binding.tvLocal.text = apiario.label
             binding.tvLocal.isVisible = apiario.label.isNotBlank()
             binding.tvColmeias.text = if (apiario.hiveCount == 0) {
-                context.getString(R.string.apiario_sem_colmeias)
+                context.getString(R.string.apiary_no_hives)
             } else {
-                context.resources.getQuantityString(R.plurals.apiario_colmeias, apiario.hiveCount, apiario.hiveCount)
+                context.resources.getQuantityString(R.plurals.apiary_hives, apiario.hiveCount, apiario.hiveCount)
             }
 
             // Sem colmeias não há estado: a faixa fica cinzenta e o chip desaparece.
             val estado = apiario.status
             binding.tvEstado.isVisible = estado != null
-            binding.faixaEstado.backgroundTintList = cores(estado?.cor() ?: R.color.borda)
+            binding.faixaEstado.backgroundTintList = cores(estado?.cor() ?: R.color.border)
             if (estado != null) {
                 binding.tvEstado.setText(estado.texto())
                 binding.tvEstado.backgroundTintList = cores(estado.corFundo())

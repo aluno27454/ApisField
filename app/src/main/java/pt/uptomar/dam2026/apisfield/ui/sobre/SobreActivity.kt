@@ -12,8 +12,8 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import pt.uptomar.dam2026.apisfield.BuildConfig
 import pt.uptomar.dam2026.apisfield.R
-import pt.uptomar.dam2026.apisfield.databinding.ActivitySobreBinding
-import pt.uptomar.dam2026.apisfield.databinding.ItemBibliotecaBinding
+import pt.uptomar.dam2026.apisfield.databinding.ActivityAboutBinding
+import pt.uptomar.dam2026.apisfield.databinding.ItemLibraryBinding
 
 /**
  * Ecrã **Sobre**, obrigatório pelas regras da UC.
@@ -28,12 +28,12 @@ import pt.uptomar.dam2026.apisfield.databinding.ItemBibliotecaBinding
  */
 class SobreActivity : AppCompatActivity() {
 
-    private lateinit var binding: ActivitySobreBinding
+    private lateinit var binding: ActivityAboutBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        binding = ActivitySobreBinding.inflate(layoutInflater)
+        binding = ActivityAboutBinding.inflate(layoutInflater)
         setContentView(binding.root)
         aplicarMargensDoSistema()
 
@@ -41,27 +41,27 @@ class SobreActivity : AppCompatActivity() {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
         // A versão vem do versionName em app/build.gradle.kts, para nunca ficar desatualizada.
-        binding.tvVersao.text = getString(R.string.sobre_versao, BuildConfig.VERSION_NAME)
+        binding.tvVersao.text = getString(R.string.about_version, BuildConfig.VERSION_NAME)
         mostrarBibliotecas()
     }
 
     /**
      * Acrescenta à secção de bibliotecas uma linha por cada entrada das listas
-     * `sobre_bibliotecas_nomes` e `sobre_bibliotecas_origens` de `strings.xml`.
+     * `about_libraries_names` e `about_libraries_sources` de `strings.xml`.
      *
      * Usa-se um [android.widget.LinearLayout] em vez de um `RecyclerView` porque a lista é curta
      * e fixa: não há nada para reciclar.
      */
     private fun mostrarBibliotecas() {
-        val nomes = resources.getStringArray(R.array.sobre_bibliotecas_nomes)
-        val origens = resources.getStringArray(R.array.sobre_bibliotecas_origens)
+        val nomes = resources.getStringArray(R.array.about_libraries_names)
+        val origens = resources.getStringArray(R.array.about_libraries_sources)
         // As duas listas têm de andar a par; se alguém acrescentar só a uma, falha logo ao abrir o ecrã.
         check(nomes.size == origens.size) {
             "Listas de bibliotecas com tamanhos diferentes: ${nomes.size} nomes e ${origens.size} origens"
         }
 
         nomes.zip(origens).forEach { (nome, origem) ->
-            val linha = ItemBibliotecaBinding.inflate(layoutInflater, binding.listaBibliotecas, true)
+            val linha = ItemLibraryBinding.inflate(layoutInflater, binding.listaBibliotecas, true)
             linha.tvNome.text = nome
             linha.tvOrigem.text = origem
             linha.root.setOnClickListener { abrirNoBrowser(origem) }
@@ -78,7 +78,7 @@ class SobreActivity : AppCompatActivity() {
         try {
             startActivity(Intent(Intent.ACTION_VIEW, endereco.toUri()))
         } catch (e: ActivityNotFoundException) {
-            Toast.makeText(this, R.string.sobre_erro_sem_browser, Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.about_error_no_browser, Toast.LENGTH_LONG).show()
         }
     }
 

@@ -10,7 +10,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import pt.uptomar.dam2026.apisfield.R
-import pt.uptomar.dam2026.apisfield.databinding.ItemColmeiaBinding
+import pt.uptomar.dam2026.apisfield.databinding.ItemHiveBinding
 import pt.uptomar.dam2026.apisfield.domain.model.Hive
 import pt.uptomar.dam2026.apisfield.domain.model.HiveModel
 import pt.uptomar.dam2026.apisfield.domain.model.HiveStatus
@@ -31,7 +31,7 @@ class ColmeiasAdapter(private val aoTocar: (Hive) -> Unit) :
     ListAdapter<Hive, ColmeiasAdapter.ColmeiaViewHolder>(Diferenca) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-        ColmeiaViewHolder(ItemColmeiaBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+        ColmeiaViewHolder(ItemHiveBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
     override fun onBindViewHolder(holder: ColmeiaViewHolder, position: Int) {
         val colmeia = getItem(position)
@@ -39,7 +39,7 @@ class ColmeiasAdapter(private val aoTocar: (Hive) -> Unit) :
         holder.itemView.setOnClickListener { aoTocar(colmeia) }
     }
 
-    class ColmeiaViewHolder(private val binding: ItemColmeiaBinding) : RecyclerView.ViewHolder(binding.root) {
+    class ColmeiaViewHolder(private val binding: ItemHiveBinding) : RecyclerView.ViewHolder(binding.root) {
 
         private val context = binding.root.context
 
@@ -56,8 +56,8 @@ class ColmeiasAdapter(private val aoTocar: (Hive) -> Unit) :
 
         private fun mostrarModelo(modelo: HiveModel) {
             val pro = modelo == HiveModel.PRO
-            binding.tvModelo.setText(if (pro) R.string.modelo_pro else R.string.modelo_starter)
-            binding.tvModelo.backgroundTintList = cores(if (pro) R.color.mel_claro else R.color.claro)
+            binding.tvModelo.setText(if (pro) R.string.model_pro else R.string.model_starter)
+            binding.tvModelo.backgroundTintList = cores(if (pro) R.color.honey_light else R.color.light)
         }
 
         private fun mostrarEstado(estado: HiveStatus) {
@@ -69,12 +69,12 @@ class ColmeiasAdapter(private val aoTocar: (Hive) -> Unit) :
 
         private fun mostrarSensores(colmeia: Hive) {
             val s = colmeia.sensors
-            binding.chipTemperatura.text = context.getString(R.string.colmeia_temperatura, s.tempInterior)
-            binding.chipPeso.text = context.getString(R.string.colmeia_peso, s.weight)
-            binding.chipBateria.text = context.getString(R.string.colmeia_bateria, s.battery)
+            binding.chipTemperatura.text = context.getString(R.string.hive_temperature, s.tempInterior)
+            binding.chipPeso.text = context.getString(R.string.hive_weight, s.weight)
+            binding.chipBateria.text = context.getString(R.string.hive_battery, s.battery)
             // Só o modelo Pro tem sensor de CO₂.
             binding.chipCo2.isVisible = s.co2 != null
-            s.co2?.let { binding.chipCo2.text = context.getString(R.string.colmeia_co2, it) }
+            s.co2?.let { binding.chipCo2.text = context.getString(R.string.hive_co2, it) }
             binding.chipVespa.isVisible = s.waspDetected
         }
 

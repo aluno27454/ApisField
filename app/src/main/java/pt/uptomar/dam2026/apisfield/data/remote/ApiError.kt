@@ -43,12 +43,12 @@ sealed class ApiError {
 /** Mensagem a mostrar ao utilizador para este erro. */
 @StringRes
 fun ApiError.mensagem(): Int = when (this) {
-    ApiError.SemLigacao -> R.string.erro_sem_ligacao
-    ApiError.NaoAutenticado -> R.string.erro_nao_autenticado
-    ApiError.SemPermissao -> R.string.erro_sem_permissao
-    ApiError.NaoEncontrado -> R.string.erro_nao_encontrado
-    ApiError.Conflito -> R.string.erro_conflito
-    is ApiError.Validacao -> R.string.erro_validacao
-    is ApiError.Servidor -> R.string.erro_servidor
-    ApiError.RespostaInvalida -> R.string.erro_resposta_invalida
+    ApiError.SemLigacao -> R.string.error_no_connection
+    ApiError.NaoAutenticado -> R.string.error_unauthorized
+    ApiError.SemPermissao -> R.string.error_forbidden
+    ApiError.NaoEncontrado -> R.string.error_not_found
+    ApiError.Conflito -> R.string.error_conflict
+    is ApiError.Validacao -> R.string.error_validation
+    is ApiError.Servidor -> R.string.error_server
+    ApiError.RespostaInvalida -> R.string.error_invalid_response
 }

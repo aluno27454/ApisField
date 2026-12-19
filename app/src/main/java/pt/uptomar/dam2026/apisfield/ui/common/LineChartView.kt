@@ -36,11 +36,11 @@ class LineChartView @JvmOverloads constructor(
     // Os objetos de desenho criam-se uma vez: o onDraw pode correr dezenas de vezes por segundo e
     // criá-los lá obrigaria o sistema a estar sempre a limpar memória.
     private val pincelGrelha = Paint().apply {
-        color = ContextCompat.getColor(context, R.color.borda)
+        color = ContextCompat.getColor(context, R.color.border)
         strokeWidth = dp(1f)
     }
     private val pincelTexto = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = ContextCompat.getColor(context, R.color.medio)
+        color = ContextCompat.getColor(context, R.color.medium)
         // Em sp, para respeitar o tamanho de letra escolhido no telemóvel.
         textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 11f, resources.displayMetrics)
     }
@@ -55,11 +55,11 @@ class LineChartView @JvmOverloads constructor(
 
     init {
         context.withStyledAttributes(attrs, R.styleable.LineChartView) {
-            val cor = getColor(R.styleable.LineChartView_corLinha, ContextCompat.getColor(context, R.color.mel))
+            val cor = getColor(R.styleable.LineChartView_lineColor, ContextCompat.getColor(context, R.color.honey))
             pincelLinha.color = cor
             pincelPonto.color = cor
-            unidade = getString(R.styleable.LineChartView_unidade).orEmpty()
-            casasDecimais = getInt(R.styleable.LineChartView_casasDecimais, 0)
+            unidade = getString(R.styleable.LineChartView_unit).orEmpty()
+            casasDecimais = getInt(R.styleable.LineChartView_decimals, 0)
         }
     }
 
@@ -77,7 +77,7 @@ class LineChartView @JvmOverloads constructor(
      */
     fun resumo(): String = leituras.joinToString(", ") { leitura ->
         val valor = leitura.value
-        val texto = if (valor == null) context.getString(R.string.grafico_sem_dados) else "${formatar(valor)} $unidade"
+        val texto = if (valor == null) context.getString(R.string.chart_no_data) else "${formatar(valor)} $unidade"
         "${leitura.label} $texto"
     }
 

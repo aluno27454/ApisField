@@ -6,7 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
-import pt.uptomar.dam2026.apisfield.databinding.FragmentEmConstrucaoBinding
+import pt.uptomar.dam2026.apisfield.databinding.FragmentUnderConstructionBinding
 
 /**
  * Fragment temporário para os separadores que ainda não foram implementados.
@@ -18,11 +18,11 @@ class EmConstrucaoFragment : Fragment() {
 
     // O binding só existe entre onCreateView e onDestroyView; fora desse intervalo é null,
     // para não manter a hierarquia de Views em memória quando o Fragment não está visível.
-    private var _binding: FragmentEmConstrucaoBinding? = null
+    private var _binding: FragmentUnderConstructionBinding? = null
     private val binding get() = _binding!!
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-        _binding = FragmentEmConstrucaoBinding.inflate(inflater, container, false)
+        _binding = FragmentUnderConstructionBinding.inflate(inflater, container, false)
         return binding.root
     }
 

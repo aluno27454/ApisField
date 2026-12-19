@@ -82,8 +82,8 @@ class HiveDetailActivity : AppCompatActivity() {
 
         binding.mensagem.btnTentar.setOnClickListener { vm.atualizar() }
         // Os ecrãs das visitas são das issues #10 e #12; até lá, os botões dizem que ainda não existem.
-        binding.btnRegistarVisita.setOnClickListener { avisar(R.string.em_construcao) }
-        binding.btnVerVisitas.setOnClickListener { avisar(R.string.em_construcao) }
+        binding.btnRegistarVisita.setOnClickListener { avisar(R.string.under_construction) }
+        binding.btnVerVisitas.setOnClickListener { avisar(R.string.under_construction) }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -108,7 +108,7 @@ class HiveDetailActivity : AppCompatActivity() {
         when (conteudo) {
             is UiState.Success -> mostrarColmeia(conteudo.data)
             is UiState.Error -> {
-                binding.mensagem.tvMensagemTitulo.setText(R.string.detalhe_erro_titulo)
+                binding.mensagem.tvMensagemTitulo.setText(R.string.detail_error_title)
                 binding.mensagem.tvMensagemTexto.setText(conteudo.message)
             }
             // Uma colmeia ou existe ou dá erro: este ecrã nunca fica vazio.
@@ -126,7 +126,7 @@ class HiveDetailActivity : AppCompatActivity() {
         // O apiário e, se houver, o nome do sítio: "Apiário do Nabão · Margem do Nabão, Tomar".
         val local = colmeia.location.label
         binding.tvLocal.text =
-            if (local.isBlank()) colmeia.apiaryName else getString(R.string.detalhe_apiario_e_local, colmeia.apiaryName, local)
+            if (local.isBlank()) colmeia.apiaryName else getString(R.string.detail_apiary_and_place, colmeia.apiaryName, local)
 
         binding.faixaEstado.backgroundTintList = cores(colmeia.status.cor())
         binding.tvEstado.setText(colmeia.status.texto())
@@ -134,11 +134,11 @@ class HiveDetailActivity : AppCompatActivity() {
         TextViewCompat.setCompoundDrawableTintList(binding.tvEstado, cores(colmeia.status.cor()))
 
         val pro = colmeia.model == HiveModel.PRO
-        binding.tvModelo.setText(if (pro) R.string.modelo_pro else R.string.modelo_starter)
-        binding.tvModelo.backgroundTintList = cores(if (pro) R.color.mel_claro else R.color.claro)
+        binding.tvModelo.setText(if (pro) R.string.model_pro else R.string.model_starter)
+        binding.tvModelo.backgroundTintList = cores(if (pro) R.color.honey_light else R.color.light)
 
         val hora = horaOuData(colmeia.lastUpdate, Instant.now(), ZoneId.systemDefault())
-        binding.tvAtualizado.text = getString(R.string.detalhe_atualizado, hora)
+        binding.tvAtualizado.text = getString(R.string.detail_updated, hora)
         binding.tvAvisoVespa.isVisible = colmeia.sensors.waspDetected
         binding.tvAvisoOffline.isVisible = colmeia.status == HiveStatus.OFFLINE
 
@@ -148,33 +148,33 @@ class HiveDetailActivity : AppCompatActivity() {
 
     private fun mostrarSensores(s: HiveSensors) {
         binding.sensorTempInterior.mostrar(
-            R.string.sensor_temp_interior, getString(R.string.colmeia_temperatura, s.tempInterior),
-            getString(R.string.limite_max_temperatura, HiveThresholds.TEMPERATURA_MAX)
+            R.string.sensor_temp_interior, getString(R.string.hive_temperature, s.tempInterior),
+            getString(R.string.limit_max_temperature, HiveThresholds.TEMPERATURA_MAX)
                 .takeIf { HiveThresholds.temperaturaAlta(s.tempInterior) },
         )
         binding.sensorTempExterior.mostrar(
-            R.string.sensor_temp_exterior, getString(R.string.colmeia_temperatura, s.tempExterior),
+            R.string.sensor_temp_exterior, getString(R.string.hive_temperature, s.tempExterior),
         )
         binding.sensorHumidade.mostrar(
-            R.string.sensor_humidade, getString(R.string.valor_percentagem, s.humidity.roundToInt()),
+            R.string.sensor_humidity, getString(R.string.value_percentage, s.humidity.roundToInt()),
         )
-        binding.sensorPeso.mostrar(R.string.sensor_peso, getString(R.string.colmeia_peso, s.weight))
+        binding.sensorPeso.mostrar(R.string.sensor_weight, getString(R.string.hive_weight, s.weight))
         // O modelo Starter não tem sensor de CO₂.
         binding.sensorCo2.root.isVisible = s.co2 != null
         s.co2?.let { co2 ->
             binding.sensorCo2.mostrar(
-                R.string.sensor_co2, getString(R.string.valor_ppm, co2),
-                getString(R.string.limite_max_ppm, HiveThresholds.CO2_MAX).takeIf { HiveThresholds.co2Alto(co2) },
+                R.string.sensor_co2, getString(R.string.value_ppm, co2),
+                getString(R.string.limit_max_ppm, HiveThresholds.CO2_MAX).takeIf { HiveThresholds.co2Alto(co2) },
             )
         }
         binding.sensorBateria.mostrar(
-            R.string.sensor_bateria, getString(R.string.valor_percentagem, s.battery),
-            getString(R.string.limite_min_percentagem, HiveThresholds.BATERIA_MIN)
+            R.string.sensor_battery, getString(R.string.value_percentage, s.battery),
+            getString(R.string.limit_min_percentage, HiveThresholds.BATERIA_MIN)
                 .takeIf { HiveThresholds.bateriaFraca(s.battery) },
         )
         binding.sensorSinal.mostrar(
-            R.string.sensor_sinal, getString(R.string.valor_percentagem, s.signal),
-            getString(R.string.limite_min_percentagem, HiveThresholds.SINAL_MIN)
+            R.string.sensor_signal, getString(R.string.value_percentage, s.signal),
+            getString(R.string.limit_min_percentage, HiveThresholds.SINAL_MIN)
                 .takeIf { HiveThresholds.sinalFraco(s.signal) },
         )
     }
@@ -184,8 +184,8 @@ class HiveDetailActivity : AppCompatActivity() {
         binding.grupoGraficos.isVisible = estado is UiState.Success
         binding.tvHistorico.isVisible = estado !is UiState.Success
         when (estado) {
-            is UiState.Loading -> binding.tvHistorico.setText(R.string.a_carregar)
-            is UiState.Empty -> binding.tvHistorico.setText(R.string.grafico_vazio)
+            is UiState.Loading -> binding.tvHistorico.setText(R.string.loading)
+            is UiState.Empty -> binding.tvHistorico.setText(R.string.chart_empty)
             is UiState.Error -> binding.tvHistorico.setText(estado.message)
             is UiState.Success -> {
                 mostrarGrafico(binding.grupoTemperatura, binding.graficoTemperatura, estado.data.temperature)
@@ -199,7 +199,7 @@ class HiveDetailActivity : AppCompatActivity() {
     private fun mostrarGrafico(grupo: View, grafico: LineChartView, leituras: List<SensorReading>) {
         grupo.isVisible = leituras.any { it.value != null }
         grafico.mostrar(leituras)
-        grafico.contentDescription = getString(R.string.grafico_descricao, grafico.resumo())
+        grafico.contentDescription = getString(R.string.chart_description, grafico.resumo())
     }
 
     /**
@@ -211,7 +211,7 @@ class HiveDetailActivity : AppCompatActivity() {
         tvValor.text = valor
         tvLimite.text = limite
         tvLimite.isVisible = limite != null
-        val cor = if (limite != null) R.color.estado_perigo else R.color.escuro
+        val cor = if (limite != null) R.color.status_danger else R.color.dark
         tvValor.setTextColor(ContextCompat.getColor(this@HiveDetailActivity, cor))
     }
 
@@ -227,7 +227,7 @@ class HiveDetailActivity : AppCompatActivity() {
         try {
             startActivity(Intent(Intent.ACTION_VIEW, uri))
         } catch (e: ActivityNotFoundException) {
-            Toast.makeText(this, R.string.detalhe_sem_mapa, Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.detail_no_map, Toast.LENGTH_LONG).show()
         }
     }
 
@@ -237,7 +237,7 @@ class HiveDetailActivity : AppCompatActivity() {
     private fun cores(cor: Int) = ColorStateList.valueOf(ContextCompat.getColor(this, cor))
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.menu_atualizar, menu)
+        menuInflater.inflate(R.menu.menu_refresh, menu)
         return true
     }
 

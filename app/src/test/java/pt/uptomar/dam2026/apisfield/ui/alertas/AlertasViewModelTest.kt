@@ -63,7 +63,7 @@ class AlertasViewModelTest {
         val vm = AlertasViewModel(AlertasFalsos(ApiResult.Falha(ApiError.SemLigacao)))
         advanceUntilIdle()
 
-        assertEquals(UiState.Error(R.string.erro_sem_ligacao), vm.estado.value.conteudo)
+        assertEquals(UiState.Error(R.string.error_no_connection), vm.estado.value.conteudo)
         assertNull(vm.estado.value.aviso)
     }
 
@@ -78,7 +78,7 @@ class AlertasViewModelTest {
         advanceUntilIdle()
 
         assertEquals(listOf(recente), vm.lista())
-        assertEquals(R.string.erro_sem_ligacao, vm.estado.value.aviso)
+        assertEquals(R.string.error_no_connection, vm.estado.value.aviso)
     }
 
     @Test
@@ -131,6 +131,6 @@ class AlertasViewModelTest {
         advanceUntilIdle()
 
         assertFalse(vm.lista().single().read)
-        assertEquals(R.string.erro_sem_ligacao, vm.estado.value.aviso)
+        assertEquals(R.string.error_no_connection, vm.estado.value.aviso)
     }
 }

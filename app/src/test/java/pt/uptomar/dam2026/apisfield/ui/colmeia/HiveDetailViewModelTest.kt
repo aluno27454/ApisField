@@ -53,7 +53,7 @@ class HiveDetailViewModelTest {
         val vm = HiveDetailViewModel(7, ColmeiasFalsas(colmeia = ApiResult.Falha(ApiError.NaoEncontrado)))
         advanceUntilIdle()
 
-        assertEquals(UiState.Error(R.string.erro_nao_encontrado), vm.estado.value.conteudo)
+        assertEquals(UiState.Error(R.string.error_not_found), vm.estado.value.conteudo)
     }
 
     @Test
@@ -68,7 +68,7 @@ class HiveDetailViewModelTest {
         advanceUntilIdle()
 
         assertEquals(UiState.Success(colmeia(7)), vm.estado.value.conteudo)
-        assertEquals(R.string.erro_sem_ligacao, vm.estado.value.aviso)
+        assertEquals(R.string.error_no_connection, vm.estado.value.aviso)
         assertFalse(vm.estado.value.aAtualizar)
     }
 
@@ -123,7 +123,7 @@ class HiveDetailViewModelTest {
         advanceUntilIdle()
 
         assertEquals(UiState.Success(colmeia(7)), vm.estado.value.conteudo)
-        assertEquals(UiState.Error(R.string.erro_servidor), vm.historico.value)
+        assertEquals(UiState.Error(R.string.error_server), vm.historico.value)
     }
 
     @Test
