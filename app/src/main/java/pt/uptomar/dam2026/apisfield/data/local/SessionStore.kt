@@ -21,52 +21,52 @@ import pt.uptomar.dam2026.apisfield.domain.model.User
  */
 class SessionStore(context: Context) {
 
-    private val prefs = context.getSharedPreferences(FICHEIRO, Context.MODE_PRIVATE)
+    private val prefs = context.getSharedPreferences(FILE_NAME, Context.MODE_PRIVATE)
 
-    private val _utilizador = MutableStateFlow(lerUtilizador())
+    private val _user = MutableStateFlow(readUser())
 
     /** Utilizador com sessão iniciada, ou null se não houver sessão. */
-    val utilizador: StateFlow<User?> = _utilizador.asStateFlow()
+    val user: StateFlow<User?> = _user.asStateFlow()
 
     /** Token a enviar no cabeçalho Authorization, ou null se não houver sessão. */
     val token: String?
-        get() = prefs.getString(CHAVE_TOKEN, null)
+        get() = prefs.getString(KEY_TOKEN, null)
 
     /** Guarda uma sessão nova, depois do login ou do registo. */
-    fun guardar(token: String, user: User) {
+    fun save(token: String, user: User) {
         prefs.edit {
-            putString(CHAVE_TOKEN, token)
-            putInt(CHAVE_ID, user.id)
-            putString(CHAVE_NOME, user.name)
-            putString(CHAVE_EMAIL, user.email)
-            putString(CHAVE_PAPEL, user.role.name)
+            putString(KEY_TOKEN, token)
+            putInt(KEY_ID, user.id)
+            putString(KEY_NAME, user.name)
+            putString(KEY_EMAIL, user.email)
+            putString(KEY_ROLE, user.role.name)
         }
-        _utilizador.value = user
+        _user.value = user
     }
 
     /** Termina a sessão: apaga o token e os dados do utilizador. */
-    fun limpar() {
+    fun clear() {
         prefs.edit { clear() }
-        _utilizador.value = null
+        _user.value = null
     }
 
     /** Reconstrói o utilizador a partir do que ficou guardado (por exemplo, ao reabrir a app). */
-    private fun lerUtilizador(): User? {
-        if (prefs.getString(CHAVE_TOKEN, null) == null) return null
+    private fun readUser(): User? {
+        if (prefs.getString(KEY_TOKEN, null) == null) return null
         return User(
-            id = prefs.getInt(CHAVE_ID, 0),
-            name = prefs.getString(CHAVE_NOME, "").orEmpty(),
-            email = prefs.getString(CHAVE_EMAIL, "").orEmpty(),
-            role = runCatching { Role.valueOf(prefs.getString(CHAVE_PAPEL, "").orEmpty()) }.getOrDefault(Role.USER),
+            id = prefs.getInt(KEY_ID, 0),
+            name = prefs.getString(KEY_NAME, "").orEmpty(),
+            email = prefs.getString(KEY_EMAIL, "").orEmpty(),
+            role = runCatching { Role.valueOf(prefs.getString(KEY_ROLE, "").orEmpty()) }.getOrDefault(Role.USER),
         )
     }
 
     private companion object {
-        const val FICHEIRO = "sessao"
-        const val CHAVE_TOKEN = "token"
-        const val CHAVE_ID = "utilizador_id"
-        const val CHAVE_NOME = "utilizador_nome"
-        const val CHAVE_EMAIL = "utilizador_email"
-        const val CHAVE_PAPEL = "utilizador_papel"
+        const val FILE_NAME = "sessao"
+        const val KEY_TOKEN = "token"
+        const val KEY_ID = "utilizador_id"
+        const val KEY_NAME = "utilizador_nome"
+        const val KEY_EMAIL = "utilizador_email"
+        const val KEY_ROLE = "utilizador_papel"
     }
 }

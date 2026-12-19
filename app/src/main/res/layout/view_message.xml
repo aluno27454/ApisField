@@ -16,7 +16,7 @@
         android:src="@drawable/ic_hexagon" />
 
     <TextView
-        android:id="@+id/tvMensagemTitulo"
+        android:id="@+id/tvMessageTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
@@ -26,7 +26,7 @@
         android:textStyle="bold" />
 
     <TextView
-        android:id="@+id/tvMensagemTexto"
+        android:id="@+id/tvMessageText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
@@ -35,7 +35,7 @@
         android:textColor="@color/medium" />
 
     <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnTentar"
+        android:id="@+id/btnRetry"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"

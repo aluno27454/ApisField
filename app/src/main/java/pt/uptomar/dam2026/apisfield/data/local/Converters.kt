@@ -15,8 +15,8 @@ import java.time.Instant
 class Converters {
 
     @TypeConverter
-    fun instantParaMillis(data: Instant?): Long? = data?.toEpochMilli()
+    fun instantToMillis(date: Instant?): Long? = date?.toEpochMilli()
 
     @TypeConverter
-    fun millisParaInstant(millis: Long?): Instant? = millis?.let(Instant::ofEpochMilli)
+    fun millisToInstant(millis: Long?): Instant? = millis?.let(Instant::ofEpochMilli)
 }

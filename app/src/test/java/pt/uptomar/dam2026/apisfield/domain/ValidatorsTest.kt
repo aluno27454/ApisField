@@ -8,46 +8,46 @@ import org.junit.Test
 class ValidatorsTest {
 
     @Test
-    fun emailValidoPassaMesmoComEspacosNasPontas() {
+    fun validEmailPassesEvenWithSurroundingSpaces() {
         assertNull(Validators.email("  andre@apisfield.pt "))
     }
 
     @Test
-    fun emailVazioOuMalFormadoERecusado() {
-        assertEquals(ErroCampo.OBRIGATORIO, Validators.email("   "))
-        assertEquals(ErroCampo.EMAIL_INVALIDO, Validators.email("andre@apisfield"))
-        assertEquals(ErroCampo.EMAIL_INVALIDO, Validators.email("andre apisfield.pt"))
-        assertEquals(ErroCampo.EMAIL_INVALIDO, Validators.email("a".repeat(116) + "@x.pt")) // 121 caracteres
+    fun emptyOrMalformedEmailIsRejected() {
+        assertEquals(FieldError.REQUIRED, Validators.email("   "))
+        assertEquals(FieldError.INVALID_EMAIL, Validators.email("andre@apisfield"))
+        assertEquals(FieldError.INVALID_EMAIL, Validators.email("andre apisfield.pt"))
+        assertEquals(FieldError.INVALID_EMAIL, Validators.email("a".repeat(116) + "@x.pt")) // 121 caracteres
     }
 
     @Test
-    fun passwordNovaPrecisaDe8CaracteresComLetraEDigito() {
-        assertNull(Validators.passwordNova("Abelha26"))
-        assertEquals(ErroCampo.PASSWORD_FRACA, Validators.passwordNova("Abc123")) // curta
-        assertEquals(ErroCampo.PASSWORD_FRACA, Validators.passwordNova("12345678")) // sem letras
-        assertEquals(ErroCampo.PASSWORD_FRACA, Validators.passwordNova("abelhamel")) // sem dígitos
-        assertEquals(ErroCampo.OBRIGATORIO, Validators.passwordNova(""))
+    fun newPasswordNeeds8CharactersWithLetterAndDigit() {
+        assertNull(Validators.newPassword("Abelha26"))
+        assertEquals(FieldError.WEAK_PASSWORD, Validators.newPassword("Abc123")) // curta
+        assertEquals(FieldError.WEAK_PASSWORD, Validators.newPassword("12345678")) // sem letras
+        assertEquals(FieldError.WEAK_PASSWORD, Validators.newPassword("abelhamel")) // sem dígitos
+        assertEquals(FieldError.REQUIRED, Validators.newPassword(""))
     }
 
     @Test
-    fun passwordDoLoginSoTemDeVirPreenchida() {
-        assertNull(Validators.passwordLogin("x"))
-        assertEquals(ErroCampo.OBRIGATORIO, Validators.passwordLogin(""))
+    fun loginPasswordOnlyNeedsToBeFilledIn() {
+        assertNull(Validators.loginPassword("x"))
+        assertEquals(FieldError.REQUIRED, Validators.loginPassword(""))
     }
 
     @Test
-    fun nomeEntre2E60Caracteres() {
-        assertNull(Validators.nome("Al"))
-        assertNull(Validators.nome("a".repeat(60)))
-        assertEquals(ErroCampo.NOME_TAMANHO, Validators.nome(" A "))
-        assertEquals(ErroCampo.NOME_TAMANHO, Validators.nome("a".repeat(61)))
-        assertEquals(ErroCampo.OBRIGATORIO, Validators.nome(""))
+    fun nameHasBetween2And60Characters() {
+        assertNull(Validators.name("Al"))
+        assertNull(Validators.name("a".repeat(60)))
+        assertEquals(FieldError.NAME_LENGTH, Validators.name(" A "))
+        assertEquals(FieldError.NAME_LENGTH, Validators.name("a".repeat(61)))
+        assertEquals(FieldError.REQUIRED, Validators.name(""))
     }
 
     @Test
-    fun confirmacaoTemDeSerIgual() {
-        assertNull(Validators.confirmacao("Abelha26", "Abelha26"))
-        assertEquals(ErroCampo.CONFIRMACAO_DIFERENTE, Validators.confirmacao("Abelha26", "abelha26"))
-        assertEquals(ErroCampo.OBRIGATORIO, Validators.confirmacao("Abelha26", ""))
+    fun confirmationMustMatch() {
+        assertNull(Validators.confirmation("Abelha26", "Abelha26"))
+        assertEquals(FieldError.CONFIRMATION_MISMATCH, Validators.confirmation("Abelha26", "abelha26"))
+        assertEquals(FieldError.REQUIRED, Validators.confirmation("Abelha26", ""))
     }
 }

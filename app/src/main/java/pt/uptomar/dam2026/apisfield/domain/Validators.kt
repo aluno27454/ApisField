@@ -6,7 +6,7 @@ package pt.uptomar.dam2026.apisfield.domain
  * O domínio não conhece os textos: a UI converte cada motivo numa mensagem de `strings.xml`.
  * Assim as regras podem ser testadas sem Android.
  */
-enum class ErroCampo { OBRIGATORIO, EMAIL_INVALIDO, PASSWORD_FRACA, NOME_TAMANHO, CONFIRMACAO_DIFERENTE }
+enum class FieldError { REQUIRED, INVALID_EMAIL, WEAK_PASSWORD, NAME_LENGTH, CONFIRMATION_MISMATCH }
 
 /**
  * Regras de validação dos formulários, iguais às da API (secção "Validação" de docs/CONTRATO.md).
@@ -14,7 +14,7 @@ enum class ErroCampo { OBRIGATORIO, EMAIL_INVALIDO, PASSWORD_FRACA, NOME_TAMANHO
  * Validar na app antes de enviar evita um pedido à rede que já se sabe que vai falhar, e mostra o
  * erro logo junto do campo. A API valida na mesma, porque a app não é a única forma de lhe chegar.
  *
- * Cada função devolve null se o valor for válido, ou o [ErroCampo] se não for.
+ * Cada função devolve null se o valor for válido, ou o [FieldError] se não for.
  */
 object Validators {
 
@@ -25,21 +25,21 @@ object Validators {
      * Formato simples de email: texto, @, domínio com ponto, sem espaços.
      * Não se usa android.util.Patterns.EMAIL_ADDRESS para estas regras correrem em testes sem Android.
      */
-    private val FORMATO_EMAIL = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
+    private val EMAIL_FORMAT = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
 
-    fun email(valor: String): ErroCampo? {
-        val email = valor.trim()
+    fun email(value: String): FieldError? {
+        val email = value.trim()
         return when {
-            email.isEmpty() -> ErroCampo.OBRIGATORIO
-            email.length > EMAIL_MAX || !FORMATO_EMAIL.matches(email) -> ErroCampo.EMAIL_INVALIDO
+            email.isEmpty() -> FieldError.REQUIRED
+            email.length > EMAIL_MAX || !EMAIL_FORMAT.matches(email) -> FieldError.INVALID_EMAIL
             else -> null
         }
     }
 
     /** Pelo menos 8 caracteres, com pelo menos uma letra e um dígito. */
-    fun passwordNova(valor: String): ErroCampo? = when {
-        valor.isEmpty() -> ErroCampo.OBRIGATORIO
-        valor.length < 8 || valor.none { it.isLetter() } || valor.none { it.isDigit() } -> ErroCampo.PASSWORD_FRACA
+    fun newPassword(value: String): FieldError? = when {
+        value.isEmpty() -> FieldError.REQUIRED
+        value.length < 8 || value.none { it.isLetter() } || value.none { it.isDigit() } -> FieldError.WEAK_PASSWORD
         else -> null
     }
 
@@ -47,21 +47,21 @@ object Validators {
      * No login só se exige que a palavra-passe venha preenchida: as regras de força aplicam-se
      * ao criar a conta, e uma conta antiga podia ter sido criada com outras regras.
      */
-    fun passwordLogin(valor: String): ErroCampo? = if (valor.isEmpty()) ErroCampo.OBRIGATORIO else null
+    fun loginPassword(value: String): FieldError? = if (value.isEmpty()) FieldError.REQUIRED else null
 
     /** Entre 2 e 60 caracteres, sem contar os espaços nas pontas. */
-    fun nome(valor: String): ErroCampo? {
-        val nome = valor.trim()
+    fun name(value: String): FieldError? {
+        val name = value.trim()
         return when {
-            nome.isEmpty() -> ErroCampo.OBRIGATORIO
-            nome.length !in 2..60 -> ErroCampo.NOME_TAMANHO
+            name.isEmpty() -> FieldError.REQUIRED
+            name.length !in 2..60 -> FieldError.NAME_LENGTH
             else -> null
         }
     }
 
-    fun confirmacao(password: String, confirmacao: String): ErroCampo? = when {
-        confirmacao.isEmpty() -> ErroCampo.OBRIGATORIO
-        confirmacao != password -> ErroCampo.CONFIRMACAO_DIFERENTE
+    fun confirmation(password: String, confirmation: String): FieldError? = when {
+        confirmation.isEmpty() -> FieldError.REQUIRED
+        confirmation != password -> FieldError.CONFIRMATION_MISMATCH
         else -> null
     }
 }

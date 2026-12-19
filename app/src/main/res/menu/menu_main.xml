@@ -3,11 +3,11 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
-        android:id="@+id/acaoSobre"
+        android:id="@+id/actionAbout"
         android:title="@string/menu_about"
         app:showAsAction="never" />
     <item
-        android:id="@+id/acaoTerminarSessao"
+        android:id="@+id/actionLogout"
         android:title="@string/menu_logout"
         app:showAsAction="never" />
 </menu>

@@ -2,15 +2,15 @@
 <!-- Separadores da barra inferior. Os ids têm de ser iguais aos dos destinos em nav_graph.xml. -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
-        android:id="@+id/painel"
+        android:id="@+id/dashboard"
         android:icon="@drawable/ic_dashboard"
         android:title="@string/tab_dashboard" />
     <item
-        android:id="@+id/visitas"
+        android:id="@+id/visits"
         android:icon="@drawable/ic_visits"
         android:title="@string/tab_visits" />
     <item
-        android:id="@+id/alertas"
+        android:id="@+id/alerts"
         android:icon="@drawable/ic_alerts"
         android:title="@string/tab_alerts" />
 </menu>

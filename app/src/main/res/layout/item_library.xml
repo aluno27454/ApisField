@@ -16,14 +16,14 @@
     android:paddingVertical="8dp">
 
     <TextView
-        android:id="@+id/tvNome"
+        android:id="@+id/tvName"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:textAppearance="?attr/textAppearanceBodyLarge"
         android:textColor="@color/dark" />
 
     <TextView
-        android:id="@+id/tvOrigem"
+        android:id="@+id/tvSource"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:textAppearance="?attr/textAppearanceBodySmall"

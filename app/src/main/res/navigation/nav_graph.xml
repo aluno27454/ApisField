@@ -1,25 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     Grafo de navegação do ecrã principal: um destino por separador da barra inferior.
-    Os que ainda não estão feitos usam o EmConstrucaoFragment; cada issue troca o seu pelo Fragment real.
+    Os que ainda não estão feitos usam o UnderConstructionFragment; cada issue troca o seu pelo Fragment real.
 -->
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/nav_graph"
-    app:startDestination="@id/painel">
+    app:startDestination="@id/dashboard">
 
     <fragment
-        android:id="@+id/painel"
-        android:name="pt.uptomar.dam2026.apisfield.ui.painel.PainelFragment"
+        android:id="@+id/dashboard"
+        android:name="pt.uptomar.dam2026.apisfield.ui.dashboard.DashboardFragment"
         android:label="@string/tab_dashboard" />
 
     <fragment
-        android:id="@+id/visitas"
-        android:name="pt.uptomar.dam2026.apisfield.ui.common.EmConstrucaoFragment"
+        android:id="@+id/visits"
+        android:name="pt.uptomar.dam2026.apisfield.ui.common.UnderConstructionFragment"
         android:label="@string/tab_visits" />
 
     <fragment
-        android:id="@+id/alertas"
-        android:name="pt.uptomar.dam2026.apisfield.ui.alertas.AlertasFragment"
+        android:id="@+id/alerts"
+        android:name="pt.uptomar.dam2026.apisfield.ui.alerts.AlertsFragment"
         android:label="@string/tab_alerts" />
 </navigation>

@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.Flow
 /**
  * Acesso à cache de colmeias.
  *
- * É uma classe abstrata (e não uma interface) para poder ter [substituirTodas], uma função com
+ * É uma classe abstrata (e não uma interface) para poder ter [replaceAll], uma função com
  * código próprio que junta duas operações numa transação. O Room gera o resto da implementação.
  *
  * As funções que devolvem [Flow] emitem uma lista nova sempre que a tabela muda; as funções
@@ -20,7 +20,7 @@ abstract class HiveDao {
 
     /** Todas as colmeias guardadas, por nome. */
     @Query("SELECT * FROM colmeias ORDER BY name")
-    abstract fun observarTodas(): Flow<List<HiveEntity>>
+    abstract fun observeAll(): Flow<List<HiveEntity>>
 
     /**
      * Troca a cache pela lista acabada de chegar da API.
@@ -29,14 +29,14 @@ abstract class HiveDao {
      * e se a inserção falhar a lista antiga fica intacta.
      */
     @Transaction
-    open suspend fun substituirTodas(colmeias: List<HiveEntity>) {
-        apagarTodas()
-        inserir(colmeias)
+    open suspend fun replaceAll(hives: List<HiveEntity>) {
+        deleteAll()
+        insert(hives)
     }
 
     @Query("DELETE FROM colmeias")
-    protected abstract suspend fun apagarTodas()
+    protected abstract suspend fun deleteAll()
 
     @Insert
-    protected abstract suspend fun inserir(colmeias: List<HiveEntity>)
+    protected abstract suspend fun insert(hives: List<HiveEntity>)
 }

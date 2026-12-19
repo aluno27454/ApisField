@@ -21,33 +21,33 @@ import pt.uptomar.dam2026.apisfield.domain.model.HiveStatus
  */
 class ApiServiceTest {
 
-    private lateinit var servidor: MockWebServer
+    private lateinit var server: MockWebServer
     private lateinit var api: ApiService
     private var token: String? = null
 
     @Before
-    fun preparar() {
-        servidor = MockWebServer()
-        servidor.start()
+    fun setUp() {
+        server = MockWebServer()
+        server.start()
         api = createApiService(
-            baseUrl = servidor.url("/").toString(),
+            baseUrl = server.url("/").toString(),
             tokenProvider = { token },
-            registarPedidos = false,
+            logRequests = false,
         )
     }
 
     @After
-    fun terminar() {
-        servidor.shutdown()
+    fun tearDown() {
+        server.shutdown()
     }
 
-    private fun responder(codigo: Int, corpo: String) {
-        servidor.enqueue(MockResponse().setResponseCode(codigo).setBody(corpo))
+    private fun respond(code: Int, body: String) {
+        server.enqueue(MockResponse().setResponseCode(code).setBody(body))
     }
 
     @Test
-    fun colmeiaStarterComCo2NuloEConvertidaParaODominio() = runTest {
-        responder(
+    fun starterHiveWithNullCo2IsConvertedToDomain() = runTest {
+        respond(
             200,
             """
             [{"id": 1, "name": "Colmeia 1", "model": "starter", "status": "warning",
@@ -60,20 +60,20 @@ class ApiServiceTest {
             """.trimIndent(),
         )
 
-        val resultado = safeApiCall { api.getHives().map { it.toDomain() } }
+        val result = safeApiCall { api.getHives().map { it.toDomain() } }
 
-        val colmeia = (resultado as ApiResult.Sucesso).dados.single()
-        assertEquals(HiveModel.STARTER, colmeia.model)
-        assertEquals(HiveStatus.WARNING, colmeia.status)
-        assertNull(colmeia.sensors.co2)
-        assertEquals(3, colmeia.apiaryId)
-        assertEquals("Apiário do Nabão", colmeia.apiaryName)
-        assertEquals("/api/hives", servidor.takeRequest().path)
+        val hive = (result as ApiResult.Success).data.single()
+        assertEquals(HiveModel.STARTER, hive.model)
+        assertEquals(HiveStatus.WARNING, hive.status)
+        assertNull(hive.sensors.co2)
+        assertEquals(3, hive.apiaryId)
+        assertEquals("Apiário do Nabão", hive.apiaryName)
+        assertEquals("/api/hives", server.takeRequest().path)
     }
 
     @Test
-    fun historicoComValorZeroFicaSemDados() = runTest {
-        responder(
+    fun historyWithZeroValueHasNoData() = runTest {
+        respond(
             200,
             """
             {"temperature": [{"label": "Seg", "date": "2026-11-09", "value": 0},
@@ -82,43 +82,43 @@ class ApiServiceTest {
             """.trimIndent(),
         )
 
-        val historico = (safeApiCall { api.getHiveHistory(1).toDomain() } as ApiResult.Sucesso).dados
+        val history = (safeApiCall { api.getHiveHistory(1).toDomain() } as ApiResult.Success).data
 
-        assertNull(historico.temperature[0].value)
-        assertEquals(34.1, historico.temperature[1].value!!, 0.001)
+        assertNull(history.temperature[0].value)
+        assertEquals(34.1, history.temperature[1].value!!, 0.001)
     }
 
     @Test
-    fun tokenEEnviadoNoCabecalhoAuthorization() = runTest {
+    fun tokenIsSentInTheAuthorizationHeader() = runTest {
         token = "abc123"
-        responder(200, """{"id": 7, "name": "André", "email": "a@b.pt", "role": "user"}""")
+        respond(200, """{"id": 7, "name": "André", "email": "a@b.pt", "role": "user"}""")
 
         safeApiCall { api.me() }
 
-        assertEquals("Bearer abc123", servidor.takeRequest().getHeader("Authorization"))
+        assertEquals("Bearer abc123", server.takeRequest().getHeader("Authorization"))
     }
 
     @Test
-    fun semTokenNaoHaCabecalhoAuthorization() = runTest {
-        responder(200, """{"status": "ok"}""")
+    fun withoutTokenThereIsNoAuthorizationHeader() = runTest {
+        respond(200, """{"status": "ok"}""")
 
         safeApiCall { api.health() }
 
-        assertNull(servidor.takeRequest().getHeader("Authorization"))
+        assertNull(server.takeRequest().getHeader("Authorization"))
     }
 
     @Test
-    fun resposta401DaNaoAutenticado() = runTest {
-        responder(401, "")
+    fun response401GivesUnauthorized() = runTest {
+        respond(401, "")
 
-        val resultado = safeApiCall { api.getHives() }
+        val result = safeApiCall { api.getHives() }
 
-        assertEquals(ApiResult.Falha(ApiError.NaoAutenticado), resultado)
+        assertEquals(ApiResult.Failure(ApiError.Unauthorized), result)
     }
 
     @Test
-    fun resposta400DevolveOsErrosPorCampoEmCamelCase() = runTest {
-        responder(
+    fun response400ReturnsFieldErrorsInCamelCase() = runTest {
+        respond(
             400,
             """
             {"type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
@@ -128,26 +128,26 @@ class ApiServiceTest {
             """.trimIndent(),
         )
 
-        val resultado = safeApiCall { api.login(LoginRequest("a@b.pt", "x")) }
+        val result = safeApiCall { api.login(LoginRequest("a@b.pt", "x")) }
 
-        val erro = (resultado as ApiResult.Falha).erro as ApiError.Validacao
-        assertEquals(listOf("O email não é válido."), erro.erros["email"])
-        assertTrue(erro.erros.containsKey("password"))
+        val error = (result as ApiResult.Failure).error as ApiError.Validation
+        assertEquals(listOf("O email não é válido."), error.errors["email"])
+        assertTrue(error.errors.containsKey("password"))
     }
 
     @Test
-    fun servidorDesligadoDaSemLigacao() = runTest {
+    fun serverDownGivesNoConnection() = runTest {
         // Desliga o servidor antes do pedido: a ligação é recusada, como sem rede.
-        servidor.shutdown()
+        server.shutdown()
 
-        val resultado = safeApiCall { api.getHives() }
+        val result = safeApiCall { api.getHives() }
 
-        assertEquals(ApiResult.Falha(ApiError.SemLigacao), resultado)
+        assertEquals(ApiResult.Failure(ApiError.NoConnection), result)
     }
 
     @Test
-    fun estadoDesconhecidoDaRespostaInvalida() = runTest {
-        responder(
+    fun unknownStatusGivesInvalidResponse() = runTest {
+        respond(
             200,
             """
             {"id": 1, "name": "C", "model": "pro", "status": "zombie",
@@ -159,8 +159,8 @@ class ApiServiceTest {
             """.trimIndent(),
         )
 
-        val resultado = safeApiCall { api.getHive(1).toDomain() }
+        val result = safeApiCall { api.getHive(1).toDomain() }
 
-        assertEquals(ApiResult.Falha(ApiError.RespostaInvalida), resultado)
+        assertEquals(ApiResult.Failure(ApiError.InvalidResponse), result)
     }
 }

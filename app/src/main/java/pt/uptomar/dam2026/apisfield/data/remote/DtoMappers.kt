@@ -31,7 +31,7 @@ import java.time.LocalDate
  *
  * Os textos fixos da API ("healthy", "pro"...) são convertidos em enums. Se a API enviar um
  * valor que a app não conhece, `enumValueOf` lança IllegalArgumentException; o safeApiCall
- * apanha-a e transforma-a em ApiError.RespostaInvalida, em vez de a app fechar.
+ * apanha-a e transforma-a em ApiError.InvalidResponse, em vez de a app fechar.
  */
 
 /** Converte `"healthy"` em `HEALTHY`, `"co2"` em `CO2`, etc. */

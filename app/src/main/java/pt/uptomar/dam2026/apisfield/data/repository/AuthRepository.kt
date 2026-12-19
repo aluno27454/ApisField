@@ -25,42 +25,42 @@ interface AuthRepository {
     suspend fun login(email: String, password: String): ApiResult<User>
 
     /** Cria a conta e já fica com a sessão iniciada (a API devolve o token no registo). */
-    suspend fun registar(nome: String, email: String, password: String): ApiResult<User>
+    suspend fun register(name: String, email: String, password: String): ApiResult<User>
 
     /**
      * Quantas visitas gravadas no telemóvel ainda não chegaram à API.
      * São as que se perdem se a sessão terminar; o diálogo de terminar sessão usa este número para avisar.
      */
-    suspend fun registosPorEnviar(): Int
+    suspend fun unsentVisitCount(): Int
 
     /**
      * Termina a sessão neste dispositivo e apaga os dados locais (colmeias em cache e
      * visitas), para não ficarem à vista de quem entrar a seguir no mesmo telemóvel.
      */
-    suspend fun terminarSessao()
+    suspend fun logout()
 }
 
 /** Implementação real: fala com a API, guarda a sessão no [SessionStore] e os dados locais na [AppDatabase]. */
 class AuthRepositoryImpl(
     private val api: ApiService,
-    private val sessao: SessionStore,
-    private val baseDados: AppDatabase,
+    private val session: SessionStore,
+    private val database: AppDatabase,
 ) : AuthRepository {
 
     override suspend fun login(email: String, password: String): ApiResult<User> =
-        guardarSeSucesso(safeApiCall {
+        saveIfSuccess(safeApiCall {
             val res = api.login(LoginRequest(email.trim(), password))
             res.token to res.user.toDomain()
         })
 
-    override suspend fun registar(nome: String, email: String, password: String): ApiResult<User> =
-        guardarSeSucesso(safeApiCall {
-            val res = api.register(RegisterRequest(nome.trim(), email.trim(), password))
+    override suspend fun register(name: String, email: String, password: String): ApiResult<User> =
+        saveIfSuccess(safeApiCall {
+            val res = api.register(RegisterRequest(name.trim(), email.trim(), password))
             res.token to res.user.toDomain()
         })
 
-    override suspend fun registosPorEnviar(): Int =
-        baseDados.visitas().contarExceto(SyncState.SINCRONIZADO)
+    override suspend fun unsentVisitCount(): Int =
+        database.visits().countExcept(SyncState.SINCRONIZADO)
 
     /**
      * Apaga primeiro a base de dados e só depois a sessão: a MainActivity reage ao fim da sessão
@@ -69,25 +69,25 @@ class AuthRepositoryImpl(
      * Quando a sessão expira (401 da API) só se limpa a sessão, no AppContainer: normalmente é a
      * mesma pessoa que volta a entrar, e assim não perde o que ainda não foi enviado.
      */
-    override suspend fun terminarSessao() {
+    override suspend fun logout() {
         // clearAllTables bloqueia a thread até terminar, por isso corre numa thread de I/O e não na principal.
         // NonCancellable: se o ecrã fechar a meio, as duas limpezas fazem-se na mesma; nunca fica
         // a base de dados apagada com a sessão ainda iniciada.
         withContext(Dispatchers.IO + NonCancellable) {
-            baseDados.clearAllTables()
+            database.clearAllTables()
             // Atenção: as fotografias das visitas (issue #14) vão ficar em ficheiros, fora da base de
             // dados; quando existirem, também têm de ser apagadas aqui.
-            sessao.limpar()
+            session.clear()
         }
     }
 
     /** Guarda o token e o utilizador quando o pedido corre bem e devolve só o utilizador. */
-    private fun guardarSeSucesso(resultado: ApiResult<Pair<String, User>>): ApiResult<User> = when (resultado) {
-        is ApiResult.Sucesso -> {
-            val (token, user) = resultado.dados
-            sessao.guardar(token, user)
-            ApiResult.Sucesso(user)
+    private fun saveIfSuccess(result: ApiResult<Pair<String, User>>): ApiResult<User> = when (result) {
+        is ApiResult.Success -> {
+            val (token, user) = result.data
+            session.save(token, user)
+            ApiResult.Success(user)
         }
-        is ApiResult.Falha -> resultado
+        is ApiResult.Failure -> result
     }
 }

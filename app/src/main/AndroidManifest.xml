@@ -35,7 +35,7 @@
         </activity>
 
         <activity
-            android:name=".ui.auth.RegistoActivity"
+            android:name=".ui.auth.RegisterActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
@@ -47,17 +47,17 @@
 
         <!-- Colmeias de um apiário, aberto a partir do painel. -->
         <activity
-            android:name=".ui.apiario.ApiarioActivity"
+            android:name=".ui.apiary.ApiaryActivity"
             android:exported="false" />
 
         <!-- Detalhe de uma colmeia, aberto a partir das colmeias de um apiário e dos alertas. -->
         <activity
-            android:name=".ui.colmeia.HiveDetailActivity"
+            android:name=".ui.hive.HiveDetailActivity"
             android:exported="false" />
 
         <!-- Ecrã Sobre, aberto pelo menu da MainActivity. Não é exportado: só a própria app o abre. -->
         <activity
-            android:name=".ui.sobre.SobreActivity"
+            android:name=".ui.about.AboutActivity"
             android:exported="false"
             android:label="@string/about_title" />
     </application>

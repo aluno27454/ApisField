@@ -10,52 +10,52 @@ import kotlinx.coroutines.launch
 import pt.uptomar.dam2026.apisfield.R
 import pt.uptomar.dam2026.apisfield.data.remote.ApiError
 import pt.uptomar.dam2026.apisfield.data.remote.ApiResult
-import pt.uptomar.dam2026.apisfield.data.remote.mensagem
+import pt.uptomar.dam2026.apisfield.data.remote.message
 import pt.uptomar.dam2026.apisfield.data.repository.AuthRepository
 import pt.uptomar.dam2026.apisfield.domain.Validators
-import pt.uptomar.dam2026.apisfield.ui.common.Texto
+import pt.uptomar.dam2026.apisfield.ui.common.UiText
 
 /**
  * Estado e lógica do ecrã de login.
  *
  * O ViewModel sobrevive à rotação do ecrã: um pedido a meio não se perde e os erros continuam visíveis.
- * A Activity só desenha o [estado] e chama [entrar].
+ * A Activity só desenha o [state] e chama [login].
  */
 class LoginViewModel(private val auth: AuthRepository) : ViewModel() {
 
-    private val _estado = MutableStateFlow(FormularioUiState())
-    val estado: StateFlow<FormularioUiState> = _estado.asStateFlow()
+    private val _state = MutableStateFlow(FormUiState())
+    val state: StateFlow<FormUiState> = _state.asStateFlow()
 
     /** Valida os campos e, se estiverem bem, inicia sessão. */
-    fun entrar(email: String, password: String) {
+    fun login(email: String, password: String) {
         // Ignora toques repetidos no botão enquanto o pedido está a decorrer.
-        if (_estado.value.aEnviar) return
+        if (_state.value.isSubmitting) return
 
-        val erros = buildMap {
-            Validators.email(email)?.let { put(Campo.EMAIL, it.texto()) }
-            Validators.passwordLogin(password)?.let { put(Campo.PASSWORD, it.texto()) }
+        val errors = buildMap {
+            Validators.email(email)?.let { put(Field.EMAIL, it.text()) }
+            Validators.loginPassword(password)?.let { put(Field.PASSWORD, it.text()) }
         }
-        if (erros.isNotEmpty()) {
-            _estado.update { it.copy(erros = erros, mensagem = null) }
+        if (errors.isNotEmpty()) {
+            _state.update { it.copy(errors = errors, message = null) }
             return
         }
 
-        _estado.update { it.copy(erros = emptyMap(), mensagem = null, aEnviar = true) }
+        _state.update { it.copy(errors = emptyMap(), message = null, isSubmitting = true) }
         viewModelScope.launch {
             when (val r = auth.login(email, password)) {
-                is ApiResult.Sucesso -> _estado.update { it.copy(aEnviar = false, concluido = true) }
-                is ApiResult.Falha -> _estado.update { it.comErro(r.erro) }
+                is ApiResult.Success -> _state.update { it.copy(isSubmitting = false, isDone = true) }
+                is ApiResult.Failure -> _state.update { it.withError(r.error) }
             }
         }
     }
 
     /** Apaga o erro de um campo quando o utilizador volta a escrever nele. */
-    fun limparErro(campo: Campo) = _estado.update { it.copy(erros = it.erros - campo) }
+    fun clearError(field: Field) = _state.update { it.copy(errors = it.errors - field) }
 
-    private fun FormularioUiState.comErro(erro: ApiError) = when (erro) {
+    private fun FormUiState.withError(error: ApiError) = when (error) {
         // No login, o 401 significa email ou palavra-passe errados (não sessão expirada).
-        ApiError.NaoAutenticado -> copy(aEnviar = false, mensagem = Texto.Recurso(R.string.login_error_credentials))
-        is ApiError.Validacao -> copy(aEnviar = false, erros = erro.porCampo(), mensagem = Texto.Recurso(erro.mensagem()))
-        else -> copy(aEnviar = false, mensagem = Texto.Recurso(erro.mensagem()))
+        ApiError.Unauthorized -> copy(isSubmitting = false, message = UiText.Resource(R.string.login_error_credentials))
+        is ApiError.Validation -> copy(isSubmitting = false, errors = error.byField(), message = UiText.Resource(error.message()))
+        else -> copy(isSubmitting = false, message = UiText.Resource(error.message()))
     }
 }

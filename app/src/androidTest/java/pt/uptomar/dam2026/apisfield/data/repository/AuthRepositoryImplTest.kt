@@ -37,50 +37,50 @@ class AuthRepositoryImplTest {
 
     private lateinit var context: Context
     private lateinit var db: AppDatabase
-    private lateinit var sessao: SessionStore
-    private lateinit var repositorio: AuthRepositoryImpl
+    private lateinit var session: SessionStore
+    private lateinit var repository: AuthRepositoryImpl
 
     @Before
-    fun preparar() {
+    fun setUp() {
         context = InstrumentationRegistry.getInstrumentation().targetContext
         db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
-        sessao = SessionStore(context)
-        val api = createApiService("http://localhost/", { null }, registarPedidos = false)
-        repositorio = AuthRepositoryImpl(api, sessao, db)
-        sessao.guardar("token-de-teste", User(7, "Samuel Ponte", "samuel@apisfield.pt", Role.USER))
+        session = SessionStore(context)
+        val api = createApiService("http://localhost/", { null }, logRequests = false)
+        repository = AuthRepositoryImpl(api, session, db)
+        session.save("token-de-teste", User(7, "Samuel Ponte", "samuel@apisfield.pt", Role.USER))
     }
 
     @After
-    fun terminar() {
-        sessao.limpar()
+    fun tearDown() {
+        session.clear()
         db.close()
     }
 
-    private fun visita(estado: SyncState) = Visit(
+    private fun visit(state: SyncState) = Visit(
         id = null, hiveId = 3, hiveName = "Colmeia do Olival", date = Instant.parse("2026-11-20T10:00:00Z"),
         queenSeen = true, broodLevel = BroodLevel.MEDIA, temperament = Temperament.CALMA, treatment = null,
-        notes = null, latitude = null, longitude = null, photoIds = emptyList(), authorId = 7, syncState = estado,
+        notes = null, latitude = null, longitude = null, photoIds = emptyList(), authorId = 7, syncState = state,
     )
 
     @Test
-    fun contaComoPorEnviarAsPendentesEAsRecusadasMasNaoAsSincronizadas() = runTest {
-        db.visitas().inserir(visita(SyncState.PENDENTE).toEntity())
-        db.visitas().inserir(visita(SyncState.ERRO).toEntity())
-        db.visitas().inserir(visita(SyncState.SINCRONIZADO).toEntity())
+    fun pendingAndRejectedVisitsCountAsUnsentButSyncedDoNot() = runTest {
+        db.visits().insert(visit(SyncState.PENDENTE).toEntity())
+        db.visits().insert(visit(SyncState.ERRO).toEntity())
+        db.visits().insert(visit(SyncState.SINCRONIZADO).toEntity())
 
-        assertEquals(2, repositorio.registosPorEnviar())
+        assertEquals(2, repository.unsentVisitCount())
     }
 
     @Test
-    fun terminarSessaoApagaOsDadosLocaisEASessao() = runTest {
-        db.visitas().inserir(visita(SyncState.PENDENTE).toEntity())
-        db.visitas().inserir(visita(SyncState.SINCRONIZADO).toEntity())
+    fun logoutDeletesLocalDataAndTheSession() = runTest {
+        db.visits().insert(visit(SyncState.PENDENTE).toEntity())
+        db.visits().insert(visit(SyncState.SINCRONIZADO).toEntity())
 
-        repositorio.terminarSessao()
+        repository.logout()
 
-        assertTrue(db.visitas().observarTodas().first().isEmpty())
-        assertEquals(0, repositorio.registosPorEnviar())
-        assertNull(sessao.token)
-        assertNull(sessao.utilizador.value)
+        assertTrue(db.visits().observeAll().first().isEmpty())
+        assertEquals(0, repository.unsentVisitCount())
+        assertNull(session.token)
+        assertNull(session.user.value)
     }
 }

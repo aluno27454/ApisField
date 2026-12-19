@@ -27,7 +27,7 @@
 
         <!-- O ícone já é descrito pelo texto do cartão. -->
         <ImageView
-            android:id="@+id/ivTipo"
+            android:id="@+id/ivType"
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:background="@drawable/bg_pill"
@@ -51,7 +51,7 @@
                 android:orientation="horizontal">
 
                 <TextView
-                    android:id="@+id/tvColmeia"
+                    android:id="@+id/tvHive"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -63,7 +63,7 @@
                     tools:textStyle="bold" />
 
                 <TextView
-                    android:id="@+id/tvTempo"
+                    android:id="@+id/tvTime"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
@@ -73,7 +73,7 @@
 
                 <!-- Ponto dos alertas por ler. -->
                 <View
-                    android:id="@+id/pontoPorLer"
+                    android:id="@+id/unreadDot"
                     android:layout_width="8dp"
                     android:layout_height="8dp"
                     android:layout_marginStart="8dp"
@@ -82,7 +82,7 @@
             </LinearLayout>
 
             <TextView
-                android:id="@+id/tvMensagem"
+                android:id="@+id/tvMessage"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"

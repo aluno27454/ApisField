@@ -9,31 +9,31 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
-/** Tempo máximo de espera por ligação, leitura e escrita. Acima disto o pedido falha com SemLigacao. */
-private const val TIMEOUT_SEGUNDOS = 15L
+/** Tempo máximo de espera por ligação, leitura e escrita. Acima disto o pedido falha com NoConnection. */
+private const val TIMEOUT_SECONDS = 15L
 
 /**
  * Cria o [ApiService].
  *
  * @param baseUrl endereço da API, terminado em `/` (vem de `BuildConfig.API_BASE_URL`).
  * @param tokenProvider devolve o token da sessão atual, ou null se não houver sessão.
- * @param aoSessaoExpirar chamada quando a API responde 401 a um pedido com token.
- * @param registarPedidos se true, escreve no Logcat cada pedido e resposta. Só deve ser true
+ * @param onSessionExpired chamada quando a API responde 401 a um pedido com token.
+ * @param logRequests se true, escreve no Logcat cada pedido e resposta. Só deve ser true
  * em debug: em release o Logcat ficaria com o token e os dados do utilizador.
  */
 fun createApiService(
     baseUrl: String,
     tokenProvider: () -> String?,
-    registarPedidos: Boolean,
-    aoSessaoExpirar: () -> Unit = {},
+    logRequests: Boolean,
+    onSessionExpired: () -> Unit = {},
 ): ApiService {
-    val cliente = OkHttpClient.Builder()
-        .connectTimeout(TIMEOUT_SEGUNDOS, TimeUnit.SECONDS)
-        .readTimeout(TIMEOUT_SEGUNDOS, TimeUnit.SECONDS)
-        .writeTimeout(TIMEOUT_SEGUNDOS, TimeUnit.SECONDS)
-        .addInterceptor(AuthInterceptor(tokenProvider, aoSessaoExpirar))
+    val client = OkHttpClient.Builder()
+        .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        .writeTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        .addInterceptor(AuthInterceptor(tokenProvider, onSessionExpired))
         .apply {
-            if (registarPedidos) {
+            if (logRequests) {
                 addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
             }
         }
@@ -41,7 +41,7 @@ fun createApiService(
 
     return Retrofit.Builder()
         .baseUrl(baseUrl)
-        .client(cliente)
+        .client(client)
         .addConverterFactory(GsonConverterFactory.create())
         .build()
         .create(ApiService::class.java)

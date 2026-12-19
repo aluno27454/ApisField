@@ -78,7 +78,7 @@
 
         <!-- Erros que não pertencem a nenhum campo (ex.: sem ligação). -->
         <TextView
-            android:id="@+id/tvMensagem"
+            android:id="@+id/tvMessage"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
@@ -88,14 +88,14 @@
             android:visibility="gone" />
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnEntrar"
+            android:id="@+id/btnLogin"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:text="@string/login_submit" />
 
         <com.google.android.material.progressindicator.CircularProgressIndicator
-            android:id="@+id/progresso"
+            android:id="@+id/progress"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
@@ -117,7 +117,7 @@
                 android:textColor="@color/medium" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnCriarConta"
+                android:id="@+id/btnCreateAccount"
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
