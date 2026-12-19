@@ -4,6 +4,10 @@
 
     <!-- Acesso à API. É uma permissão "normal": é concedida na instalação, sem pedido ao utilizador. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Localização dos apiários e das visitas. A aproximada tem de ser declarada também:
+         no Android 12+ o utilizador pode escolher dar só essa. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <!--
         Sem backups: a app vai guardar o token de sessão no dispositivo,
