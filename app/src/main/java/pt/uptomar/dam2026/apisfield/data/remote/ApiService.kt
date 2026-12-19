@@ -4,6 +4,7 @@ import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import pt.uptomar.dam2026.apisfield.data.remote.dto.AlertDto
 import pt.uptomar.dam2026.apisfield.data.remote.dto.ApiaryDto
+import pt.uptomar.dam2026.apisfield.data.remote.dto.ApiaryRequest
 import pt.uptomar.dam2026.apisfield.data.remote.dto.AuthResultDto
 import pt.uptomar.dam2026.apisfield.data.remote.dto.HealthDto
 import pt.uptomar.dam2026.apisfield.data.remote.dto.HiveDto
@@ -58,6 +59,19 @@ interface ApiService {
     /** Cada apiário vem com o número de colmeias e o pior estado entre elas. */
     @GET("api/apiaries")
     suspend fun getApiaries(): List<ApiaryDto>
+
+    @GET("api/apiaries/{id}")
+    suspend fun getApiary(@Path("id") id: Int): ApiaryDto
+
+    @POST("api/apiaries")
+    suspend fun createApiary(@Body body: ApiaryRequest): ApiaryDto
+
+    @PUT("api/apiaries/{id}")
+    suspend fun updateApiary(@Path("id") id: Int, @Body body: ApiaryRequest): ApiaryDto
+
+    /** 409 se o apiário ainda tiver colmeias: apagam-se ou mudam-se de apiário primeiro. */
+    @DELETE("api/apiaries/{id}")
+    suspend fun deleteApiary(@Path("id") id: Int)
 
     // ---- Colmeias ----
     /** Com [apiaryId], só as colmeias desse apiário; sem ele (null), o Retrofit não põe o parâmetro e vêm todas. */

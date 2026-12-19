@@ -1,5 +1,6 @@
 package pt.uptomar.dam2026.apisfield.ui.dashboard
 
+import android.app.Activity
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.Menu
@@ -7,6 +8,7 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.MenuProvider
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
@@ -18,21 +20,23 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.recyclerview.widget.ConcatAdapter
 import com.google.android.material.snackbar.Snackbar
+import java.time.LocalDateTime
+import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.launch
 import pt.uptomar.dam2026.apisfield.ApisFieldApp
 import pt.uptomar.dam2026.apisfield.R
 import pt.uptomar.dam2026.apisfield.databinding.FragmentDashboardBinding
-import pt.uptomar.dam2026.apisfield.domain.model.Role
 import pt.uptomar.dam2026.apisfield.domain.firstName
+import pt.uptomar.dam2026.apisfield.domain.model.Role
 import pt.uptomar.dam2026.apisfield.ui.apiary.ApiaryActivity
+import pt.uptomar.dam2026.apisfield.ui.apiary.ApiaryFormActivity
 import pt.uptomar.dam2026.apisfield.ui.common.ScreenUiState
 import pt.uptomar.dam2026.apisfield.ui.common.UiState
-import java.time.LocalDateTime
-import java.time.temporal.ChronoUnit
 
 /**
  * Painel: o estado das colmeias à primeira vista, com o resumo e a lista de apiários. Tocar num
- * apiário abre as suas colmeias ([ApiaryActivity]).
+ * apiário abre as suas colmeias ([ApiaryActivity]); o botão "Novo apiário" abre o
+ * [ApiaryFormActivity]. Quando um deles muda algum apiário, a lista volta a ser pedida.
  *
  * A lógica está no [DashboardViewModel]; aqui só se desenha o estado.
  */
@@ -49,8 +53,13 @@ class DashboardFragment : Fragment(), MenuProvider {
     }
 
     private val header = HeaderAdapter()
+    /** Abre um ecrã que pode mudar os apiários; se mudar (RESULT_OK), atualiza a lista. */
+    private val openAndRefresh = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK) vm.refresh()
+    }
+
     private val apiaries = ApiariesAdapter { apiary ->
-        startActivity(ApiaryActivity.intent(requireContext(), apiary))
+        openAndRefresh.launch(ApiaryActivity.intent(requireContext(), apiary))
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -62,6 +71,9 @@ class DashboardFragment : Fragment(), MenuProvider {
         super.onViewCreated(view, savedInstanceState)
         binding.list.adapter = ConcatAdapter(header, apiaries)
         binding.message.btnRetry.setOnClickListener { vm.refresh() }
+        binding.fabNewApiary.setOnClickListener {
+            openAndRefresh.launch(ApiaryFormActivity.intent(requireContext()))
+        }
         // Com RESUMED, a ação desaparece da toolbar ao mudar de separador.
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
 

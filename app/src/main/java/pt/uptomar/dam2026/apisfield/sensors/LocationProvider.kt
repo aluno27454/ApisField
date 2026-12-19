@@ -7,18 +7,23 @@ import kotlin.math.roundToInt
  *
  * @property latitude graus decimais (WGS 84).
  * @property longitude graus decimais (WGS 84).
- * @property accuracyMeters raio, em metros, dentro do qual a posição real está com 68 % de confiança.
+ * @property accuracyMeters raio, em metros, dentro do qual a posição real está com 68 % de confiança;
+ * `null` quando o Android não a sabe.
  */
-data class GpsFix(val latitude: Double, val longitude: Double, val accuracyMeters: Float) {
+data class GpsFix(val latitude: Double, val longitude: Double, val accuracyMeters: Float?) {
 
     /**
      * `true` se a precisão chega para guardar a posição de um apiário sem avisar o utilizador.
-     * Com a "localização aproximada" (Android 12+) nunca chega, porque anda pelos 2 km.
+     * Com a "localização aproximada" (Android 12+) nunca chega, porque anda pelos 2 km; sem precisão
+     * conhecida também não.
      */
-    val isAccurate: Boolean get() = accuracyMeters <= MAX_GOOD_ACCURACY_METERS
+    val isAccurate: Boolean get() = accuracyMeters != null && accuracyMeters <= MAX_GOOD_ACCURACY_METERS
 
-    /** Precisão arredondada ao metro, para mostrar "±8 m". Nunca é 0, que daria a ideia de exata. */
-    val roundedAccuracyMeters: Int get() = accuracyMeters.roundToInt().coerceAtLeast(1)
+    /**
+     * Precisão arredondada ao metro, para mostrar "±8 m", ou `null` se não for conhecida.
+     * Nunca é 0, que daria a ideia de exata.
+     */
+    val roundedAccuracyMeters: Int? get() = accuracyMeters?.roundToInt()?.coerceAtLeast(1)
 
     companion object {
         /** Acima disto o formulário avisa que a posição pode não ser a do apiário. */

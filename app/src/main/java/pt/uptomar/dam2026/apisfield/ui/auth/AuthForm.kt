@@ -1,8 +1,6 @@
 package pt.uptomar.dam2026.apisfield.ui.auth
 
-import pt.uptomar.dam2026.apisfield.R
 import pt.uptomar.dam2026.apisfield.data.remote.ApiError
-import pt.uptomar.dam2026.apisfield.domain.FieldError
 import pt.uptomar.dam2026.apisfield.ui.common.UiText
 
 /** Campos dos formulários de login e registo. */
@@ -21,17 +19,6 @@ data class FormUiState(
     val isSubmitting: Boolean = false,
     val message: UiText? = null,
     val isDone: Boolean = false,
-)
-
-/** Mensagem de `strings.xml` para cada motivo de recusa de um campo. */
-fun FieldError.text(): UiText = UiText.Resource(
-    when (this) {
-        FieldError.REQUIRED -> R.string.field_required
-        FieldError.INVALID_EMAIL -> R.string.field_email_invalid
-        FieldError.WEAK_PASSWORD -> R.string.field_password_weak
-        FieldError.NAME_LENGTH -> R.string.field_name_length
-        FieldError.CONFIRMATION_MISMATCH -> R.string.field_confirmation_mismatch
-    }
 )
 
 /**

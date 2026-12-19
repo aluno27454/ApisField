@@ -30,7 +30,7 @@ Pacote base: `pt.uptomar.dam2026.apisfield`
 | `data.remote` | `ApiService` (Retrofit), DTOs, `AuthInterceptor`, mapeamento de erros |
 | `data.local` | `AppDatabase` (Room), entidades, DAOs, `SessionStore` |
 | `data.repository` | Repositórios: a fonte única de dados para os ViewModels |
-| `domain` | Modelos e regras: `Validators`, `HiveThresholds`, `Geo` (Haversine e apiário mais próximo) |
+| `domain` | Modelos e regras: `Validators`, `Coordinates` (ler e escrever coordenadas), `HiveThresholds`, `Geo` (Haversine e apiário mais próximo) |
 | `sensors` | `LocationProvider` |
 | `di` | `AppContainer`: cria e partilha as dependências (DI manual) |
 

@@ -2,6 +2,7 @@ package pt.uptomar.dam2026.apisfield.data.remote
 
 import pt.uptomar.dam2026.apisfield.data.remote.dto.AlertDto
 import pt.uptomar.dam2026.apisfield.data.remote.dto.ApiaryDto
+import pt.uptomar.dam2026.apisfield.data.remote.dto.ApiaryRequest
 import pt.uptomar.dam2026.apisfield.data.remote.dto.HiveDto
 import pt.uptomar.dam2026.apisfield.data.remote.dto.HiveHistoryDto
 import pt.uptomar.dam2026.apisfield.data.remote.dto.SensorReadingDto
@@ -10,6 +11,7 @@ import pt.uptomar.dam2026.apisfield.data.remote.dto.VisitDto
 import pt.uptomar.dam2026.apisfield.domain.model.Alert
 import pt.uptomar.dam2026.apisfield.domain.model.AlertType
 import pt.uptomar.dam2026.apisfield.domain.model.Apiary
+import pt.uptomar.dam2026.apisfield.domain.model.ApiaryInput
 import pt.uptomar.dam2026.apisfield.domain.model.BroodLevel
 import pt.uptomar.dam2026.apisfield.domain.model.Hive
 import pt.uptomar.dam2026.apisfield.domain.model.HiveHistory
@@ -96,3 +98,5 @@ fun VisitDto.toDomain() = Visit(
     photoIds = photoIds,
     authorId = authorId,
 )
+
+fun ApiaryInput.toRequest() = ApiaryRequest(name, label, latitude, longitude)

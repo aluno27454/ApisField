@@ -63,7 +63,10 @@ class FusedLocationProvider(
 
             client.getCurrentLocation(request, cancellation.token)
                 .addOnSuccessListener { location ->
-                    val fix = location?.let { GpsFix(it.latitude, it.longitude, it.accuracy) }
+                    // Sem hasAccuracy(), o accuracy vem a 0, que pareceria uma posição perfeita.
+                    val fix = location?.let {
+                        GpsFix(it.latitude, it.longitude, if (it.hasAccuracy()) it.accuracy else null)
+                    }
                     if (continuation.isActive) continuation.resume(fix)
                 }
                 .addOnFailureListener {
