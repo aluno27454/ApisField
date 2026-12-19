@@ -4,22 +4,22 @@ import pt.uptomar.dam2026.apisfield.domain.model.Hive
 import pt.uptomar.dam2026.apisfield.domain.model.HiveStatus
 
 /** Estado geral do apiário, da situação mais calma para a mais grave. */
-sealed interface EstadoApiario {
-    data object Tranquilo : EstadoApiario
+sealed interface ApiaryState {
+    data object Calm : ApiaryState
 
-    /** Há [colmeias] a precisar de atenção e nenhuma em perigo. */
-    data class Atencao(val colmeias: Int) : EstadoApiario
+    /** Há [hives] a precisar de atenção e nenhuma em perigo. */
+    data class Warning(val hives: Int) : ApiaryState
 
-    /** Há [colmeias] em perigo. */
-    data class Perigo(val colmeias: Int) : EstadoApiario
+    /** Há [hives] em perigo. */
+    data class Danger(val hives: Int) : ApiaryState
 }
 
 /** Contagens mostradas no topo do painel. */
 data class DashboardSummary(
     val total: Int,
-    val saudaveis: Int,
-    val atencao: Int,
-    val perigo: Int,
+    val healthy: Int,
+    val warning: Int,
+    val danger: Int,
     val offline: Int,
 ) {
     /**
@@ -28,21 +28,21 @@ data class DashboardSummary(
      * Uma colmeia sem comunicação conta como a precisar de atenção: sem leituras não se sabe
      * como está, por isso não se pode dizer que está tudo tranquilo.
      */
-    val estado: EstadoApiario
+    val state: ApiaryState
         get() = when {
-            perigo > 0 -> EstadoApiario.Perigo(perigo)
-            atencao + offline > 0 -> EstadoApiario.Atencao(atencao + offline)
-            else -> EstadoApiario.Tranquilo
+            danger > 0 -> ApiaryState.Danger(danger)
+            warning + offline > 0 -> ApiaryState.Warning(warning + offline)
+            else -> ApiaryState.Calm
         }
 
     companion object {
-        /** Conta as [colmeias] por estado. */
-        fun de(colmeias: List<Hive>) = DashboardSummary(
-            total = colmeias.size,
-            saudaveis = colmeias.count { it.status == HiveStatus.HEALTHY },
-            atencao = colmeias.count { it.status == HiveStatus.WARNING },
-            perigo = colmeias.count { it.status == HiveStatus.DANGER },
-            offline = colmeias.count { it.status == HiveStatus.OFFLINE },
+        /** Conta as [hives] por estado. */
+        fun of(hives: List<Hive>) = DashboardSummary(
+            total = hives.size,
+            healthy = hives.count { it.status == HiveStatus.HEALTHY },
+            warning = hives.count { it.status == HiveStatus.WARNING },
+            danger = hives.count { it.status == HiveStatus.DANGER },
+            offline = hives.count { it.status == HiveStatus.OFFLINE },
         )
     }
 }

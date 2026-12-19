@@ -101,7 +101,12 @@ data class Alert(
     val read: Boolean,
 )
 
-/** Quantidade de criação observada numa visita. O nome na API está entre parênteses. */
+/**
+ * Quantidade de criação observada numa visita. O nome na API está entre parênteses.
+ *
+ * Este enum, [Temperament] e [SyncState] têm os nomes em português porque o Room os grava assim:
+ * mudá-los obrigava a subir a versão da base de dados.
+ */
 enum class BroodLevel(val apiValue: String) { FRACA("fraca"), MEDIA("media"), FORTE("forte") }
 
 /** Comportamento das abelhas durante a visita. */

@@ -8,26 +8,26 @@ import org.junit.Test
 class HiveThresholdsTest {
 
     @Test
-    fun temperaturaInteriorAcimaDe37() {
-        assertFalse(HiveThresholds.temperaturaAlta(37.0))
-        assertTrue(HiveThresholds.temperaturaAlta(37.1))
+    fun interiorTemperatureAbove37IsHigh() {
+        assertFalse(HiveThresholds.isTemperatureHigh(37.0))
+        assertTrue(HiveThresholds.isTemperatureHigh(37.1))
     }
 
     @Test
-    fun co2AcimaDe3500() {
-        assertFalse(HiveThresholds.co2Alto(3500.0))
-        assertTrue(HiveThresholds.co2Alto(3500.1))
+    fun co2Above3500IsHigh() {
+        assertFalse(HiveThresholds.isCo2High(3500.0))
+        assertTrue(HiveThresholds.isCo2High(3500.1))
     }
 
     @Test
-    fun bateriaAbaixoDe20() {
-        assertFalse(HiveThresholds.bateriaFraca(20))
-        assertTrue(HiveThresholds.bateriaFraca(19))
+    fun batteryBelow20IsLow() {
+        assertFalse(HiveThresholds.isBatteryLow(20))
+        assertTrue(HiveThresholds.isBatteryLow(19))
     }
 
     @Test
-    fun sinalAbaixoDe30() {
-        assertFalse(HiveThresholds.sinalFraco(30))
-        assertTrue(HiveThresholds.sinalFraco(29))
+    fun signalBelow30IsWeak() {
+        assertFalse(HiveThresholds.isSignalWeak(30))
+        assertTrue(HiveThresholds.isSignalWeak(29))
     }
 }

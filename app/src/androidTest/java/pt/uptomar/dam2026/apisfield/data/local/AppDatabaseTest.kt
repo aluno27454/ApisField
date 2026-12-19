@@ -39,24 +39,24 @@ class AppDatabaseTest {
     private lateinit var db: AppDatabase
 
     @Before
-    fun abrir() {
+    fun openDatabase() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
     }
 
     @After
-    fun fechar() {
+    fun closeDatabase() {
         db.close()
     }
 
-    private fun visita(
-        data: String = "2026-11-20T10:00:00Z",
+    private fun visit(
+        date: String = "2026-11-20T10:00:00Z",
         syncState: SyncState = SyncState.PENDENTE,
     ) = Visit(
         id = null,
         hiveId = 3,
         hiveName = "Colmeia do Olival",
-        date = Instant.parse(data),
+        date = Instant.parse(date),
         queenSeen = true,
         broodLevel = BroodLevel.FORTE,
         temperament = Temperament.CALMA,
@@ -69,9 +69,9 @@ class AppDatabaseTest {
         syncState = syncState,
     )
 
-    private fun colmeia(id: Int, nome: String) = Hive(
+    private fun hive(id: Int, name: String) = Hive(
         id = id,
-        name = nome,
+        name = name,
         model = HiveModel.STARTER,
         status = HiveStatus.WARNING,
         apiaryId = 2,
@@ -83,100 +83,100 @@ class AppDatabaseTest {
     )
 
     @Test
-    fun visitaPendenteGravadaVoltaIgualComOLocalIdAtribuido() = runTest {
-        val localId = db.visitas().inserir(visita().toEntity())
+    fun savedPendingVisitReturnsEqualWithItsLocalId() = runTest {
+        val localId = db.visits().insert(visit().toEntity())
 
-        val guardada = db.visitas().observarTodas().first().single().toDomain()
+        val saved = db.visits().observeAll().first().single().toDomain()
 
-        assertEquals(visita().copy(localId = localId), guardada)
-        assertNull(guardada.id)
+        assertEquals(visit().copy(localId = localId), saved)
+        assertNull(saved.id)
     }
 
     @Test
-    fun soAsVisitasPendentesAparecemNosPendentes() = runTest {
-        db.visitas().inserir(visita(syncState = SyncState.PENDENTE).toEntity())
-        db.visitas().inserir(visita(syncState = SyncState.SINCRONIZADO).toEntity())
+    fun onlyPendingVisitsAppearAsPending() = runTest {
+        db.visits().insert(visit(syncState = SyncState.PENDENTE).toEntity())
+        db.visits().insert(visit(syncState = SyncState.SINCRONIZADO).toEntity())
 
-        val pendentes = db.visitas().porEstado(SyncState.PENDENTE)
+        val pending = db.visits().byState(SyncState.PENDENTE)
 
-        assertEquals(1, pendentes.size)
-        assertEquals(SyncState.PENDENTE, pendentes.single().visit.syncState)
+        assertEquals(1, pending.size)
+        assertEquals(SyncState.PENDENTE, pending.single().visit.syncState)
     }
 
     @Test
-    fun contarExcetoSincronizadoContaAsPendentesEAsRecusadas() = runTest {
-        db.visitas().inserir(visita(syncState = SyncState.PENDENTE).toEntity())
-        db.visitas().inserir(visita(syncState = SyncState.ERRO).toEntity())
-        db.visitas().inserir(visita(syncState = SyncState.SINCRONIZADO).toEntity())
+    fun countExceptSyncedCountsPendingAndRejected() = runTest {
+        db.visits().insert(visit(syncState = SyncState.PENDENTE).toEntity())
+        db.visits().insert(visit(syncState = SyncState.ERRO).toEntity())
+        db.visits().insert(visit(syncState = SyncState.SINCRONIZADO).toEntity())
 
-        assertEquals(2, db.visitas().contarExceto(SyncState.SINCRONIZADO))
+        assertEquals(2, db.visits().countExcept(SyncState.SINCRONIZADO))
     }
 
     @Test
-    fun visitaAtualizadaDepoisDeEnviadaSaiDosPendentes() = runTest {
-        val localId = db.visitas().inserir(visita().toEntity())
+    fun visitUpdatedAfterBeingSentLeavesPending() = runTest {
+        val localId = db.visits().insert(visit().toEntity())
 
         // O que a issue #18 vai fazer quando a API aceitar a visita: guardar o id e mudar o estado.
-        db.visitas().atualizar(visita().copy(id = 42, localId = localId, syncState = SyncState.SINCRONIZADO).toEntity())
+        db.visits().update(visit().copy(id = 42, localId = localId, syncState = SyncState.SINCRONIZADO).toEntity())
 
-        assertTrue(db.visitas().porEstado(SyncState.PENDENTE).isEmpty())
-        assertEquals(42, db.visitas().observarTodas().first().single().visit.serverId)
+        assertTrue(db.visits().byState(SyncState.PENDENTE).isEmpty())
+        assertEquals(42, db.visits().observeAll().first().single().visit.serverId)
     }
 
     @Test
-    fun visitasVemDaMaisRecenteParaAMaisAntiga() = runTest {
-        db.visitas().inserir(visita(data = "2026-11-01T10:00:00Z").toEntity())
-        db.visitas().inserir(visita(data = "2026-11-20T10:00:00Z").toEntity())
+    fun visitsComeFromNewestToOldest() = runTest {
+        db.visits().insert(visit(date = "2026-11-01T10:00:00Z").toEntity())
+        db.visits().insert(visit(date = "2026-11-20T10:00:00Z").toEntity())
 
-        val datas = db.visitas().observarTodas().first().map { it.visit.date }
+        val dates = db.visits().observeAll().first().map { it.visit.date }
 
-        assertEquals(listOf(Instant.parse("2026-11-20T10:00:00Z"), Instant.parse("2026-11-01T10:00:00Z")), datas)
+        assertEquals(listOf(Instant.parse("2026-11-20T10:00:00Z"), Instant.parse("2026-11-01T10:00:00Z")), dates)
     }
 
     @Test
-    fun soAsFotografiasJaEnviadasEntramNosIdsDaVisita() = runTest {
-        val localId = db.visitas().inserir(visita().toEntity())
-        db.visitas().inserirFoto(VisitPhotoEntity(visitLocalId = localId, filePath = "fotos/a.jpg", serverId = 10))
-        db.visitas().inserirFoto(VisitPhotoEntity(visitLocalId = localId, filePath = "fotos/b.jpg"))
+    fun onlyUploadedPhotosAreInTheVisitPhotoIds() = runTest {
+        val localId = db.visits().insert(visit().toEntity())
+        db.visits().insertPhoto(VisitPhotoEntity(visitLocalId = localId, filePath = "fotos/a.jpg", serverId = 10))
+        db.visits().insertPhoto(VisitPhotoEntity(visitLocalId = localId, filePath = "fotos/b.jpg"))
 
-        val guardada = db.visitas().observarTodas().first().single()
+        val saved = db.visits().observeAll().first().single()
 
-        assertEquals(2, guardada.photos.size)
-        assertEquals(listOf(10), guardada.toDomain().photoIds)
+        assertEquals(2, saved.photos.size)
+        assertEquals(listOf(10), saved.toDomain().photoIds)
     }
 
     @Test
-    fun apagarUmaVisitaApagaAsFotografiasEmCascata() = runTest {
-        val localId = db.visitas().inserir(visita().toEntity())
-        db.visitas().inserirFoto(VisitPhotoEntity(visitLocalId = localId, filePath = "fotos/a.jpg"))
-        db.visitas().inserirFoto(VisitPhotoEntity(visitLocalId = localId, filePath = "fotos/b.jpg"))
+    fun deletingAVisitAlsoDeletesItsPhotos() = runTest {
+        val localId = db.visits().insert(visit().toEntity())
+        db.visits().insertPhoto(VisitPhotoEntity(visitLocalId = localId, filePath = "fotos/a.jpg"))
+        db.visits().insertPhoto(VisitPhotoEntity(visitLocalId = localId, filePath = "fotos/b.jpg"))
 
-        db.visitas().apagar(visita().copy(localId = localId).toEntity())
+        db.visits().delete(visit().copy(localId = localId).toEntity())
 
-        assertTrue(db.visitas().fotosDaVisita(localId).isEmpty())
+        assertTrue(db.visits().photosOfVisit(localId).isEmpty())
     }
 
     @Test
-    fun substituirColmeiasTrocaACacheInteira() = runTest {
-        db.colmeias().substituirTodas(listOf(colmeia(1, "Antiga A").toEntity(), colmeia(2, "Antiga B").toEntity()))
+    fun replacingHivesSwapsTheWholeCache() = runTest {
+        db.hives().replaceAll(listOf(hive(1, "Antiga A").toEntity(), hive(2, "Antiga B").toEntity()))
 
-        db.colmeias().substituirTodas(listOf(colmeia(3, "Nova").toEntity()))
+        db.hives().replaceAll(listOf(hive(3, "Nova").toEntity()))
 
         // Também confirma que enums, datas e campos embutidos (com o co2 nulo) voltam iguais.
-        assertEquals(listOf(colmeia(3, "Nova")), db.colmeias().observarTodas().first().map { it.toDomain() })
+        assertEquals(listOf(hive(3, "Nova")), db.hives().observeAll().first().map { it.toDomain() })
     }
 
-    private fun apiario(id: Int, nome: String, estado: HiveStatus?) =
-        Apiary(id, nome, "Tomar", 39.6, -8.4, ownerId = 7, hiveCount = if (estado == null) 0 else 2, status = estado)
+    private fun apiary(id: Int, name: String, status: HiveStatus?) =
+        Apiary(id, name, "Tomar", 39.6, -8.4, ownerId = 7, hiveCount = if (status == null) 0 else 2, status = status)
 
     @Test
-    fun substituirApiariosTrocaACacheInteira() = runTest {
-        db.apiarios().substituirTodos(listOf(apiario(1, "Antigo", HiveStatus.HEALTHY).toEntity()))
+    fun replacingApiariesSwapsTheWholeCache() = runTest {
+        db.apiaries().replaceAll(listOf(apiary(1, "Antigo", HiveStatus.HEALTHY).toEntity()))
 
-        val novos = listOf(apiario(2, "Nabão", HiveStatus.DANGER), apiario(3, "Sem colmeias", null))
-        db.apiarios().substituirTodos(novos.map { it.toEntity() })
+        val newApiaries = listOf(apiary(2, "Nabão", HiveStatus.DANGER), apiary(3, "Sem colmeias", null))
+        db.apiaries().replaceAll(newApiaries.map { it.toEntity() })
 
         // Também confirma que um apiário sem colmeias (estado null) volta igual.
-        assertEquals(novos, db.apiarios().observarTodos().first().map { it.toDomain() })
+        assertEquals(newApiaries, db.apiaries().observeAll().first().map { it.toDomain() })
     }
 }

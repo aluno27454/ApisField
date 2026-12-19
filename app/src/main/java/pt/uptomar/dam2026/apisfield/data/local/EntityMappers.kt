@@ -45,7 +45,7 @@ fun VisitWithPhotos.toDomain() = Visit(
 /**
  * Converte uma visita para a gravar. Uma visita nova ainda não tem `localId`: fica a 0, que é o
  * valor com que o Room sabe que tem de gerar um id. As fotografias gravam-se à parte
- * ([VisitDao.inserirFoto]).
+ * ([VisitDao.insertPhoto]).
  */
 fun Visit.toEntity() = VisitEntity(
     localId = localId ?: 0,

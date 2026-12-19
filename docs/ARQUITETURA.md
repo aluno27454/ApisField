@@ -25,7 +25,7 @@ Pacote base: `pt.uptomar.dam2026.apisfield`
 
 | Pacote | Responsabilidade |
 |---|---|
-| `ui.<ecrã>` | Activities, Fragments, Adapters e ViewModels de cada ecrã (`painel`, `apiario`, `colmeia`, `visitas`, `alertas`, `auth`, `sobre`) |
+| `ui.<ecrã>` | Activities, Fragments, Adapters e ViewModels de cada ecrã (`dashboard`, `apiary`, `hive`, `visits`, `alerts`, `auth`, `about`) |
 | `ui.common` | Componentes partilhados: `UiState`, extensões, vistas próprias (`LineChartView`) |
 | `data.remote` | `ApiService` (Retrofit), DTOs, `AuthInterceptor`, mapeamento de erros |
 | `data.local` | `AppDatabase` (Room), entidades, DAOs, `SessionStore` |
@@ -42,14 +42,14 @@ Pacote base: `pt.uptomar.dam2026.apisfield`
 
 | Erro | Comportamento |
 |---|---|
-| `SemLigacao` | Mostra os dados locais com o aviso "Sem ligação" |
-| `NaoAutenticado` (401) | Termina a sessão e volta ao login |
-| `SemPermissao` (403) | Mostra uma mensagem de erro |
-| `NaoEncontrado` (404) | Mostra uma mensagem de erro |
-| `Validacao` (400) | Mostra os erros por campo (vêm em `errors`, no formato `ValidationProblemDetails`) |
-| `Servidor` (5xx) | Mostra uma mensagem de erro |
-| `Conflito` (409) | Mostra a mensagem junto do campo (ex.: email já registado) |
-| `RespostaInvalida` | A API respondeu, mas com dados que a app não reconhece: mostra uma mensagem de erro |
+| `NoConnection` | Mostra os dados locais com o aviso "Sem ligação" |
+| `Unauthorized` (401) | Termina a sessão e volta ao login |
+| `Forbidden` (403) | Mostra uma mensagem de erro |
+| `NotFound` (404) | Mostra uma mensagem de erro |
+| `Validation` (400) | Mostra os erros por campo (vêm em `errors`, no formato `ValidationProblemDetails`) |
+| `Server` (5xx) | Mostra uma mensagem de erro |
+| `Conflict` (409) | Mostra a mensagem junto do campo (ex.: email já registado) |
+| `InvalidResponse` | A API respondeu, mas com dados que a app não reconhece: mostra uma mensagem de erro |
 
 Nenhuma exceção chega à UI sem tratamento.
 

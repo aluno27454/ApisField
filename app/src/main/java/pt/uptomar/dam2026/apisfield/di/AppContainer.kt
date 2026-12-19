@@ -33,35 +33,35 @@ import pt.uptomar.dam2026.apisfield.sensors.LocationProvider
 class AppContainer(private val appContext: Context) {
 
     /** Sessão do utilizador (token e dados), guardada no dispositivo. */
-    val sessao: SessionStore by lazy { SessionStore(appContext) }
+    val session: SessionStore by lazy { SessionStore(appContext) }
 
     /**
      * Cliente da API. O endereço depende do tipo de build (ver app/build.gradle.kts) e os
-     * pedidos só são escritos no Logcat em debug. Cada pedido leva o token da [sessao]; se a API
+     * pedidos só são escritos no Logcat em debug. Cada pedido leva o token da [session]; se a API
      * responder 401, a sessão termina e a MainActivity volta ao login.
      */
     val api: ApiService by lazy {
         createApiService(
             baseUrl = BuildConfig.API_BASE_URL,
-            tokenProvider = { sessao.token },
-            registarPedidos = BuildConfig.DEBUG,
-            aoSessaoExpirar = { sessao.limpar() },
+            tokenProvider = { session.token },
+            logRequests = BuildConfig.DEBUG,
+            onSessionExpired = { session.clear() },
         )
     }
 
-    val authRepository: AuthRepository by lazy { AuthRepositoryImpl(api, sessao, baseDados) }
+    val authRepository: AuthRepository by lazy { AuthRepositoryImpl(api, session, database) }
 
     /**
      * Base de dados local (apiários e colmeias em cache, e visitas por enviar).
      * Só é aberta na primeira vez que alguém a pede (`by lazy`), e depois é sempre a mesma.
      */
-    val baseDados: AppDatabase by lazy { AppDatabase.criar(appContext) }
+    val database: AppDatabase by lazy { AppDatabase.create(appContext) }
 
-    /** Apiários da API, com a última lista guardada na [baseDados]. */
-    val apiaryRepository: ApiaryRepository by lazy { ApiaryRepositoryImpl(api, baseDados.apiarios()) }
+    /** Apiários da API, com a última lista guardada na [database]. */
+    val apiaryRepository: ApiaryRepository by lazy { ApiaryRepositoryImpl(api, database.apiaries()) }
 
-    /** Colmeias da API, com a última lista guardada na [baseDados]. */
-    val hiveRepository: HiveRepository by lazy { HiveRepositoryImpl(api, baseDados.colmeias()) }
+    /** Colmeias da API, com a última lista guardada na [database]. */
+    val hiveRepository: HiveRepository by lazy { HiveRepositoryImpl(api, database.hives()) }
 
     /** Alertas das colmeias, só da API. */
     val alertRepository: AlertRepository by lazy { AlertRepositoryImpl(api) }

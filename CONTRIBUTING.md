@@ -60,9 +60,11 @@ Exemplo: `feat(visitas): pré-selecionar a colmeia mais próxima por GPS`
 - **Código de terceiros:** quando se usar uma biblioteca ou um excerto de código de outra origem, pôr um comentário com a origem (URL) junto do código e acrescentá-la ao ecrã **Sobre** e a [docs/ARQUITETURA.md](docs/ARQUITETURA.md). É uma regra da UC: código sem referência é considerado plágio.
 - **Textos:** nenhum texto visível ao utilizador fica no código. Vão todos para `res/values/strings.xml`, em português europeu (AO90), tratando o utilizador por "tu".
 - **Nomes:**
+  - no código, tudo em inglês: classes, funções, variáveis, pacotes, testes, layouts, ícones, IDs e nomes das strings. Em português ficam os comentários, os textos da app, os commits e a documentação;
+  - exceção: o que a base de dados local grava mantém o nome em português, porque mudá-lo obriga a subir a versão do Room. São as tabelas (`apiarios`, `colmeias`, `visitas`, `fotos_visita`) e os valores de `SyncState`, `BroodLevel` e `Temperament`;
   - classes em `PascalCase`, funções e variáveis em `camelCase`, constantes em `UPPER_SNAKE_CASE`;
-  - layouts com o tipo primeiro: `activity_login.xml`, `fragment_painel.xml`, `item_colmeia.xml`;
-  - IDs de views em `camelCase` (`btnGuardar`, `etNotas`).
+  - layouts com o tipo primeiro: `activity_login.xml`, `fragment_dashboard.xml`, `item_hive.xml`;
+  - IDs de views em `camelCase` (`btnSave`, `etNotes`).
 
 ## Antes de abrir um PR
 

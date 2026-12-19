@@ -15,7 +15,7 @@ import java.time.Instant
  * Existe para a app mostrar as colmeias sem rede (no apiário) e para as visitas (#16) listarem
  * as colmeias do apiário mais próximo mesmo offline. É só uma cache: as colmeias criam-se e alteram-se
  * na API, e esta tabela é substituída por inteiro sempre que chega uma lista nova
- * ([HiveDao.substituirTodas]).
+ * ([HiveDao.replaceAll]).
  *
  * A chave é o id da API, porque uma colmeia nunca é criada só no telemóvel.
  * A localização é a do apiário ([apiaryId]); fica copiada aqui para não ser preciso juntar tabelas.
