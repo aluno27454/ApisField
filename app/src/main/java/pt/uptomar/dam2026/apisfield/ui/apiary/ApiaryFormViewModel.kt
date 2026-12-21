@@ -43,8 +43,13 @@ sealed interface GpsStatus {
     data object Idle : GpsStatus
     data object Locating : GpsStatus
 
-    /** O GPS respondeu; mostra-se a precisão e, se for fraca, um aviso. */
-    data class Found(val fix: GpsFix) : GpsStatus
+    /**
+     * O GPS respondeu; mostra-se a precisão e, se for fraca, um aviso.
+     *
+     * @property isApproximate a app só tem a localização aproximada: a precisão fica perto dos 2 km
+     * por muito que se tente, por isso o aviso explica como dar a exata.
+     */
+    data class Found(val fix: GpsFix, val isApproximate: Boolean = false) : GpsStatus
 
     /** Não deu: [message] explica porquê e lembra que as coordenadas podem ser escritas à mão. */
     data class Failed(@param:StringRes val message: Int) : GpsStatus
@@ -206,8 +211,12 @@ class ApiaryFormViewModel(
     /** A explicação das colmeias já foi fechada. */
     fun hasHivesShown() = _state.update { it.copy(showHasHives = false) }
 
-    /** Pede a posição ao GPS (a Activity já tem a permissão). Um segundo toque a meio é ignorado. */
-    fun locate() {
+    /**
+     * Pede a posição ao GPS (a Activity já tem a permissão). Um segundo toque a meio é ignorado.
+     *
+     * @param approximateOnly o utilizador só deu a localização aproximada.
+     */
+    fun locate(approximateOnly: Boolean = false) {
         if (_state.value.gps == GpsStatus.Locating) return
 
         _state.update { it.copy(gps = GpsStatus.Locating) }
@@ -216,7 +225,7 @@ class ApiaryFormViewModel(
             _state.update {
                 when (outcome) {
                     is LocationOutcome.Found -> it.copy(
-                        gps = GpsStatus.Found(outcome.fix),
+                        gps = GpsStatus.Found(outcome.fix, isApproximate = approximateOnly),
                         fill = ApiaryFill(
                             latitude = Coordinates.format(outcome.fix.latitude),
                             longitude = Coordinates.format(outcome.fix.longitude),

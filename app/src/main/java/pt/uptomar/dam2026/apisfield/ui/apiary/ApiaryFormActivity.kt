@@ -57,9 +57,16 @@ class ApiaryFormActivity : AppCompatActivity() {
         }
     }
 
-    /** Resposta ao pedido de permissão. Chega a localização aproximada: a precisão fraca é avisada. */
-    private val requestPermission = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
-        if (grants.values.any { it }) vm.locate() else vm.permissionDenied()
+    /**
+     * Resposta ao pedido de permissão. Só com a aproximada, a posição chega na mesma, com um aviso
+     * que explica como dar a exata.
+     */
+    private val requestPermission = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        when {
+            hasPermission(Manifest.permission.ACCESS_FINE_LOCATION) -> vm.locate()
+            hasPermission(Manifest.permission.ACCESS_COARSE_LOCATION) -> vm.locate(approximateOnly = true)
+            else -> vm.permissionDenied()
+        }
     }
 
     /** Diálogos que dependem do estado; guardam-se para não abrir dois iguais. */
@@ -120,12 +127,13 @@ class ApiaryFormActivity : AppCompatActivity() {
     }
 
     /**
-     * Com a permissão, pede logo a posição. Sem ela, explica primeiro para que serve e só depois
-     * mostra o pedido do Android. Se o utilizador já a recusou de vez, o Android responde logo que
-     * não, e o formulário lembra que as coordenadas podem ser escritas à mão.
+     * Com a localização exata, pede logo a posição. Sem ela, explica primeiro para que serve e só
+     * depois mostra o pedido do Android. Quem só deu a aproximada recebe outra vez o pedido, onde o
+     * Android oferece a exata. Se o utilizador já recusou de vez, o Android responde logo, e o
+     * formulário lembra que as coordenadas podem ser escritas à mão.
      */
     private fun locate() {
-        if (hasLocationPermission()) {
+        if (hasPermission(Manifest.permission.ACCESS_FINE_LOCATION)) {
             vm.locate()
             return
         }
@@ -139,9 +147,8 @@ class ApiaryFormActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun hasLocationPermission() = LOCATION_PERMISSIONS.any {
-        ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED
-    }
+    private fun hasPermission(permission: String) =
+        ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
 
     private fun show(state: ApiaryFormUiState) {
         binding.loadProgress.isVisible = state.isLoading
@@ -200,6 +207,7 @@ class ApiaryFormActivity : AppCompatActivity() {
             is GpsStatus.Found -> {
                 val accuracy = gps.fix.roundedAccuracyMeters
                 when {
+                    gps.isApproximate && accuracy != null -> getString(R.string.apiary_form_accuracy_approximate, accuracy) to true
                     accuracy == null -> getString(R.string.apiary_form_accuracy_unknown) to true
                     gps.fix.isAccurate -> getString(R.string.apiary_form_accuracy, accuracy) to false
                     else -> getString(R.string.apiary_form_accuracy_weak, accuracy) to true

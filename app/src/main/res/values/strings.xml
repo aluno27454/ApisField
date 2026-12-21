@@ -95,6 +95,7 @@
     <string name="apiary_form_locating">A obter a localização…</string>
     <string name="apiary_form_accuracy">Precisão: ±%1$d m</string>
     <string name="apiary_form_accuracy_weak">Precisão fraca: ±%1$d m. Ao ar livre, espera uns segundos e tenta outra vez.</string>
+    <string name="apiary_form_accuracy_approximate">Só tens a localização aproximada (±%1$d m). Para guardar onde fica o apiário, dá à ApisField a localização exata nas definições da app, ou escreve as coordenadas.</string>
     <string name="apiary_form_accuracy_unknown">O telemóvel não indicou a precisão. Confirma as coordenadas antes de gravar.</string>
     <string name="apiary_form_gps_denied">Sem a permissão de localização. Podes escrever as coordenadas à mão.</string>
     <string name="apiary_form_gps_off">A localização do telemóvel está desligada. Liga-a nas definições ou escreve as coordenadas.</string>

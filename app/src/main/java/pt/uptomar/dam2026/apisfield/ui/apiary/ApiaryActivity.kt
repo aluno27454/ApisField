@@ -56,16 +56,28 @@ class ApiaryActivity : AppCompatActivity() {
     private val editApiary = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         when (result.resultCode) {
             RESULT_OK -> {
-                setResult(RESULT_OK)
-                ApiaryFormActivity.savedName(result.data)?.let { title = it }
-                supportActionBar?.subtitle = ApiaryFormActivity.savedLabel(result.data)?.takeIf { it.isNotBlank() }
+                markChanged()
+                showHeader(
+                    ApiaryFormActivity.savedName(result.data) ?: name,
+                    ApiaryFormActivity.savedLabel(result.data) ?: label,
+                )
             }
             ApiaryFormActivity.RESULT_DELETED -> {
-                setResult(RESULT_OK)
+                markChanged()
                 finish()
             }
         }
     }
+
+    /** Nome e local mostrados na toolbar; mudam se o apiário for editado. */
+    private var name = ""
+    private var label = ""
+
+    /**
+     * O apiário foi editado aqui. Guarda-se ao rodar o ecrã porque o resultado da Activity não
+     * sobrevive a isso, e sem ele o painel não se atualizava.
+     */
+    private var changed = false
 
     private val apiaryId get() = intent.getIntExtra(EXTRA_ID, 0)
 
@@ -82,8 +94,11 @@ class ApiaryActivity : AppCompatActivity() {
 
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        title = intent.getStringExtra(EXTRA_NAME).orEmpty()
-        supportActionBar?.subtitle = intent.getStringExtra(EXTRA_LABEL)?.takeIf { it.isNotBlank() }
+        if (savedInstanceState?.getBoolean(STATE_CHANGED) == true) markChanged()
+        showHeader(
+            savedInstanceState?.getString(STATE_NAME) ?: intent.getStringExtra(EXTRA_NAME).orEmpty(),
+            savedInstanceState?.getString(STATE_LABEL) ?: intent.getStringExtra(EXTRA_LABEL).orEmpty(),
+        )
 
         binding.list.adapter = hives
         binding.message.btnRetry.setOnClickListener { vm.refresh() }
@@ -128,6 +143,26 @@ class ApiaryActivity : AppCompatActivity() {
         }
     }
 
+    private fun showHeader(name: String, label: String) {
+        this.name = name
+        this.label = label
+        title = name
+        supportActionBar?.subtitle = label.takeIf { it.isNotBlank() }
+    }
+
+    /** O painel, por baixo, tem de voltar a pedir a lista. */
+    private fun markChanged() {
+        changed = true
+        setResult(RESULT_OK)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_CHANGED, changed)
+        outState.putString(STATE_NAME, name)
+        outState.putString(STATE_LABEL, label)
+    }
+
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.menu_apiary, menu)
         return true
@@ -167,6 +202,9 @@ class ApiaryActivity : AppCompatActivity() {
         private const val EXTRA_ID = "id"
         private const val EXTRA_NAME = "name"
         private const val EXTRA_LABEL = "label"
+        private const val STATE_CHANGED = "changed"
+        private const val STATE_NAME = "name"
+        private const val STATE_LABEL = "label"
 
         /** Intent para abrir as colmeias do [apiary]. */
         fun intent(context: Context, apiary: Apiary): Intent =
