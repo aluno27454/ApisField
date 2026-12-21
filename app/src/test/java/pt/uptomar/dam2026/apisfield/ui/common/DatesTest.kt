@@ -32,4 +32,12 @@ class DatesTest {
         // 23:30 UTC já é dia 11 em Lisboa, o mesmo dia de "agora".
         assertEquals("00:30", time("2026-07-10T23:30:00Z", "2026-07-11T08:00:00Z"))
     }
+
+    @Test
+    fun dayAndTimeApartAreAlsoLocal() {
+        // 23:30 UTC de 10 de julho é 00:30 de 11 de julho em Lisboa.
+        val instant = Instant.parse("2026-07-10T23:30:00Z")
+        assertEquals("11/07/2026", dateOnly(instant, lisbon))
+        assertEquals("00:30", timeOnly(instant, lisbon))
+    }
 }

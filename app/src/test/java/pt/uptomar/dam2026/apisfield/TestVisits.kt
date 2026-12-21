@@ -5,28 +5,36 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import pt.uptomar.dam2026.apisfield.data.remote.ApiResult
+import pt.uptomar.dam2026.apisfield.data.repository.SaveResult
 import pt.uptomar.dam2026.apisfield.data.repository.VisitRepository
 import pt.uptomar.dam2026.apisfield.domain.model.BroodLevel
 import pt.uptomar.dam2026.apisfield.domain.model.SyncState
 import pt.uptomar.dam2026.apisfield.domain.model.Temperament
 import pt.uptomar.dam2026.apisfield.domain.model.Visit
+import pt.uptomar.dam2026.apisfield.domain.model.VisitInput
 import java.time.Instant
 
 /**
  * Repositório de visitas falso, com as do telemóvel em memória ([saved]).
  *
  * @param fromApi o que a API devolve: num [refresh] que corre bem, passa a ser o que está guardado.
+ * @param saveResult resposta a [save]; sem ela, a visita foi enviada (com o `localId` dado, ou
+ * [NEW_LOCAL_ID] se for nova).
  */
 class FakeVisits(
     saved: List<Visit> = emptyList(),
     var fromApi: ApiResult<List<Visit>> = ApiResult.Success(saved),
     var deleteResult: ApiResult<Unit> = ApiResult.Success(Unit),
+    var saveResult: SaveResult? = null,
 ) : VisitRepository {
     /** Quantas vezes se pediu a lista à API. */
     var calls = 0
 
     /** Visitas que se mandou apagar, por ordem. */
     val deleted = mutableListOf<Visit>()
+
+    /** Pedidos a [save], por ordem: o `localId` (null numa visita nova) e o que se gravou. */
+    val saves = mutableListOf<Pair<Long?, VisitInput>>()
 
     override val visits = MutableStateFlow(saved)
 
@@ -47,6 +55,16 @@ class FakeVisits(
         deleted += visit
         if (deleteResult is ApiResult.Success) visits.update { list -> list - visit }
         return deleteResult
+    }
+
+    override suspend fun save(localId: Long?, input: VisitInput): SaveResult {
+        saves += localId to input
+        return saveResult ?: SaveResult.Sent(localId ?: NEW_LOCAL_ID)
+    }
+
+    companion object {
+        /** `localId` que uma visita nova recebe quando o teste não escolhe outro resultado. */
+        const val NEW_LOCAL_ID = 100L
     }
 }
 
