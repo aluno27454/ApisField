@@ -189,6 +189,19 @@ class ApiaryFormViewModelTest {
     }
 
     @Test
+    fun approximateLocationOnlyIsMarkedAsSuch() = runTest(dispatcher) {
+        // Só com a localização aproximada a precisão anda pelos 2 km: tentar outra vez não ajuda.
+        val approximate = fix.copy(accuracyMeters = 2000f)
+        location.outcome = LocationOutcome.Found(approximate)
+        val vm = newForm()
+
+        vm.locate(approximateOnly = true)
+        advanceUntilIdle()
+
+        assertEquals(GpsStatus.Found(approximate, isApproximate = true), vm.state.value.gps)
+    }
+
+    @Test
     fun gpsProblemsHaveTheirOwnMessage() = runTest(dispatcher) {
         val vm = newForm()
         val cases = mapOf(
