@@ -76,7 +76,7 @@
     </plurals>
     <string name="apiary_no_hives">Sem colmeias</string>
     <string name="apiary_empty_title">Este apiário ainda não tem colmeias</string>
-    <string name="apiary_empty_text">As colmeias que puseres aqui aparecem nesta lista.</string>
+    <string name="apiary_empty_text">Toca em Nova colmeia para pôr aqui a primeira.</string>
     <string name="apiary_error_title">Não deu para carregar as colmeias</string>
     <string name="detail_apiary_and_place">%1$s · %2$s</string>
     <string name="apiary_edit">Editar apiário</string>
@@ -111,6 +111,26 @@
     <string name="apiary_form_has_hives_title">O apiário tem colmeias</string>
     <string name="apiary_form_has_hives_message">Para o apagar, apaga primeiro as colmeias dele ou muda-as para outro apiário.</string>
     <string name="apiary_form_load_error_title">Não deu para abrir o apiário</string>
+
+    <!-- Formulário da colmeia (#13) -->
+    <string name="apiary_new_hive">Nova colmeia</string>
+    <string name="hive_edit">Editar colmeia</string>
+    <string name="hive_form_new_title">Nova colmeia</string>
+    <string name="hive_form_edit_title">Editar colmeia</string>
+    <string name="hive_form_name">Nome</string>
+    <string name="hive_form_model_title">Modelo</string>
+    <string name="hive_form_model_help">O Pro tem também sensor de CO₂.</string>
+    <string name="hive_form_model_starter">Starter</string>
+    <string name="hive_form_model_pro">Pro</string>
+    <string name="hive_form_apiary">Apiário</string>
+    <string name="hive_form_apiary_move_help">Para mudar a colmeia de sítio, escolhe outro apiário.</string>
+    <string name="hive_form_no_apiaries">Ainda não tens apiários. Cria primeiro um no painel.</string>
+    <string name="hive_form_save">Gravar</string>
+    <string name="hive_form_delete">Apagar colmeia</string>
+    <string name="hive_form_delete_title">Apagar esta colmeia?</string>
+    <string name="hive_form_delete_message">Apaga também todas as visitas desta colmeia, com as fotografias. Não dá para desfazer.</string>
+    <string name="hive_form_delete_confirm">Apagar</string>
+    <string name="hive_form_load_error_title">Não deu para abrir o formulário</string>
     <string name="ok">OK</string>
 
     <!-- Alertas -->

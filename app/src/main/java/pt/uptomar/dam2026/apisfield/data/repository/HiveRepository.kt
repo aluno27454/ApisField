@@ -9,8 +9,10 @@ import pt.uptomar.dam2026.apisfield.data.remote.ApiResult
 import pt.uptomar.dam2026.apisfield.data.remote.ApiService
 import pt.uptomar.dam2026.apisfield.data.remote.safeApiCall
 import pt.uptomar.dam2026.apisfield.data.remote.toDomain
+import pt.uptomar.dam2026.apisfield.data.remote.toRequest
 import pt.uptomar.dam2026.apisfield.domain.model.Hive
 import pt.uptomar.dam2026.apisfield.domain.model.HiveHistory
+import pt.uptomar.dam2026.apisfield.domain.model.HiveInput
 
 /** Colmeias do utilizador. É uma interface para os ViewModels serem testados com uma versão falsa, sem rede. */
 interface HiveRepository {
@@ -34,6 +36,15 @@ interface HiveRepository {
 
     /** Pede as leituras dos últimos 7 dias de uma colmeia. */
     suspend fun history(id: Int): ApiResult<HiveHistory>
+
+    /** Cria uma colmeia no apiário escolhido. Fica do dono do apiário. */
+    suspend fun create(input: HiveInput): ApiResult<Hive>
+
+    /** Altera a colmeia [id]. Com outro apiário, muda-a de sítio; só pode ir para um do mesmo dono. */
+    suspend fun update(id: Int, input: HiveInput): ApiResult<Hive>
+
+    /** Apaga a colmeia [id]. Na API, as visitas, as fotografias e os alertas dela vão também. */
+    suspend fun delete(id: Int): ApiResult<Unit>
 }
 
 /**
@@ -69,4 +80,14 @@ class HiveRepositoryImpl(
 
     override suspend fun history(id: Int): ApiResult<HiveHistory> =
         safeApiCall { api.getHiveHistory(id).toDomain() }
+
+    // A cache não é atualizada aqui: os ecrãs voltam a pedir a lista quando o formulário fecha.
+    override suspend fun create(input: HiveInput): ApiResult<Hive> =
+        safeApiCall { api.createHive(input.toRequest()).toDomain() }
+
+    override suspend fun update(id: Int, input: HiveInput): ApiResult<Hive> =
+        safeApiCall { api.updateHive(id, input.toRequest()).toDomain() }
+
+    override suspend fun delete(id: Int): ApiResult<Unit> =
+        safeApiCall { api.deleteHive(id) }
 }
