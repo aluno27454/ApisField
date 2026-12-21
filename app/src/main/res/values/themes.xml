@@ -10,6 +10,9 @@
         <item name="colorOnPrimaryContainer">@color/dark</item>
         <item name="colorSecondary">@color/forest</item>
         <item name="colorOnSecondary">@color/white</item>
+        <!-- Escolhido num grupo de botões e numa lista: sem estes dois, o Material usava lilás. -->
+        <item name="colorSecondaryContainer">@color/honey_light</item>
+        <item name="colorOnSecondaryContainer">@color/dark</item>
         <item name="colorError">@color/status_danger</item>
         <item name="android:colorBackground">@color/light</item>
         <item name="colorSurface">@color/white</item>

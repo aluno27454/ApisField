@@ -7,6 +7,8 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.view.inputmethod.EditorInfo
+import android.widget.ArrayAdapter
+import android.widget.Filter
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -142,7 +144,7 @@ class HiveFormActivity : AppCompatActivity() {
     private fun showApiaries(state: HiveFormUiState) {
         if (state.apiaries != shownApiaries) {
             shownApiaries = state.apiaries
-            binding.acApiary.setSimpleItems(state.apiaries.map { it.name }.toTypedArray())
+            binding.acApiary.setAdapter(UnfilteredAdapter(this, state.apiaries.map { it.name }))
         }
         val chosen = state.apiaries.firstOrNull { it.id == state.apiaryId }?.name.orEmpty()
         // false: escrever o nome não volta a filtrar nem abrir a lista.
@@ -152,6 +154,22 @@ class HiveFormActivity : AppCompatActivity() {
             !state.isLoading && state.apiaries.isEmpty() -> getString(R.string.hive_form_no_apiaries)
             state.isEditing -> getString(R.string.hive_form_apiary_move_help)
             else -> null
+        }
+    }
+
+    /**
+     * Lista que mostra sempre todos os apiários. O adaptador normal filtra as opções pelo texto do
+     * campo; aqui o campo tem sempre o nome do apiário escolhido (por exemplo, o que o Android repõe
+     * ao rodar o ecrã), e a lista podia ficar só com esse.
+     */
+    private class UnfilteredAdapter(context: Context, private val names: List<String>) :
+        ArrayAdapter<String>(context, R.layout.item_dropdown, names) {
+
+        override fun getFilter(): Filter = object : Filter() {
+            override fun performFiltering(constraint: CharSequence?) =
+                FilterResults().apply { values = names; count = names.size }
+
+            override fun publishResults(constraint: CharSequence?, results: FilterResults?) = notifyDataSetChanged()
         }
     }
 
