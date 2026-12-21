@@ -14,5 +14,8 @@ fun FieldError.text(): UiText = UiText.Resource(
         FieldError.LABEL_LENGTH -> R.string.field_label_length
         FieldError.INVALID_LATITUDE -> R.string.field_latitude_invalid
         FieldError.INVALID_LONGITUDE -> R.string.field_longitude_invalid
+        FieldError.FUTURE_DATE -> R.string.field_future_date
+        FieldError.TREATMENT_LENGTH -> R.string.field_treatment_length
+        FieldError.NOTES_LENGTH -> R.string.field_notes_length
     }
 )

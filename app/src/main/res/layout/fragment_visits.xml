@@ -59,7 +59,7 @@
             android:layout_height="match_parent"
             android:clipToPadding="false"
             android:paddingTop="4dp"
-            android:paddingBottom="10dp"
+            android:paddingBottom="88dp"
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 
         <!-- Aparece por cima da lista enquanto se atualiza. -->
@@ -83,6 +83,15 @@
         <include
             android:id="@+id/message"
             layout="@layout/view_message" />
+
+        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+            android:id="@+id/fabNewVisit"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end"
+            android:layout_margin="16dp"
+            android:text="@string/visit_form_new"
+            app:icon="@drawable/ic_add" />
     </FrameLayout>
 
 </LinearLayout>

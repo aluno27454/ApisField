@@ -1,0 +1,327 @@
+package pt.uptomar.dam2026.apisfield.ui.visits
+
+import androidx.annotation.StringRes
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import pt.uptomar.dam2026.apisfield.R
+import pt.uptomar.dam2026.apisfield.data.remote.ApiError
+import pt.uptomar.dam2026.apisfield.data.remote.ApiResult
+import pt.uptomar.dam2026.apisfield.data.remote.message
+import pt.uptomar.dam2026.apisfield.data.repository.HiveRepository
+import pt.uptomar.dam2026.apisfield.data.repository.SaveResult
+import pt.uptomar.dam2026.apisfield.data.repository.VisitRepository
+import pt.uptomar.dam2026.apisfield.domain.Validators
+import pt.uptomar.dam2026.apisfield.domain.model.BroodLevel
+import pt.uptomar.dam2026.apisfield.domain.model.Hive
+import pt.uptomar.dam2026.apisfield.domain.model.Temperament
+import pt.uptomar.dam2026.apisfield.domain.model.VisitInput
+import pt.uptomar.dam2026.apisfield.ui.common.UiText
+import pt.uptomar.dam2026.apisfield.ui.common.text
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
+
+/** Campos do formulário da visita. */
+enum class VisitField { APIARY, HIVE, DATE, BROOD, TEMPERAMENT, TREATMENT, NOTES }
+
+/**
+ * Texto a escrever nos campos uma única vez, ao abrir uma visita para editar. Depois de escrever, a
+ * Activity chama [VisitFormViewModel.fillDone]; ao rodar o ecrã, os campos guardam o texto sozinhos.
+ */
+data class VisitFill(val treatment: String, val notes: String)
+
+/** A visita ficou gravada; a Activity fecha e mostra [message]. */
+data class VisitFormDone(@param:StringRes val message: Int)
+
+/**
+ * Estado do formulário da visita.
+ *
+ * O texto do tratamento e das notas não está aqui: fica nos próprios campos e só chega ao
+ * ViewModel ao gravar. As escolhas (colmeia, data, criação...) estão aqui, para sobreviverem à
+ * rotação do ecrã.
+ *
+ * @property isEditing a editar uma visita que já existe. A colmeia não se muda: a API não deixa.
+ * @property notFound a visita a editar já não existe (foi apagada entretanto).
+ * @property noHives não há colmeias guardadas no telemóvel, nem rede para as pedir.
+ * @property apiaries apiários que têm colmeias; [hives] são as do [apiary] escolhido.
+ * @property date dia e hora da visita, ao minuto.
+ * @property message erro geral, mostrado por baixo do botão.
+ */
+data class VisitFormUiState(
+    val isEditing: Boolean = false,
+    val isLoading: Boolean = false,
+    val notFound: Boolean = false,
+    val noHives: Boolean = false,
+    val apiaries: List<FilterOption> = emptyList(),
+    val hives: List<FilterOption> = emptyList(),
+    val apiary: FilterOption? = null,
+    val hive: FilterOption? = null,
+    val date: Instant = Instant.EPOCH,
+    val queenSeen: Boolean = false,
+    val broodLevel: BroodLevel? = null,
+    val temperament: Temperament? = null,
+    val fill: VisitFill? = null,
+    val errors: Map<VisitField, UiText> = emptyMap(),
+    val isSubmitting: Boolean = false,
+    val message: UiText? = null,
+    val done: VisitFormDone? = null,
+)
+
+/**
+ * Registar uma visita nova ([localId] `null`) ou editar uma que já existe.
+ *
+ * As colmeias vêm das que estão guardadas no telemóvel, por isso o formulário funciona sem rede.
+ * Ao gravar, a visita fica primeiro no telemóvel e o repositório tenta enviá-la logo
+ * ([VisitRepository.save]).
+ *
+ * @param hiveId colmeia já escolhida numa visita nova (aberta a partir da colmeia ou da lista dela).
+ * @param now relógio; nos testes, uma hora fixa.
+ * @param zone fuso horário em que se escolhem o dia e a hora.
+ */
+class VisitFormViewModel(
+    private val localId: Long?,
+    hiveId: Int?,
+    private val visits: VisitRepository,
+    private val hives: HiveRepository,
+    private val now: () -> Instant = Instant::now,
+    private val zone: ZoneId = ZoneId.systemDefault(),
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(
+        VisitFormUiState(
+            isEditing = localId != null,
+            isLoading = localId != null,
+            date = now().truncatedTo(ChronoUnit.MINUTES),
+        ),
+    )
+    val state: StateFlow<VisitFormUiState> = _state.asStateFlow()
+
+    /** Colmeias guardadas no telemóvel, de onde saem os apiários e as colmeias a escolher. */
+    private var savedHives: List<Hive> = emptyList()
+
+    /** Colmeia a escolher quando as colmeias chegarem (visita nova aberta a partir de uma colmeia). */
+    private var pendingHiveId: Int? = hiveId
+
+    /**
+     * Id no telemóvel da visita depois de gravada pela primeira vez. Se a API a recusar, o
+     * formulário fica aberto, e gravar outra vez altera essa mesma visita em vez de criar outra.
+     */
+    private var savedLocalId: Long? = localId
+
+    /** O que estava no formulário ao abrir ou na última gravação, para saber se há alterações. */
+    private var original = Snapshot(hiveId, _state.value.date, false, null, null, "", "")
+
+    init {
+        viewModelScope.launch { watchHives() }
+        if (localId != null) viewModelScope.launch { load(localId) }
+    }
+
+    /**
+     * Segue as colmeias guardadas. Se ainda não houver nenhuma (primeira vez na app, por exemplo),
+     * pede-as à API uma vez.
+     */
+    private suspend fun watchHives() {
+        if (hives.cachedHives.first().isEmpty()) {
+            val result = hives.hives()
+            if (result is ApiResult.Failure || (result as ApiResult.Success).data.isEmpty()) {
+                _state.update { it.copy(noHives = !it.isEditing) }
+            }
+        }
+        hives.cachedHives.collect { list ->
+            savedHives = list
+            if (list.isNotEmpty()) _state.update { it.copy(noHives = false) }
+            showHives()
+        }
+    }
+
+    private suspend fun load(localId: Long) {
+        val visit = visits.visit(localId).first()
+        if (visit == null) {
+            _state.update { it.copy(isLoading = false, notFound = true) }
+            return
+        }
+        pendingHiveId = visit.hiveId
+        original = Snapshot(
+            visit.hiveId,
+            visit.date,
+            visit.queenSeen,
+            visit.broodLevel,
+            visit.temperament,
+            visit.treatment.orEmpty(),
+            visit.notes.orEmpty(),
+        )
+        _state.update {
+            it.copy(
+                isLoading = false,
+                hive = FilterOption(visit.hiveId, visit.hiveName),
+                date = visit.date,
+                queenSeen = visit.queenSeen,
+                broodLevel = visit.broodLevel,
+                temperament = visit.temperament,
+                fill = VisitFill(visit.treatment.orEmpty(), visit.notes.orEmpty()),
+            )
+        }
+        showHives()
+    }
+
+    /** Atualiza os apiários e as colmeias a escolher, e escolhe a colmeia que estava pendente. */
+    private fun showHives() {
+        val apiaries = savedHives
+            .distinctBy { it.apiaryId }
+            .map { FilterOption(it.apiaryId, it.apiaryName) }
+            .sortedBy { it.name }
+        _state.update { it.copy(apiaries = apiaries) }
+
+        val pending = pendingHiveId?.let { id -> savedHives.find { it.id == id } }
+        if (pending != null && !_state.value.isLoading) {
+            pendingHiveId = null
+            _state.update {
+                it.copy(
+                    apiary = FilterOption(pending.apiaryId, pending.apiaryName),
+                    hive = it.hive ?: FilterOption(pending.id, pending.name),
+                )
+            }
+        }
+        _state.update { it.copy(hives = hivesOf(it.apiary)) }
+    }
+
+    private fun hivesOf(apiary: FilterOption?): List<FilterOption> =
+        if (apiary == null) emptyList()
+        else savedHives.filter { it.apiaryId == apiary.id }.map { FilterOption(it.id, it.name) }
+
+    /** Escolhe o apiário. A colmeia de outro apiário sai; se o apiário só tiver uma, fica escolhida. */
+    fun selectApiary(apiary: FilterOption) {
+        if (_state.value.isEditing) return
+        val hives = hivesOf(apiary)
+        _state.update {
+            val hive = it.hive?.takeIf { h -> hives.any { o -> o.id == h.id } } ?: hives.singleOrNull()
+            val errors = it.errors - VisitField.APIARY
+            it.copy(
+                apiary = apiary,
+                hives = hives,
+                hive = hive,
+                errors = if (hive != null) errors - VisitField.HIVE else errors,
+            )
+        }
+    }
+
+    fun selectHive(hive: FilterOption) {
+        if (_state.value.isEditing) return
+        _state.update { it.copy(hive = hive, errors = it.errors - VisitField.HIVE) }
+    }
+
+    /** Muda o dia da visita, mantendo a hora. */
+    fun dateChosen(day: LocalDate) = _state.update {
+        val time = it.date.atZone(zone).toLocalTime()
+        it.copy(date = day.atTime(time).atZone(zone).toInstant(), errors = it.errors - VisitField.DATE)
+    }
+
+    /** Muda a hora da visita, mantendo o dia. */
+    fun timeChosen(hour: Int, minute: Int) = _state.update {
+        val day = it.date.atZone(zone).toLocalDate()
+        it.copy(date = day.atTime(LocalTime.of(hour, minute)).atZone(zone).toInstant(), errors = it.errors - VisitField.DATE)
+    }
+
+    fun queenSeenChanged(seen: Boolean) = _state.update { it.copy(queenSeen = seen) }
+
+    fun selectBrood(level: BroodLevel) = _state.update { it.copy(broodLevel = level, errors = it.errors - VisitField.BROOD) }
+
+    fun selectTemperament(temperament: Temperament) =
+        _state.update { it.copy(temperament = temperament, errors = it.errors - VisitField.TEMPERAMENT) }
+
+    fun clearError(field: VisitField) = _state.update { it.copy(errors = it.errors - field) }
+
+    /** Os campos de texto já foram escritos. */
+    fun fillDone() = _state.update { it.copy(fill = null) }
+
+    /** Há alguma coisa diferente do que estava ao abrir (ou do que já se gravou)? */
+    fun hasChanges(treatment: String, notes: String): Boolean = snapshot(treatment, notes) != original
+
+    /** Valida o formulário e, se estiver bem, grava a visita. */
+    fun save(treatment: String, notes: String) {
+        val state = _state.value
+        if (state.isSubmitting || state.isLoading || state.notFound) return
+
+        val choose = UiText.Resource(R.string.visit_form_choose)
+        val errors = buildMap {
+            if (state.apiary == null && !state.isEditing) put(VisitField.APIARY, choose)
+            if (state.hive == null) put(VisitField.HIVE, choose)
+            Validators.visitDate(state.date, now())?.let { put(VisitField.DATE, it.text()) }
+            if (state.broodLevel == null) put(VisitField.BROOD, choose)
+            if (state.temperament == null) put(VisitField.TEMPERAMENT, choose)
+            Validators.treatment(treatment)?.let { put(VisitField.TREATMENT, it.text()) }
+            Validators.notes(notes)?.let { put(VisitField.NOTES, it.text()) }
+        }
+        if (errors.isNotEmpty() || state.hive == null || state.broodLevel == null || state.temperament == null) {
+            _state.update { it.copy(errors = errors, message = null) }
+            return
+        }
+
+        val input = VisitInput(
+            hiveId = state.hive.id,
+            hiveName = state.hive.name,
+            date = state.date,
+            queenSeen = state.queenSeen,
+            broodLevel = state.broodLevel,
+            temperament = state.temperament,
+            treatment = treatment.trim().ifEmpty { null },
+            notes = notes.trim().ifEmpty { null },
+        )
+        val saving = snapshot(treatment, notes)
+        _state.update { it.copy(errors = emptyMap(), message = null, isSubmitting = true) }
+        viewModelScope.launch {
+            val result = visits.save(savedLocalId, input)
+            savedLocalId = result.localId
+            original = saving
+            _state.update { it.copy(isSubmitting = false).after(result) }
+        }
+    }
+
+    private fun VisitFormUiState.after(result: SaveResult): VisitFormUiState = when (result) {
+        is SaveResult.Sent -> copy(done = VisitFormDone(R.string.visit_form_sent))
+        is SaveResult.Pending -> copy(done = VisitFormDone(R.string.visit_form_pending))
+        is SaveResult.Rejected -> when (val error = result.error) {
+            // A API diz o que está mal: o formulário fica aberto para corrigir.
+            is ApiError.Validation -> copy(errors = error.byField(), message = UiText.Resource(error.message()))
+            else -> copy(done = VisitFormDone(R.string.visit_form_rejected))
+        }
+    }
+
+    /** Erros por campo de um 400 da API, com os nomes do contrato. Mostra-se a primeira mensagem de cada. */
+    private fun ApiError.Validation.byField(): Map<VisitField, UiText> = buildMap {
+        val fields = mapOf(
+            "date" to VisitField.DATE,
+            "broodLevel" to VisitField.BROOD,
+            "temperament" to VisitField.TEMPERAMENT,
+            "treatment" to VisitField.TREATMENT,
+            "notes" to VisitField.NOTES,
+        )
+        for ((apiName, messages) in errors) {
+            val field = fields[apiName] ?: continue
+            messages.firstOrNull()?.let { put(field, UiText.Literal(it)) }
+        }
+    }
+
+    private fun snapshot(treatment: String, notes: String) = with(_state.value) {
+        Snapshot(hive?.id, date, queenSeen, broodLevel, temperament, treatment.trim(), notes.trim())
+    }
+
+    /** Tudo o que o formulário grava, para comparar. */
+    private data class Snapshot(
+        val hiveId: Int?,
+        val date: Instant,
+        val queenSeen: Boolean,
+        val broodLevel: BroodLevel?,
+        val temperament: Temperament?,
+        val treatment: String,
+        val notes: String,
+    )
+}

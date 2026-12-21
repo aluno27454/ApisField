@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fundo das opções de um grupo (criação, temperamento): mel claro na escolhida, sem fundo nas outras. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/honey_light" android:state_checked="true" />
+    <item android:color="@android:color/transparent" />
+</selector>

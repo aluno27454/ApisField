@@ -66,7 +66,9 @@ class AppContainer(private val appContext: Context) {
     val hiveRepository: HiveRepository by lazy { HiveRepositoryImpl(api, database.hives()) }
 
     /** Visitas: as da API e as que estão por enviar, todas na [database]. */
-    val visitRepository: VisitRepository by lazy { VisitRepositoryImpl(api, database.visits()) }
+    val visitRepository: VisitRepository by lazy {
+        VisitRepositoryImpl(api, database.visits(), currentUserId = { session.user.value?.id })
+    }
 
     /** Alertas das colmeias, só da API. */
     val alertRepository: AlertRepository by lazy { AlertRepositoryImpl(api) }

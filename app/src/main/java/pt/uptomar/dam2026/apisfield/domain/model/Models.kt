@@ -154,3 +154,18 @@ data class Visit(
     val localId: Long? = null,
     val syncState: SyncState = SyncState.SINCRONIZADO,
 )
+
+/**
+ * O que o formulário das visitas grava. A localização e o autor não vêm do formulário: o
+ * repositório mantém os que a visita já tinha.
+ */
+data class VisitInput(
+    val hiveId: Int,
+    val hiveName: String,
+    val date: Instant,
+    val queenSeen: Boolean,
+    val broodLevel: BroodLevel,
+    val temperament: Temperament,
+    val treatment: String?,
+    val notes: String?,
+)
