@@ -132,6 +132,7 @@ enum class SyncState { SINCRONIZADO, PENDENTE, ERRO }
  * Visita a uma colmeia.
  *
  * @property id id na API; é null enquanto a visita ainda não foi enviada.
+ * @property photoCount número de fotografias, incluindo as que ainda estão por enviar (que não têm id em [photoIds]).
  * @property localId id na base de dados do telemóvel; é null nas visitas que vieram só da API.
  * @property syncState se a visita já chegou à API.
  */
@@ -149,6 +150,7 @@ data class Visit(
     val longitude: Double?,
     val photoIds: List<Int>,
     val authorId: Int,
+    val photoCount: Int = photoIds.size,
     val localId: Long? = null,
     val syncState: SyncState = SyncState.SINCRONIZADO,
 )

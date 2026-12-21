@@ -1,5 +1,6 @@
 package pt.uptomar.dam2026.apisfield
 
+import kotlinx.coroutines.flow.MutableStateFlow
 import pt.uptomar.dam2026.apisfield.data.remote.ApiError
 import pt.uptomar.dam2026.apisfield.data.remote.ApiResult
 import pt.uptomar.dam2026.apisfield.data.repository.ApiaryRepository
@@ -31,8 +32,11 @@ class FakeHives(
     /** Ids dos apiários pedidos a [hivesOfApiary], por ordem. */
     val requestedApiaries = mutableListOf<Int>()
 
+    override val cachedHives = MutableStateFlow<List<Hive>>(emptyList())
+
     override suspend fun hives(): ApiResult<List<Hive>> {
         calls++
+        (list as? ApiResult.Success)?.let { cachedHives.value = it.data }
         return list
     }
 

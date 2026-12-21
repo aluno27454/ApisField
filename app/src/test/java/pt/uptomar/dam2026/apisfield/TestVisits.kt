@@ -1,0 +1,77 @@
+package pt.uptomar.dam2026.apisfield
+
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
+import pt.uptomar.dam2026.apisfield.data.remote.ApiResult
+import pt.uptomar.dam2026.apisfield.data.repository.VisitRepository
+import pt.uptomar.dam2026.apisfield.domain.model.BroodLevel
+import pt.uptomar.dam2026.apisfield.domain.model.SyncState
+import pt.uptomar.dam2026.apisfield.domain.model.Temperament
+import pt.uptomar.dam2026.apisfield.domain.model.Visit
+import java.time.Instant
+
+/**
+ * Repositório de visitas falso, com as do telemóvel em memória ([saved]).
+ *
+ * @param fromApi o que a API devolve: num [refresh] que corre bem, passa a ser o que está guardado.
+ */
+class FakeVisits(
+    saved: List<Visit> = emptyList(),
+    var fromApi: ApiResult<List<Visit>> = ApiResult.Success(saved),
+    var deleteResult: ApiResult<Unit> = ApiResult.Success(Unit),
+) : VisitRepository {
+    /** Quantas vezes se pediu a lista à API. */
+    var calls = 0
+
+    /** Visitas que se mandou apagar, por ordem. */
+    val deleted = mutableListOf<Visit>()
+
+    override val visits = MutableStateFlow(saved)
+
+    override fun visit(localId: Long): Flow<Visit?> = visits.map { list -> list.find { it.localId == localId } }
+
+    override suspend fun refresh(): ApiResult<Unit> {
+        calls++
+        return when (val result = fromApi) {
+            is ApiResult.Success -> {
+                visits.value = result.data
+                ApiResult.Success(Unit)
+            }
+            is ApiResult.Failure -> result
+        }
+    }
+
+    override suspend fun delete(visit: Visit): ApiResult<Unit> {
+        deleted += visit
+        if (deleteResult is ApiResult.Success) visits.update { list -> list - visit }
+        return deleteResult
+    }
+}
+
+/** Visita já enviada, para os testes só indicarem o que lhes interessa. Com [id] null, está por enviar. */
+fun visit(
+    id: Int? = 1,
+    localId: Long? = id?.toLong(),
+    hive: Int = 1,
+    date: Instant = Instant.parse("2026-12-14T10:00:00Z"),
+    notes: String? = null,
+    photoIds: List<Int> = emptyList(),
+) = Visit(
+    id = id,
+    hiveId = hive,
+    hiveName = "Colmeia $hive",
+    date = date,
+    queenSeen = true,
+    broodLevel = BroodLevel.FORTE,
+    temperament = Temperament.CALMA,
+    treatment = null,
+    notes = notes,
+    latitude = null,
+    longitude = null,
+    photoIds = photoIds,
+    authorId = 2,
+    localId = localId,
+    syncState = if (id == null) SyncState.PENDENTE else SyncState.SINCRONIZADO,
+)

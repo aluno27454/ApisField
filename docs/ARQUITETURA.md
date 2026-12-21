@@ -55,6 +55,8 @@ Nenhuma exceção chega à UI sem tratamento.
 
 **Offline.**
 - As visitas são gravadas primeiro no Room, com o estado `PENDENTE`, e o WorkManager envia-as quando houver rede.
+- A lista de visitas lê só do Room. As da API são lá guardadas quando chegam e juntam-se às que estão por enviar, por isso o histórico também se vê sem rede. Uma atualização nunca mexe nas que têm alterações por enviar.
+- Se a sessão expirar, os dados ficam no telemóvel para quem voltar a entrar. Se entrar outra pessoa, são apagados.
 - Os apiários e as colmeias ficam guardados no Room, para leitura sem rede e para as visitas encontrarem o apiário mais próximo.
 - O resto exige ligação.
 
