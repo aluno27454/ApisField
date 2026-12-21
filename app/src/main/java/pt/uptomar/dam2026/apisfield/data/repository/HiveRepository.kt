@@ -1,6 +1,9 @@
 package pt.uptomar.dam2026.apisfield.data.repository
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import pt.uptomar.dam2026.apisfield.data.local.HiveDao
+import pt.uptomar.dam2026.apisfield.data.local.toDomain
 import pt.uptomar.dam2026.apisfield.data.local.toEntity
 import pt.uptomar.dam2026.apisfield.data.remote.ApiResult
 import pt.uptomar.dam2026.apisfield.data.remote.ApiService
@@ -11,6 +14,9 @@ import pt.uptomar.dam2026.apisfield.domain.model.HiveHistory
 
 /** Colmeias do utilizador. É uma interface para os ViewModels serem testados com uma versão falsa, sem rede. */
 interface HiveRepository {
+    /** A última lista completa guardada no telemóvel, por nome. Vazia se ainda não se pediu nenhuma ([hives]). */
+    val cachedHives: Flow<List<Hive>>
+
     /**
      * Pede a lista de colmeias à API. O administrador recebe as de todos os utilizadores.
      * Quando o pedido corre bem, a lista fica também guardada no telemóvel.
@@ -33,13 +39,15 @@ interface HiveRepository {
 /**
  * Implementação real, sobre a API, com uma cópia da última lista no Room ([cache]).
  *
- * Por agora a cache só é escrita. Mostrá-la quando não há rede é a issue #25, e a escolha do
- * apiário mais próximo nas visitas (#16) também a vai ler.
+ * A cache serve os filtros das visitas. Mostrá-la no painel quando não há rede é a issue #25, e a
+ * escolha do apiário mais próximo nas visitas (#16) também a vai ler.
  */
 class HiveRepositoryImpl(
     private val api: ApiService,
     private val cache: HiveDao,
 ) : HiveRepository {
+
+    override val cachedHives: Flow<List<Hive>> = cache.observeAll().map { list -> list.map { it.toDomain() } }
 
     /**
      * Se o pedido falhar, a cache fica como estava: mais vale a lista antiga do que nenhuma.

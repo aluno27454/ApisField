@@ -22,7 +22,7 @@ fun Apiary.toEntity() = ApiaryEntity(id, name, label, latitude, longitude, owner
 
 /**
  * Converte uma visita guardada. Os ids das fotografias são os da API, por isso só entram as
- * fotografias que já foram enviadas; as que estão por enviar ficam em [VisitWithPhotos.photos].
+ * fotografias que já foram enviadas; as que estão por enviar só entram em [Visit.photoCount].
  */
 fun VisitWithPhotos.toDomain() = Visit(
     id = visit.serverId,
@@ -38,6 +38,7 @@ fun VisitWithPhotos.toDomain() = Visit(
     longitude = visit.longitude,
     photoIds = photos.mapNotNull { it.serverId },
     authorId = visit.authorId,
+    photoCount = photos.size,
     localId = visit.localId,
     syncState = visit.syncState,
 )
@@ -62,4 +63,13 @@ fun Visit.toEntity() = VisitEntity(
     longitude = longitude,
     authorId = authorId,
     syncState = syncState,
+)
+
+/**
+ * Converte uma visita que veio da API para a guardar com as suas fotografias. Destas só se sabe o
+ * id: a imagem continua na API, por isso o caminho do ficheiro fica vazio.
+ */
+fun Visit.toEntityWithPhotos() = VisitWithPhotos(
+    visit = toEntity(),
+    photos = photoIds.map { VisitPhotoEntity(visitLocalId = localId ?: 0, filePath = "", serverId = it) },
 )

@@ -23,6 +23,16 @@ interface VisitDao {
     @Query("SELECT * FROM visitas ORDER BY date DESC")
     fun observeAll(): Flow<List<VisitWithPhotos>>
 
+    /** A visita [localId], ou null se não existir (por exemplo, depois de apagada). */
+    @Transaction
+    @Query("SELECT * FROM visitas WHERE localId = :localId")
+    fun observe(localId: Long): Flow<VisitWithPhotos?>
+
+    /** Visitas que existem na API, incluindo as que têm alterações por enviar. */
+    @Transaction
+    @Query("SELECT * FROM visitas WHERE serverId IS NOT NULL")
+    suspend fun withServerId(): List<VisitWithPhotos>
+
     /** Visitas num dado estado; a issue #18 usa-a para obter as que estão por enviar. */
     @Transaction
     @Query("SELECT * FROM visitas WHERE syncState = :state ORDER BY date")
@@ -52,6 +62,46 @@ interface VisitDao {
     /** Associa uma fotografia a uma visita e devolve o id que lhe foi atribuído. */
     @Insert
     suspend fun insertPhoto(photo: VisitPhotoEntity): Long
+
+    @Delete
+    suspend fun deletePhoto(photo: VisitPhotoEntity)
+
+    /**
+     * Põe as visitas já enviadas iguais às da API ([visits]): junta as novas, atualiza as que
+     * mudaram e tira as que já lá não estão.
+     *
+     * As que têm alguma coisa por enviar não mudam: o que está no telemóvel é mais recente do que
+     * o que está na API. Uma visita já conhecida mantém o `localId`, porque é por ele que o detalhe
+     * a abre, e mantém as fotografias que estão no telemóvel.
+     *
+     * Corre numa transação: quem estiver a observar a tabela nunca vê a troca a meio.
+     */
+    @Transaction
+    suspend fun replaceSynced(visits: List<VisitWithPhotos>) {
+        val saved = withServerId().associateBy { it.visit.serverId }
+        val fromApi = visits.map { it.visit.serverId }.toSet()
+
+        saved.values
+            .filter { it.visit.syncState == SyncState.SINCRONIZADO && it.visit.serverId !in fromApi }
+            .forEach { delete(it.visit) }
+
+        for (new in visits) {
+            val old = saved[new.visit.serverId]
+            if (old != null && old.visit.syncState != SyncState.SINCRONIZADO) continue
+
+            val localId = if (old == null) {
+                insert(new.visit)
+            } else {
+                update(new.visit.copy(localId = old.visit.localId))
+                old.visit.localId
+            }
+            val oldPhotos = old?.photos.orEmpty().filter { it.serverId != null }
+            val oldIds = oldPhotos.map { it.serverId }
+            val newIds = new.photos.map { it.serverId }
+            oldPhotos.filter { it.serverId !in newIds }.forEach { deletePhoto(it) }
+            new.photos.filter { it.serverId !in oldIds }.forEach { insertPhoto(it.copy(visitLocalId = localId)) }
+        }
+    }
 
     @Query("SELECT * FROM fotos_visita WHERE visitLocalId = :visitLocalId")
     suspend fun photosOfVisit(visitLocalId: Long): List<VisitPhotoEntity>

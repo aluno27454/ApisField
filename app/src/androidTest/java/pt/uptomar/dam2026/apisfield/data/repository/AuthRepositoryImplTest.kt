@@ -83,4 +83,25 @@ class AuthRepositoryImplTest {
         assertNull(session.token)
         assertNull(session.user.value)
     }
+
+    @Test
+    fun theSameUserKeepsUnsentVisitsAfterTheSessionExpires() = runTest {
+        db.visits().insert(visit(SyncState.PENDENTE).toEntity())
+        session.clear() // o que o AppContainer faz quando a API responde 401
+
+        repository.startSession("outro-token", User(7, "Samuel Ponte", "samuel@apisfield.pt", Role.USER))
+
+        assertEquals(1, repository.unsentVisitCount())
+    }
+
+    @Test
+    fun anotherUserDoesNotSeeTheVisitsOfThePreviousOne() = runTest {
+        db.visits().insert(visit(SyncState.PENDENTE).toEntity())
+        session.clear()
+
+        repository.startSession("outro-token", User(8, "André Vassalo", "andre@apisfield.pt", Role.USER))
+
+        assertTrue(db.visits().observeAll().first().isEmpty())
+        assertEquals(8, session.user.value?.id)
+    }
 }
