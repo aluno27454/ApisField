@@ -47,6 +47,7 @@ import pt.uptomar.dam2026.apisfield.ui.common.color
 import pt.uptomar.dam2026.apisfield.ui.common.backgroundColor
 import pt.uptomar.dam2026.apisfield.ui.common.timeOrDate
 import pt.uptomar.dam2026.apisfield.ui.common.text
+import pt.uptomar.dam2026.apisfield.ui.visits.VisitsActivity
 import java.time.Instant
 import java.time.ZoneId
 import kotlin.math.roundToInt
@@ -81,9 +82,8 @@ class HiveDetailActivity : AppCompatActivity() {
         title = ""
 
         binding.message.btnRetry.setOnClickListener { vm.refresh() }
-        // Os ecrãs das visitas são das issues #10 e #12; até lá, os botões dizem que ainda não existem.
+        // O formulário das visitas é da issue #12; até lá, o botão diz que ainda não existe.
         binding.btnRegisterVisit.setOnClickListener { showNotice(R.string.under_construction) }
-        binding.btnViewVisits.setOnClickListener { showNotice(R.string.under_construction) }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -144,6 +144,7 @@ class HiveDetailActivity : AppCompatActivity() {
 
         showSensors(hive.sensors)
         binding.btnOpenMap.setOnClickListener { openInMap(hive) }
+        binding.btnViewVisits.setOnClickListener { startActivity(VisitsActivity.intent(this, hive)) }
     }
 
     private fun showSensors(s: HiveSensors) {

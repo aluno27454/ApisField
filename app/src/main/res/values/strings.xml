@@ -103,6 +103,46 @@
         <item quantity="other">há %1$d dias</item>
     </plurals>
 
+    <!-- Visitas -->
+    <string name="visits_empty_title">Sem visitas</string>
+    <string name="visits_empty_text">As visitas que registares às tuas colmeias aparecem aqui.</string>
+    <string name="visits_empty_filter_text">Não há visitas com este filtro.</string>
+    <string name="visits_error_title">Não deu para carregar as visitas</string>
+    <string name="filter_apiary">Apiário</string>
+    <string name="filter_hive">Colmeia</string>
+    <string name="filter_all_apiaries">Todos os apiários</string>
+    <string name="filter_all_hives">Todas as colmeias</string>
+    <string name="filter_description">%1$s: %2$s</string>
+    <string name="visit_title">Visita</string>
+    <string name="visit_brood">Criação %1$s</string>
+    <string name="brood_weak">Fraca</string>
+    <string name="brood_medium">Média</string>
+    <string name="brood_strong">Forte</string>
+    <string name="temperament_calm">Calma</string>
+    <string name="temperament_nervous">Nervosa</string>
+    <string name="temperament_aggressive">Agressiva</string>
+    <plurals name="visit_photos">
+        <item quantity="one">%1$d foto</item>
+        <item quantity="other">%1$d fotos</item>
+    </plurals>
+    <string name="visit_pending">Por enviar</string>
+    <string name="visit_rejected">Não foi aceite</string>
+    <string name="visit_queen_seen">Rainha vista</string>
+    <string name="visit_brood_label">Criação</string>
+    <string name="visit_temperament">Temperamento</string>
+    <string name="visit_photos_label">Fotografias</string>
+    <string name="visit_location">Localização</string>
+    <string name="visit_coordinates">%1$.5f; %2$.5f</string>
+    <string name="visit_treatment">Tratamento</string>
+    <string name="visit_notes">Notas</string>
+    <string name="visit_none">Nada registado.</string>
+    <string name="visit_delete_title">Apagar esta visita?</string>
+    <string name="visit_delete_message">A visita e as suas fotografias são apagadas. Não dá para voltar atrás.</string>
+    <string name="visit_delete_unsent_message">Esta visita ainda não foi enviada e só existe neste telemóvel. Não dá para voltar atrás.</string>
+    <string name="action_delete">Apagar</string>
+    <string name="yes">Sim</string>
+    <string name="no">Não</string>
+
     <!-- Carregamento e erro (todos os ecrãs) -->
     <string name="loading">A carregar…</string>
     <string name="try_again">Tentar outra vez</string>
@@ -214,7 +254,6 @@
     <string name="error_server">O servidor teve um problema. Tenta mais tarde.</string>
     <string name="error_invalid_response">O servidor enviou uma resposta inesperada.</string>
 
-    <!-- Ecrã temporário -->
+    <!-- O que ainda não está feito -->
     <string name="under_construction">Em construção</string>
-    <string name="under_construction_description">Este separador vai ficar disponível numa próxima versão.</string>
 </resources>

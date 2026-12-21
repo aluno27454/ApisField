@@ -44,9 +44,20 @@ class SessionStore(context: Context) {
         _user.value = user
     }
 
-    /** Termina a sessão: apaga o token e os dados do utilizador. */
+    /**
+     * Id de quem usou a app antes, guardado ao terminar a sessão. Se a seguir entrar outra pessoa, os
+     * dados que ficaram na base de dados não são dela (ver AuthRepositoryImpl).
+     */
+    val previousUserId: Int?
+        get() = if (prefs.contains(KEY_PREVIOUS_ID)) prefs.getInt(KEY_PREVIOUS_ID, 0) else null
+
+    /** Termina a sessão: apaga o token e os dados do utilizador. Só fica o id, em [previousUserId]. */
     fun clear() {
-        prefs.edit { clear() }
+        val id = _user.value?.id ?: previousUserId
+        prefs.edit {
+            clear()
+            if (id != null) putInt(KEY_PREVIOUS_ID, id)
+        }
         _user.value = null
     }
 
@@ -65,6 +76,7 @@ class SessionStore(context: Context) {
         const val FILE_NAME = "sessao"
         const val KEY_TOKEN = "token"
         const val KEY_ID = "utilizador_id"
+        const val KEY_PREVIOUS_ID = "utilizador_anterior_id"
         const val KEY_NAME = "utilizador_nome"
         const val KEY_EMAIL = "utilizador_email"
         const val KEY_ROLE = "utilizador_papel"

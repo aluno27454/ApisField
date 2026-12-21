@@ -156,6 +156,35 @@ class AppDatabaseTest {
         assertTrue(db.visits().photosOfVisit(localId).isEmpty())
     }
 
+    private fun fromApi(id: Int, notes: String? = null, photoIds: List<Int> = emptyList()) =
+        visit(syncState = SyncState.SINCRONIZADO).copy(id = id, notes = notes, photoIds = photoIds, photoCount = photoIds.size)
+
+    @Test
+    fun replacingSyncedVisitsKeepsKnownLocalIdsAndUnsentVisits() = runTest {
+        db.visits().replaceSynced(listOf(fromApi(1, "antiga", listOf(10, 11)), fromApi(2)).map { it.toEntityWithPhotos() })
+        val localId = db.visits().withServerId().first { it.visit.serverId == 1 }.visit.localId
+        db.visits().insert(visit(syncState = SyncState.PENDENTE).toEntity())
+
+        db.visits().replaceSynced(listOf(fromApi(1, "nova", listOf(11, 12)), fromApi(3)).map { it.toEntityWithPhotos() })
+
+        val saved = db.visits().observeAll().first().map { it.toDomain() }
+        assertEquals(setOf(1, 3, null), saved.map { it.id }.toSet())
+        val updated = saved.first { it.id == 1 }
+        assertEquals(localId, updated.localId)
+        assertEquals("nova", updated.notes)
+        assertEquals(setOf(11, 12), updated.photoIds.toSet())
+    }
+
+    @Test
+    fun observingAVisitEmitsNullAfterItIsDeleted() = runTest {
+        val localId = db.visits().insert(visit().toEntity())
+        assertEquals(localId, db.visits().observe(localId).first()?.visit?.localId)
+
+        db.visits().delete(visit().copy(localId = localId).toEntity())
+
+        assertNull(db.visits().observe(localId).first())
+    }
+
     @Test
     fun replacingHivesSwapsTheWholeCache() = runTest {
         db.hives().replaceAll(listOf(hive(1, "Antiga A").toEntity(), hive(2, "Antiga B").toEntity()))

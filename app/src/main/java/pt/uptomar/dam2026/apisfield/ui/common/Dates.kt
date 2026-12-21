@@ -6,6 +6,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 private val TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT)
+private val DATE_AND_TIME = DateTimeFormatter.ofPattern("dd/MM/yyyy, HH:mm", Locale.ROOT)
 private val TIME_AND_DATE = DateTimeFormatter.ofPattern("HH:mm 'de' dd/MM", Locale.ROOT)
 
 /**
@@ -18,3 +19,6 @@ fun timeOrDate(instant: Instant, now: Instant, zone: ZoneId): String {
     val isToday = date.toLocalDate() == now.atZone(zone).toLocalDate()
     return date.format(if (isToday) TIME else TIME_AND_DATE)
 }
+
+/** Data completa de [instant], no fuso [zone]: `24/11/2026, 10:05`. Para o histórico, que pode ter vários anos. */
+fun dateAndTime(instant: Instant, zone: ZoneId): String = instant.atZone(zone).format(DATE_AND_TIME)
