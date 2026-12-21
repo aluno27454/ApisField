@@ -16,6 +16,8 @@ import pt.uptomar.dam2026.apisfield.data.local.toDomain
 import pt.uptomar.dam2026.apisfield.data.remote.ApiError
 import pt.uptomar.dam2026.apisfield.data.remote.ApiResult
 import pt.uptomar.dam2026.apisfield.data.remote.createApiService
+import pt.uptomar.dam2026.apisfield.domain.model.HiveInput
+import pt.uptomar.dam2026.apisfield.domain.model.HiveModel
 import pt.uptomar.dam2026.apisfield.domain.model.HiveStatus
 
 /**
@@ -153,7 +155,59 @@ class HiveRepositoryTest {
         assertEquals(listOf("Sobreiro Velho"), (result as ApiResult.Success).data.map { it.name })
     }
 
+    // ---- Criar, alterar e apagar ----
+
+    @Test
+    fun createSendsTheFormWithPost() = runTest {
+        server.enqueue(MockResponse().setResponseCode(201).setBody(ONE_HIVE.trim('[', ']')))
+
+        val result = repository.create(INPUT)
+
+        assertEquals("Sobreiro Velho", (result as ApiResult.Success).data.name)
+        val request = server.takeRequest()
+        assertEquals("POST", request.method)
+        assertEquals("/api/hives", request.path)
+        assertEquals(INPUT_JSON, request.body.readUtf8())
+    }
+
+    @Test
+    fun updateSendsTheFormWithPut() = runTest {
+        server.enqueue(MockResponse().setBody(ONE_HIVE.trim('[', ']')))
+
+        repository.update(2, INPUT)
+
+        val request = server.takeRequest()
+        assertEquals("PUT", request.method)
+        assertEquals("/api/hives/2", request.path)
+        assertEquals(INPUT_JSON, request.body.readUtf8())
+    }
+
+    @Test
+    fun deleteWithoutBody() = runTest {
+        server.enqueue(MockResponse().setResponseCode(204))
+
+        assertEquals(ApiResult.Success(Unit), repository.delete(2))
+        val request = server.takeRequest()
+        assertEquals("DELETE", request.method)
+        assertEquals("/api/hives/2", request.path)
+    }
+
+    @Test
+    fun apiaryOfAnotherOwnerIsAValidationError() = runTest {
+        server.enqueue(
+            MockResponse().setResponseCode(400)
+                .setBody("""{"errors":{"ApiaryId":["O apiário não existe ou não é teu."]}}""")
+        )
+
+        val error = (repository.update(2, INPUT) as ApiResult.Failure).error
+
+        assertEquals(listOf("O apiário não existe ou não é teu."), (error as ApiError.Validation).errors["apiaryId"])
+    }
+
     private companion object {
+        val INPUT = HiveInput(name = "Rosmaninho", model = HiveModel.PRO, apiaryId = 3)
+        const val INPUT_JSON = """{"name":"Rosmaninho","model":"pro","apiaryId":3}"""
+
         const val ONE_HIVE = """[{"id":2,"name":"Sobreiro Velho","model":"starter","status":"danger",
             "apiaryId":2,"apiaryName":"Apiário de Paialvo",
             "location":{"latitude":39.5,"longitude":-8.4,"label":"Asseiceira"},

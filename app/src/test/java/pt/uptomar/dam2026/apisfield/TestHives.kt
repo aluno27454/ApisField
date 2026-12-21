@@ -9,6 +9,7 @@ import pt.uptomar.dam2026.apisfield.domain.model.Apiary
 import pt.uptomar.dam2026.apisfield.domain.model.ApiaryInput
 import pt.uptomar.dam2026.apisfield.domain.model.Hive
 import pt.uptomar.dam2026.apisfield.domain.model.HiveHistory
+import pt.uptomar.dam2026.apisfield.domain.model.HiveInput
 import pt.uptomar.dam2026.apisfield.domain.model.HiveLocation
 import pt.uptomar.dam2026.apisfield.domain.model.HiveModel
 import pt.uptomar.dam2026.apisfield.domain.model.HiveSensors
@@ -52,6 +53,28 @@ class FakeHives(
     }
 
     override suspend fun history(id: Int): ApiResult<HiveHistory> = history
+
+    var saved: ApiResult<Hive> = ApiResult.Success(hive())
+    var deleted: ApiResult<Unit> = ApiResult.Success(Unit)
+
+    val created = mutableListOf<HiveInput>()
+    val updated = mutableListOf<Pair<Int, HiveInput>>()
+    val deletedIds = mutableListOf<Int>()
+
+    override suspend fun create(input: HiveInput): ApiResult<Hive> {
+        created += input
+        return saved
+    }
+
+    override suspend fun update(id: Int, input: HiveInput): ApiResult<Hive> {
+        updated += id to input
+        return saved
+    }
+
+    override suspend fun delete(id: Int): ApiResult<Unit> {
+        deletedIds += id
+        return deleted
+    }
 }
 
 /** Colmeia com valores normais, para os testes só indicarem o que lhes interessa. */
