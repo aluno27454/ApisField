@@ -17,6 +17,15 @@
         <item name="colorOnSurfaceVariant">@color/medium</item>
         <item name="colorOutline">@color/border</item>
 
+        <!-- Fundos dos diálogos, menus, seletores de data e hora e interruptores, em tons quentes.
+             Os cartões e a barra inferior têm a cor definida no layout e não dependem disto. -->
+        <item name="colorSurfaceContainerLowest">@color/white</item>
+        <item name="colorSurfaceContainerLow">@color/surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/light</item>
+        <item name="colorSurfaceContainerHigh">@color/surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/surface_container_highest</item>
+
         <!-- A barra de estado fica por cima da toolbar escura: ícones claros.
              A barra de navegação fica por cima da barra inferior branca: ícones escuros. -->
         <item name="android:windowLightStatusBar">false</item>
@@ -41,9 +50,13 @@
         <item name="popupTheme">@style/ThemeOverlay.ApisField.Menu</item>
     </style>
 
-    <!-- Menu ⋮: tema claro, com o texto na cor escura da app. -->
+    <!--
+        Menu ⋮: tema claro, com o texto na cor escura da app. O ThemeOverlay.Material3.Light repõe
+        os fundos lilás do Material, por isso o fundo do menu volta a ser definido aqui.
+    -->
     <style name="ThemeOverlay.ApisField.Menu" parent="ThemeOverlay.Material3.Light">
         <item name="colorOnSurface">@color/dark</item>
+        <item name="colorSurfaceContainer">@color/light</item>
     </style>
 
     <!-- Forma circular para imagens (cantos a 50% do lado). -->
