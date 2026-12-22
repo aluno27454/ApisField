@@ -195,6 +195,21 @@ class AppDatabaseTest {
         assertEquals(listOf(hive(3, "Nova")), db.hives().observeAll().first().map { it.toDomain() })
     }
 
+    @Test
+    fun upsertAddsOrReplacesOneHiveAndDeleteByIdRemovesIt() = runTest {
+        db.hives().replaceAll(listOf(hive(1, "Alecrim").toEntity(), hive(2, "Tomilho").toEntity()))
+
+        db.hives().upsert(hive(3, "Rosmaninho").toEntity())
+        db.hives().upsert(hive(1, "Alecrim Novo").toEntity())
+        db.hives().deleteById(2)
+
+        assertEquals(2, db.hives().count())
+        assertEquals(
+            listOf(hive(1, "Alecrim Novo"), hive(3, "Rosmaninho")),
+            db.hives().observeAll().first().map { it.toDomain() },
+        )
+    }
+
     private fun apiary(id: Int, name: String, status: HiveStatus?) =
         Apiary(id, name, "Tomar", 39.6, -8.4, ownerId = 7, hiveCount = if (status == null) 0 else 2, status = status)
 
