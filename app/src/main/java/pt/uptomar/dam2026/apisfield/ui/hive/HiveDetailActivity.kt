@@ -48,6 +48,7 @@ import pt.uptomar.dam2026.apisfield.ui.common.color
 import pt.uptomar.dam2026.apisfield.ui.common.backgroundColor
 import pt.uptomar.dam2026.apisfield.ui.common.timeOrDate
 import pt.uptomar.dam2026.apisfield.ui.common.text
+import pt.uptomar.dam2026.apisfield.ui.visits.VisitFormActivity
 import pt.uptomar.dam2026.apisfield.ui.visits.VisitsActivity
 import java.time.Instant
 import java.time.ZoneId
@@ -109,8 +110,9 @@ class HiveDetailActivity : AppCompatActivity() {
         if (savedInstanceState?.getBoolean(STATE_CHANGED) == true) markChanged()
 
         binding.message.btnRetry.setOnClickListener { vm.refresh() }
-        // O formulário das visitas é da issue #12; até lá, o botão diz que ainda não existe.
-        binding.btnRegisterVisit.setOnClickListener { showNotice(R.string.under_construction) }
+        binding.btnRegisterVisit.setOnClickListener {
+            startActivity(VisitFormActivity.newVisit(this, intent.getIntExtra(EXTRA_ID, 0)))
+        }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {

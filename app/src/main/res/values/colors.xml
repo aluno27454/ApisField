@@ -18,6 +18,12 @@
     <color name="white">#FFFFFF</color>
     <color name="border">#E8DFC8</color>
 
+    <!-- Fundos das superfícies do Material 3 (diálogos, menus, relógio, interruptores), do mais claro
+         ao mais escuro. Sem eles o Material usa tons lilás, que não são da paleta. -->
+    <color name="surface_container_low">#FCFAF5</color>
+    <color name="surface_container_high">#F6F1E6</color>
+    <color name="surface_container_highest">#EFE8D7</color>
+
     <!-- Natureza -->
     <color name="forest">#2E5E2E</color>
     <color name="forest_light">#E8F5E8</color>

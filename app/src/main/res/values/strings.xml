@@ -32,6 +32,9 @@
     <string name="field_label_length">A descrição do local tem no máximo 100 caracteres.</string>
     <string name="field_latitude_invalid">Escreve uma latitude entre -90 e 90, por exemplo 39,6036.</string>
     <string name="field_longitude_invalid">Escreve uma longitude entre -180 e 180, por exemplo -8,4091.</string>
+    <string name="field_future_date">A visita não pode ser depois de agora.</string>
+    <string name="field_treatment_length">O tratamento tem no máximo 200 caracteres.</string>
+    <string name="field_notes_length">As notas têm no máximo 500 caracteres.</string>
     <string name="submitting">A enviar…</string>
 
     <!-- Terminar sessão -->
@@ -197,6 +200,34 @@
     <string name="visit_delete_message">A visita e as suas fotografias são apagadas. Não dá para voltar atrás.</string>
     <string name="visit_delete_unsent_message">Esta visita ainda não foi enviada e só existe neste telemóvel. Não dá para voltar atrás.</string>
     <string name="action_delete">Apagar</string>
+    <string name="action_edit">Editar</string>
+
+    <!-- Formulário da visita -->
+    <string name="visit_form_new_title">Nova visita</string>
+    <string name="visit_form_edit_title">Editar visita</string>
+    <string name="visit_form_new">Nova visita</string>
+    <string name="visit_form_where">Onde</string>
+    <string name="visit_form_when">Quando</string>
+    <string name="visit_form_choose_apiary">Escolhe o apiário</string>
+    <string name="visit_form_choose_hive">Escolhe a colmeia</string>
+    <string name="visit_form_choose">Escolhe uma opção.</string>
+    <string name="visit_form_no_hives">Ainda não há colmeias guardadas neste telemóvel. Liga-te à rede e volta a abrir o formulário.</string>
+    <string name="visit_form_hive_fixed">Numa visita já registada, a colmeia não se muda.</string>
+    <string name="visit_form_date_description">Dia da visita: %1$s</string>
+    <string name="visit_form_time_description">Hora da visita: %1$s</string>
+    <string name="visit_form_pick_date">Dia da visita</string>
+    <string name="visit_form_pick_time">Hora da visita</string>
+    <string name="visit_form_treatment_hint">Por exemplo: ácido oxálico</string>
+    <string name="visit_form_save">Gravar</string>
+    <string name="visit_form_sent">Visita gravada.</string>
+    <string name="visit_form_pending">Sem ligação à API: a visita ficou guardada no telemóvel, por enviar.</string>
+    <string name="visit_form_rejected">A API não aceitou a visita. Ficou guardada no telemóvel, marcada com erro.</string>
+    <string name="visit_form_not_found_title">Esta visita já não existe</string>
+    <string name="visit_form_not_found_text">Pode ter sido apagada entretanto.</string>
+    <string name="visit_form_discard_title">Sair sem gravar?</string>
+    <string name="visit_form_discard_message">As alterações a esta visita perdem-se.</string>
+    <string name="visit_form_discard">Sair</string>
+    <string name="visit_form_keep_editing">Continuar</string>
     <string name="yes">Sim</string>
     <string name="no">Não</string>
 
@@ -312,5 +343,4 @@
     <string name="error_invalid_response">O servidor enviou uma resposta inesperada.</string>
 
     <!-- O que ainda não está feito -->
-    <string name="under_construction">Em construção</string>
 </resources>

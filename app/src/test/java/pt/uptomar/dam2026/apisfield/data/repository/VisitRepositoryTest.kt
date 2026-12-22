@@ -22,8 +22,12 @@ import pt.uptomar.dam2026.apisfield.data.local.toEntity
 import pt.uptomar.dam2026.apisfield.data.remote.ApiError
 import pt.uptomar.dam2026.apisfield.data.remote.ApiResult
 import pt.uptomar.dam2026.apisfield.data.remote.createApiService
+import pt.uptomar.dam2026.apisfield.domain.model.BroodLevel
 import pt.uptomar.dam2026.apisfield.domain.model.SyncState
+import pt.uptomar.dam2026.apisfield.domain.model.Temperament
+import pt.uptomar.dam2026.apisfield.domain.model.VisitInput
 import pt.uptomar.dam2026.apisfield.visit
+import java.time.Instant
 
 /**
  * Testes do [VisitRepositoryImpl] contra um servidor HTTP local (MockWebServer).
@@ -43,6 +47,9 @@ class VisitRepositoryTest {
         override suspend fun withServerId() = rows.value.filter { it.visit.serverId != null }
         override suspend fun byState(state: SyncState) = rows.value.filter { it.visit.syncState == state }
         override suspend fun countExcept(state: SyncState) = rows.value.count { it.visit.syncState != state }
+        override suspend fun find(localId: Long) = rows.value.find { it.visit.localId == localId }?.visit
+        override suspend fun deleteOtherCopies(serverId: Int, localId: Long) =
+            rows.update { list -> list.filter { it.visit.serverId != serverId || it.visit.localId == localId } }
         override suspend fun photosOfVisit(visitLocalId: Long) =
             rows.value.single { it.visit.localId == visitLocalId }.photos
 
@@ -76,6 +83,7 @@ class VisitRepositoryTest {
         repository = VisitRepositoryImpl(
             createApiService(server.url("/").toString(), tokenProvider = { "t" }, logRequests = false),
             dao,
+            currentUserId = { 2 },
         )
     }
 
@@ -189,6 +197,133 @@ class VisitRepositoryTest {
         load(visitJson(7))
 
         assertTrue(repository.visits.first().isEmpty())
+    }
+
+    // ---- Gravar (issue #12) ----
+
+    private val input = VisitInput(
+        hiveId = 2,
+        hiveName = "Sobreiro Velho",
+        date = Instant.parse("2026-12-20T09:00:00Z"),
+        queenSeen = true,
+        broodLevel = BroodLevel.MEDIA,
+        temperament = Temperament.NERVOSA,
+        treatment = null,
+        notes = "Nova",
+    )
+
+    @Test
+    fun newVisitIsSavedOnThePhoneAndSentToTheApi() = runTest {
+        server.enqueue(MockResponse().setResponseCode(201).setBody(visitJson(9, date = "2026-12-20T09:00:00Z", notes = "Nova")))
+
+        val result = repository.save(null, input)
+
+        assertTrue(result is SaveResult.Sent)
+        val request = server.takeRequest()
+        assertEquals("POST", request.method)
+        assertEquals("/api/hives/2/visits", request.path)
+        val body = request.body.readUtf8()
+        assertTrue(body, body.contains("\"date\":\"2026-12-20T09:00:00Z\""))
+        assertTrue(body, body.contains("\"broodLevel\":\"media\""))
+        assertTrue(body, body.contains("\"temperament\":\"nervosa\""))
+        val saved = repository.visit(result.localId).first()!!
+        assertEquals(9, saved.id)
+        assertEquals(SyncState.SINCRONIZADO, saved.syncState)
+        assertEquals("Nova", saved.notes)
+    }
+
+    @Test
+    fun withoutConnectionTheVisitStaysPendingOnThePhone() = runTest {
+        server.shutdown()
+
+        val result = repository.save(null, input)
+
+        assertEquals(SaveResult.Pending(result.localId, ApiError.NoConnection), result)
+        val saved = repository.visit(result.localId).first()!!
+        assertNull(saved.id)
+        assertEquals(SyncState.PENDENTE, saved.syncState)
+        assertEquals("Sobreiro Velho", saved.hiveName)
+        assertEquals(2, saved.authorId)
+    }
+
+    @Test
+    fun serverErrorAlsoLeavesTheVisitPending() = runTest {
+        server.enqueue(MockResponse().setResponseCode(500))
+
+        val result = repository.save(null, input)
+
+        assertEquals(SaveResult.Pending(result.localId, ApiError.Server(500)), result)
+        assertEquals(SyncState.PENDENTE, repository.visit(result.localId).first()!!.syncState)
+    }
+
+    @Test
+    fun visitRejectedByTheApiIsMarkedWithError() = runTest {
+        server.enqueue(MockResponse().setResponseCode(400).setBody("""{"errors":{"Notes":["Demasiado longas."]}}"""))
+
+        val result = repository.save(null, input)
+
+        assertEquals(
+            SaveResult.Rejected(result.localId, ApiError.Validation(mapOf("notes" to listOf("Demasiado longas.")))),
+            result,
+        )
+        assertEquals(SyncState.ERRO, repository.visit(result.localId).first()!!.syncState)
+    }
+
+    @Test
+    fun savingAgainUpdatesTheSameVisit() = runTest {
+        server.enqueue(MockResponse().setResponseCode(500))
+        val first = repository.save(null, input)
+        server.enqueue(MockResponse().setResponseCode(201).setBody(visitJson(9)))
+
+        val second = repository.save(first.localId, input.copy(notes = "Corrigida"))
+
+        assertEquals(SaveResult.Sent(first.localId), second)
+        assertEquals(listOf(first.localId), repository.visits.first().map { it.localId })
+        server.takeRequest()
+        assertEquals("/api/hives/2/visits", server.takeRequest().path)
+    }
+
+    @Test
+    fun editingASentVisitSendsTheChangesToTheApi() = runTest {
+        load(visitJson(7))
+        server.takeRequest()
+        val localId = repository.visits.first().single().localId!!
+        server.enqueue(MockResponse().setBody(visitJson(7, notes = "Editada")))
+
+        val result = repository.save(localId, input.copy(notes = "Editada"))
+
+        assertEquals(SaveResult.Sent(localId), result)
+        val request = server.takeRequest()
+        assertEquals("PUT", request.method)
+        assertEquals("/api/visits/7", request.path)
+        assertEquals("Editada", repository.visit(localId).first()!!.notes)
+    }
+
+    @Test
+    fun editingASentVisitWithoutConnectionKeepsItsApiId() = runTest {
+        load(visitJson(7))
+        val localId = repository.visits.first().single().localId!!
+        server.enqueue(MockResponse().setResponseCode(503))
+
+        repository.save(localId, input.copy(notes = "Editada"))
+
+        val saved = repository.visit(localId).first()!!
+        assertEquals(7, saved.id)
+        assertEquals("Editada", saved.notes)
+        assertEquals(SyncState.PENDENTE, saved.syncState)
+    }
+
+    @Test
+    fun listThatArrivedWhileSendingDoesNotLeaveACopy() = runTest {
+        server.enqueue(MockResponse().setResponseCode(500))
+        val pending = repository.save(null, input)
+        // A API já tem a visita (o envio chegou lá, mas a resposta perdeu-se) e a lista trouxe-a.
+        load(visitJson(9))
+        server.enqueue(MockResponse().setResponseCode(201).setBody(visitJson(9)))
+
+        repository.save(pending.localId, input)
+
+        assertEquals(listOf(pending.localId), repository.visits.first().map { it.localId })
     }
 
     /** Atualiza o repositório com as visitas [json]. */

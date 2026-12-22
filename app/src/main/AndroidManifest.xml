@@ -75,6 +75,12 @@
             android:exported="false"
             android:label="@string/tab_visits" />
 
+        <!-- Formulário da visita (registar e editar), aberto pela colmeia, pela lista e pelo detalhe. -->
+        <activity
+            android:name=".ui.visits.VisitFormActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- Detalhe de uma visita, aberto a partir da lista de visitas. -->
         <activity
             android:name=".ui.visits.VisitDetailActivity"

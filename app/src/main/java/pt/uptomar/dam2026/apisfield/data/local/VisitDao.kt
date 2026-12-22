@@ -28,6 +28,10 @@ interface VisitDao {
     @Query("SELECT * FROM visitas WHERE localId = :localId")
     fun observe(localId: Long): Flow<VisitWithPhotos?>
 
+    /** A visita [localId], sem as fotografias, ou null se não existir. */
+    @Query("SELECT * FROM visitas WHERE localId = :localId")
+    suspend fun find(localId: Long): VisitEntity?
+
     /** Visitas que existem na API, incluindo as que têm alterações por enviar. */
     @Transaction
     @Query("SELECT * FROM visitas WHERE serverId IS NOT NULL")
@@ -101,6 +105,23 @@ interface VisitDao {
             oldPhotos.filter { it.serverId !in newIds }.forEach { deletePhoto(it) }
             new.photos.filter { it.serverId !in oldIds }.forEach { insertPhoto(it.copy(visitLocalId = localId)) }
         }
+    }
+
+    /** Apaga as linhas com o id [serverId] na API, exceto a [localId]. Serve a [markSent]. */
+    @Query("DELETE FROM visitas WHERE serverId = :serverId AND localId != :localId")
+    suspend fun deleteOtherCopies(serverId: Int, localId: Long)
+
+    /**
+     * A visita [localId] chegou à API, que respondeu com [sent] (já com o `serverId`). Fica como a
+     * API a guardou, mantendo o `localId` e as fotografias.
+     *
+     * Se a lista da API tiver chegado enquanto a visita era enviada, já a trouxe numa linha nova,
+     * com o mesmo `serverId`; essa cópia sai, para a visita não aparecer duas vezes.
+     */
+    @Transaction
+    suspend fun markSent(localId: Long, sent: VisitEntity) {
+        deleteOtherCopies(requireNotNull(sent.serverId), localId)
+        update(sent.copy(localId = localId))
     }
 
     @Query("SELECT * FROM fotos_visita WHERE visitLocalId = :visitLocalId")

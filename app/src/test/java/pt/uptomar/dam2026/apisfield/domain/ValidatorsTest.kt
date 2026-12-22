@@ -3,6 +3,7 @@ package pt.uptomar.dam2026.apisfield.domain
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import java.time.Instant
 
 /** Testes das regras de validação (as mesmas da secção "Validação" do contrato da API). */
 class ValidatorsTest {
@@ -57,6 +58,29 @@ class ValidatorsTest {
         assertNull(Validators.label("a".repeat(100)))
         assertNull(Validators.label(" " + "a".repeat(100) + " "))
         assertEquals(FieldError.LABEL_LENGTH, Validators.label("a".repeat(101)))
+    }
+
+    @Test
+    fun visitDateCannotBeInTheFuture() {
+        val now = Instant.parse("2026-12-21T10:00:00Z")
+        assertNull(Validators.visitDate(now, now))
+        assertNull(Validators.visitDate(now.minusSeconds(86_400), now))
+        assertEquals(FieldError.FUTURE_DATE, Validators.visitDate(now.plusSeconds(60), now))
+    }
+
+    @Test
+    fun treatmentIsOptionalUpTo200Characters() {
+        assertNull(Validators.treatment(""))
+        assertNull(Validators.treatment("a".repeat(200)))
+        assertNull(Validators.treatment(" " + "a".repeat(200) + " "))
+        assertEquals(FieldError.TREATMENT_LENGTH, Validators.treatment("a".repeat(201)))
+    }
+
+    @Test
+    fun notesAreOptionalUpTo500Characters() {
+        assertNull(Validators.notes(""))
+        assertNull(Validators.notes("a".repeat(500)))
+        assertEquals(FieldError.NOTES_LENGTH, Validators.notes("a".repeat(501)))
     }
 
     @Test

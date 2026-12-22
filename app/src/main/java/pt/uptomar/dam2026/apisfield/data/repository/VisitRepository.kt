@@ -3,6 +3,7 @@ package pt.uptomar.dam2026.apisfield.data.repository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import pt.uptomar.dam2026.apisfield.data.local.VisitDao
+import pt.uptomar.dam2026.apisfield.data.local.VisitEntity
 import pt.uptomar.dam2026.apisfield.data.local.toDomain
 import pt.uptomar.dam2026.apisfield.data.local.toEntity
 import pt.uptomar.dam2026.apisfield.data.local.toEntityWithPhotos
@@ -10,8 +11,11 @@ import pt.uptomar.dam2026.apisfield.data.remote.ApiError
 import pt.uptomar.dam2026.apisfield.data.remote.ApiResult
 import pt.uptomar.dam2026.apisfield.data.remote.ApiService
 import pt.uptomar.dam2026.apisfield.data.remote.safeApiCall
+import pt.uptomar.dam2026.apisfield.data.remote.dto.VisitRequest
 import pt.uptomar.dam2026.apisfield.data.remote.toDomain
+import pt.uptomar.dam2026.apisfield.domain.model.SyncState
 import pt.uptomar.dam2026.apisfield.domain.model.Visit
+import pt.uptomar.dam2026.apisfield.domain.model.VisitInput
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -35,12 +39,40 @@ interface VisitRepository {
      * cá. Uma que nunca foi enviada só existe no telemóvel e apaga-se logo.
      */
     suspend fun delete(visit: Visit): ApiResult<Unit>
+
+    /**
+     * Grava a visita no telemóvel, como `PENDENTE`, e tenta enviá-la logo. Com [localId] null cria
+     * uma visita nova; senão altera a que já existe (enviada ou não).
+     *
+     * Mesmo que o envio falhe, a visita fica guardada: o resultado diz em que estado ficou.
+     */
+    suspend fun save(localId: Long?, input: VisitInput): SaveResult
 }
 
-/** Implementação real: as visitas estão no Room ([dao]) e a API só o atualiza. */
+/** Como ficou uma visita gravada com [VisitRepository.save]. Em todos os casos, está no telemóvel. */
+sealed interface SaveResult {
+    /** Id da visita no telemóvel: gravar outra vez com ele altera a mesma visita. */
+    val localId: Long
+
+    /** A API aceitou-a: está `SINCRONIZADO`. */
+    data class Sent(override val localId: Long) : SaveResult
+
+    /** Não chegou à API (sem rede, API em baixo): fica `PENDENTE`, para enviar mais tarde. */
+    data class Pending(override val localId: Long, val error: ApiError) : SaveResult
+
+    /** A API recusou-a ([error]): fica com `ERRO`, porque enviar outra vez igual não resolve. */
+    data class Rejected(override val localId: Long, val error: ApiError) : SaveResult
+}
+
+/**
+ * Implementação real: as visitas estão no Room ([dao]) e a API só o atualiza.
+ *
+ * @param currentUserId id de quem tem a sessão iniciada, que fica como autor das visitas novas.
+ */
 class VisitRepositoryImpl(
     private val api: ApiService,
     private val dao: VisitDao,
+    private val currentUserId: () -> Int?,
 ) : VisitRepository {
 
     /**
@@ -73,4 +105,63 @@ class VisitRepositoryImpl(
         dao.delete(visit.toEntity())
         return ApiResult.Success(Unit)
     }
+
+    override suspend fun save(localId: Long?, input: VisitInput): SaveResult {
+        val old = localId?.let { dao.find(it) }
+        val visit = VisitEntity(
+            localId = old?.localId ?: 0,
+            serverId = old?.serverId,
+            hiveId = input.hiveId,
+            hiveName = input.hiveName,
+            date = input.date,
+            queenSeen = input.queenSeen,
+            broodLevel = input.broodLevel,
+            temperament = input.temperament,
+            treatment = input.treatment,
+            notes = input.notes,
+            latitude = old?.latitude,
+            longitude = old?.longitude,
+            authorId = old?.authorId ?: currentUserId() ?: 0,
+            syncState = SyncState.PENDENTE,
+        )
+        val savedId = if (old == null) dao.insert(visit) else visit.localId.also { dao.update(visit) }
+        return send(visit.copy(localId = savedId))
+    }
+
+    /** Envia a visita: cria-a na API se ainda lá não existir, senão envia as alterações. */
+    private suspend fun send(visit: VisitEntity): SaveResult {
+        val body = visit.toRequest()
+        val serverId = visit.serverId
+        val result = safeApiCall {
+            if (serverId == null) api.createVisit(visit.hiveId, body).toDomain()
+            else api.updateVisit(serverId, body).toDomain()
+        }
+        return when (result) {
+            is ApiResult.Success -> {
+                dao.markSent(visit.localId, result.data.toEntity())
+                SaveResult.Sent(visit.localId)
+            }
+            is ApiResult.Failure -> when (result.error) {
+                // Pode ser só desta vez: fica PENDENTE e segue mais tarde.
+                ApiError.NoConnection, ApiError.Unauthorized, is ApiError.Server, ApiError.InvalidResponse ->
+                    SaveResult.Pending(visit.localId, result.error)
+                // A API não a aceita assim (dados recusados, colmeia que já não existe...).
+                ApiError.Forbidden, ApiError.NotFound, ApiError.Conflict, is ApiError.Validation -> {
+                    dao.update(visit.copy(syncState = SyncState.ERRO))
+                    SaveResult.Rejected(visit.localId, result.error)
+                }
+            }
+        }
+    }
+
+    private fun VisitEntity.toRequest() = VisitRequest(
+        date = date.toString(),
+        queenSeen = queenSeen,
+        broodLevel = broodLevel.apiValue,
+        temperament = temperament.apiValue,
+        treatment = treatment,
+        notes = notes,
+        latitude = latitude,
+        longitude = longitude,
+    )
 }

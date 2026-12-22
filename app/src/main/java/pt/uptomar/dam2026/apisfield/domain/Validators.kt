@@ -1,5 +1,7 @@
 package pt.uptomar.dam2026.apisfield.domain
 
+import java.time.Instant
+
 /**
  * Motivos pelos quais um campo de um formulário pode ser recusado.
  *
@@ -15,6 +17,9 @@ enum class FieldError {
     LABEL_LENGTH,
     INVALID_LATITUDE,
     INVALID_LONGITUDE,
+    FUTURE_DATE,
+    TREATMENT_LENGTH,
+    NOTES_LENGTH,
 }
 
 /**
@@ -90,7 +95,21 @@ object Validators {
         return if (number in -max..max) null else invalid
     }
 
+    /** Uma visita não pode ser marcada para depois de [now]: regista-se o que já se fez. */
+    fun visitDate(date: Instant, now: Instant): FieldError? =
+        if (date.isAfter(now)) FieldError.FUTURE_DATE else null
+
+    /** Tratamento aplicado numa visita: opcional, até 200 caracteres sem contar os espaços nas pontas. */
+    fun treatment(value: String): FieldError? =
+        if (value.trim().length > TREATMENT_MAX) FieldError.TREATMENT_LENGTH else null
+
+    /** Notas de uma visita: opcionais, até 500 caracteres sem contar os espaços nas pontas. */
+    fun notes(value: String): FieldError? =
+        if (value.trim().length > NOTES_MAX) FieldError.NOTES_LENGTH else null
+
     private const val LABEL_MAX = 100
+    private const val TREATMENT_MAX = 200
+    private const val NOTES_MAX = 500
     private const val LATITUDE_MAX = 90.0
     private const val LONGITUDE_MAX = 180.0
 }
