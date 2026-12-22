@@ -2,11 +2,14 @@ package pt.uptomar.dam2026.apisfield.data.repository
 
 import pt.uptomar.dam2026.apisfield.data.local.ApiaryDao
 import pt.uptomar.dam2026.apisfield.data.local.toEntity
+import pt.uptomar.dam2026.apisfield.data.remote.ApiError
 import pt.uptomar.dam2026.apisfield.data.remote.ApiResult
 import pt.uptomar.dam2026.apisfield.data.remote.ApiService
 import pt.uptomar.dam2026.apisfield.data.remote.safeApiCall
 import pt.uptomar.dam2026.apisfield.data.remote.toDomain
+import pt.uptomar.dam2026.apisfield.data.remote.toRequest
 import pt.uptomar.dam2026.apisfield.domain.model.Apiary
+import pt.uptomar.dam2026.apisfield.domain.model.ApiaryInput
 
 /** Apiários do utilizador. É uma interface para os ViewModels serem testados com uma versão falsa, sem rede. */
 interface ApiaryRepository {
@@ -16,6 +19,18 @@ interface ApiaryRepository {
      * também guardada no telemóvel.
      */
     suspend fun apiaries(): ApiResult<List<Apiary>>
+
+    /** Pede um apiário, para o formulário o editar com os dados mais recentes. */
+    suspend fun apiary(id: Int): ApiResult<Apiary>
+
+    /** Cria um apiário, que fica do utilizador. */
+    suspend fun create(input: ApiaryInput): ApiResult<Apiary>
+
+    /** Altera o apiário [id]. As colmeias dele passam a mostrar a localização nova. */
+    suspend fun update(id: Int, input: ApiaryInput): ApiResult<Apiary>
+
+    /** Apaga o apiário [id]. Falha com [ApiError.Conflict] se ele ainda tiver colmeias. */
+    suspend fun delete(id: Int): ApiResult<Unit>
 }
 
 /** Implementação real, sobre a API, com uma cópia da última lista no Room ([cache]). */
@@ -35,4 +50,17 @@ class ApiaryRepositoryImpl(
         }
         return result
     }
+
+    override suspend fun apiary(id: Int): ApiResult<Apiary> =
+        safeApiCall { api.getApiary(id).toDomain() }
+
+    // A cache não é atualizada aqui: o painel volta a pedir a lista quando o formulário fecha.
+    override suspend fun create(input: ApiaryInput): ApiResult<Apiary> =
+        safeApiCall { api.createApiary(input.toRequest()).toDomain() }
+
+    override suspend fun update(id: Int, input: ApiaryInput): ApiResult<Apiary> =
+        safeApiCall { api.updateApiary(id, input.toRequest()).toDomain() }
+
+    override suspend fun delete(id: Int): ApiResult<Unit> =
+        safeApiCall { api.deleteApiary(id) }
 }

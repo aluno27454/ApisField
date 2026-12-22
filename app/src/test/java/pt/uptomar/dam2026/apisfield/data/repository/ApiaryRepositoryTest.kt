@@ -16,6 +16,7 @@ import pt.uptomar.dam2026.apisfield.data.local.toDomain
 import pt.uptomar.dam2026.apisfield.data.remote.ApiError
 import pt.uptomar.dam2026.apisfield.data.remote.ApiResult
 import pt.uptomar.dam2026.apisfield.data.remote.createApiService
+import pt.uptomar.dam2026.apisfield.domain.model.ApiaryInput
 import pt.uptomar.dam2026.apisfield.domain.model.HiveStatus
 
 /**
@@ -110,7 +111,64 @@ class ApiaryRepositoryTest {
         assertEquals(2, (result as ApiResult.Success).data.size)
     }
 
+    @Test
+    fun requestsOneApiary() = runTest {
+        server.enqueue(MockResponse().setBody(ONE_APIARY))
+
+        val apiary = (repository.apiary(4) as ApiResult.Success).data
+
+        assertEquals("Apiário Novo", apiary.name)
+        assertEquals("/api/apiaries/4", server.takeRequest().path)
+    }
+
+    @Test
+    fun createSendsTheFormWithPost() = runTest {
+        server.enqueue(MockResponse().setResponseCode(201).setBody(ONE_APIARY))
+
+        val result = repository.create(INPUT)
+
+        assertEquals(4, (result as ApiResult.Success).data.id)
+        val request = server.takeRequest()
+        assertEquals("POST", request.method)
+        assertEquals("/api/apiaries", request.path)
+        assertEquals(INPUT_JSON, request.body.readUtf8())
+    }
+
+    @Test
+    fun updateSendsTheFormWithPut() = runTest {
+        server.enqueue(MockResponse().setBody(ONE_APIARY))
+
+        repository.update(4, INPUT)
+
+        val request = server.takeRequest()
+        assertEquals("PUT", request.method)
+        assertEquals("/api/apiaries/4", request.path)
+        assertEquals(INPUT_JSON, request.body.readUtf8())
+    }
+
+    @Test
+    fun deleteWithoutBody() = runTest {
+        server.enqueue(MockResponse().setResponseCode(204))
+
+        assertEquals(ApiResult.Success(Unit), repository.delete(4))
+        val request = server.takeRequest()
+        assertEquals("DELETE", request.method)
+        assertEquals("/api/apiaries/4", request.path)
+    }
+
+    @Test
+    fun deleteOfApiaryWithHivesIsAConflict() = runTest {
+        server.enqueue(MockResponse().setResponseCode(409))
+
+        assertEquals(ApiResult.Failure(ApiError.Conflict), repository.delete(4))
+    }
+
     private companion object {
+        val INPUT = ApiaryInput(name = "Apiário Novo", label = "", latitude = 39.6, longitude = -8.4)
+        const val INPUT_JSON = """{"name":"Apiário Novo","label":"","latitude":39.6,"longitude":-8.4}"""
+        const val ONE_APIARY = """{"id":4,"name":"Apiário Novo","label":"","latitude":39.6,"longitude":-8.4,
+             "ownerId":2,"hiveCount":0,"status":null}"""
+
         const val TWO_APIARIES = """[
             {"id":2,"name":"Apiário de Paialvo","label":"Paialvo","latitude":39.5718,"longitude":-8.4689,
              "ownerId":2,"hiveCount":2,"status":"danger"},

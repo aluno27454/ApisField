@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -35,6 +36,9 @@ import pt.uptomar.dam2026.apisfield.ui.hive.HiveDetailActivity
  *
  * Abre-se com [intent]. O nome e o local do apiário vêm no intent, para a toolbar aparecer logo,
  * sem esperar pela API. A lógica está no [ApiaryViewModel].
+ *
+ * A ação Editar abre o [ApiaryFormActivity]. Se o apiário mudar ou for apagado, devolve
+ * [android.app.Activity.RESULT_OK], para o painel atualizar a lista.
  */
 class ApiaryActivity : AppCompatActivity() {
 
@@ -44,9 +48,38 @@ class ApiaryActivity : AppCompatActivity() {
 
     private val vm: ApiaryViewModel by viewModels {
         viewModelFactory {
-            initializer { ApiaryViewModel(this@ApiaryActivity.intent.getIntExtra(EXTRA_ID, 0), appContainer.hiveRepository) }
+            initializer { ApiaryViewModel(apiaryId, appContainer.hiveRepository) }
         }
     }
+
+    /** Volta do formulário: atualiza a toolbar, ou fecha se o apiário foi apagado. */
+    private val editApiary = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        when (result.resultCode) {
+            RESULT_OK -> {
+                markChanged()
+                showHeader(
+                    ApiaryFormActivity.savedName(result.data) ?: name,
+                    ApiaryFormActivity.savedLabel(result.data) ?: label,
+                )
+            }
+            ApiaryFormActivity.RESULT_DELETED -> {
+                markChanged()
+                finish()
+            }
+        }
+    }
+
+    /** Nome e local mostrados na toolbar; mudam se o apiário for editado. */
+    private var name = ""
+    private var label = ""
+
+    /**
+     * O apiário foi editado aqui. Guarda-se ao rodar o ecrã porque o resultado da Activity não
+     * sobrevive a isso, e sem ele o painel não se atualizava.
+     */
+    private var changed = false
+
+    private val apiaryId get() = intent.getIntExtra(EXTRA_ID, 0)
 
     private val hives = HivesAdapter { hive ->
         startActivity(HiveDetailActivity.intent(this, hive.id))
@@ -61,8 +94,11 @@ class ApiaryActivity : AppCompatActivity() {
 
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        title = intent.getStringExtra(EXTRA_NAME).orEmpty()
-        supportActionBar?.subtitle = intent.getStringExtra(EXTRA_LABEL)?.takeIf { it.isNotBlank() }
+        if (savedInstanceState?.getBoolean(STATE_CHANGED) == true) markChanged()
+        showHeader(
+            savedInstanceState?.getString(STATE_NAME) ?: intent.getStringExtra(EXTRA_NAME).orEmpty(),
+            savedInstanceState?.getString(STATE_LABEL) ?: intent.getStringExtra(EXTRA_LABEL).orEmpty(),
+        )
 
         binding.list.adapter = hives
         binding.message.btnRetry.setOnClickListener { vm.refresh() }
@@ -107,15 +143,41 @@ class ApiaryActivity : AppCompatActivity() {
         }
     }
 
+    private fun showHeader(name: String, label: String) {
+        this.name = name
+        this.label = label
+        title = name
+        supportActionBar?.subtitle = label.takeIf { it.isNotBlank() }
+    }
+
+    /** O painel, por baixo, tem de voltar a pedir a lista. */
+    private fun markChanged() {
+        changed = true
+        setResult(RESULT_OK)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_CHANGED, changed)
+        outState.putString(STATE_NAME, name)
+        outState.putString(STATE_LABEL, label)
+    }
+
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.menu_refresh, menu)
+        menuInflater.inflate(R.menu.menu_apiary, menu)
         return true
     }
 
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId != R.id.actionRefresh) return super.onOptionsItemSelected(item)
-        vm.refresh()
-        return true
+    override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
+        R.id.actionEdit -> {
+            editApiary.launch(ApiaryFormActivity.intent(this, apiaryId))
+            true
+        }
+        R.id.actionRefresh -> {
+            vm.refresh()
+            true
+        }
+        else -> super.onOptionsItemSelected(item)
     }
 
     /** A seta da toolbar volta ao painel. */
@@ -140,6 +202,9 @@ class ApiaryActivity : AppCompatActivity() {
         private const val EXTRA_ID = "id"
         private const val EXTRA_NAME = "name"
         private const val EXTRA_LABEL = "label"
+        private const val STATE_CHANGED = "changed"
+        private const val STATE_NAME = "name"
+        private const val STATE_LABEL = "label"
 
         /** Intent para abrir as colmeias do [apiary]. */
         fun intent(context: Context, apiary: Apiary): Intent =

@@ -54,6 +54,12 @@
             android:name=".ui.apiary.ApiaryActivity"
             android:exported="false" />
 
+        <!-- Formulário do apiário (criar, editar e apagar), aberto pelo painel e pelo ecrã do apiário. -->
+        <activity
+            android:name=".ui.apiary.ApiaryFormActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- Detalhe de uma colmeia, aberto a partir das colmeias de um apiário e dos alertas. -->
         <activity
             android:name=".ui.hive.HiveDetailActivity"
