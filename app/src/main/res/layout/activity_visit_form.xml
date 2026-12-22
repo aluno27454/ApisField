@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Formulário da visita (registar e editar): onde, quando, o que se viu, tratamento e notas.
+    As escolhas sem campo de texto (apiário, colmeia, criação...) têm o erro num texto por baixo.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/dark"
+        android:minHeight="?attr/actionBarSize"
+        android:theme="@style/ThemeOverlay.ApisField.Toolbar"
+        app:titleTextColor="@color/light" />
+
+    <FrameLayout
+        android:id="@+id/body"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <ScrollView
+            android:id="@+id/scroll"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="24dp">
+
+                <!-- Onde -->
+                <TextView
+                    style="@style/Widget.ApisField.VisitForm.Section"
+                    android:layout_marginTop="0dp"
+                    android:text="@string/visit_form_where" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnApiary"
+                    style="@style/Widget.ApisField.VisitForm.Choice"
+                    tools:text="@string/visit_form_choose_apiary" />
+
+                <TextView
+                    android:id="@+id/tvApiaryError"
+                    style="@style/Widget.ApisField.VisitForm.Error" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnHive"
+                    style="@style/Widget.ApisField.VisitForm.Choice"
+                    tools:text="@string/visit_form_choose_hive" />
+
+                <TextView
+                    android:id="@+id/tvHiveError"
+                    style="@style/Widget.ApisField.VisitForm.Error" />
+
+                <!-- Numa visita a editar, ou sem colmeias guardadas, explica porque não se escolhe. -->
+                <TextView
+                    android:id="@+id/tvHiveNote"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textColor="@color/medium"
+                    android:visibility="gone" />
+
+                <!-- Quando -->
+                <TextView
+                    style="@style/Widget.ApisField.VisitForm.Section"
+                    android:text="@string/visit_form_when" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnDate"
+                        style="@style/Widget.ApisField.VisitForm.Choice"
+                        android:layout_width="0dp"
+                        android:layout_marginEnd="8dp"
+                        android:layout_weight="3"
+                        tools:text="21/12/2026" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnTime"
+                        style="@style/Widget.ApisField.VisitForm.Choice"
+                        android:layout_width="0dp"
+                        android:layout_weight="2"
+                        tools:text="10:30" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvDateError"
+                    style="@style/Widget.ApisField.VisitForm.Error" />
+
+                <!-- Criação -->
+                <TextView
+                    style="@style/Widget.ApisField.VisitForm.Section"
+                    android:text="@string/visit_brood_label" />
+
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/groupBrood"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <Button
+                        android:id="@+id/btnBroodWeak"
+                        style="@style/Widget.ApisField.VisitForm.Option"
+                        android:text="@string/brood_weak" />
+
+                    <Button
+                        android:id="@+id/btnBroodMedium"
+                        style="@style/Widget.ApisField.VisitForm.Option"
+                        android:text="@string/brood_medium" />
+
+                    <Button
+                        android:id="@+id/btnBroodStrong"
+                        style="@style/Widget.ApisField.VisitForm.Option"
+                        android:text="@string/brood_strong" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                <TextView
+                    android:id="@+id/tvBroodError"
+                    style="@style/Widget.ApisField.VisitForm.Error" />
+
+                <!-- Temperamento -->
+                <TextView
+                    style="@style/Widget.ApisField.VisitForm.Section"
+                    android:text="@string/visit_temperament" />
+
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/groupTemperament"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <Button
+                        android:id="@+id/btnCalm"
+                        style="@style/Widget.ApisField.VisitForm.Option"
+                        android:text="@string/temperament_calm" />
+
+                    <Button
+                        android:id="@+id/btnNervous"
+                        style="@style/Widget.ApisField.VisitForm.Option"
+                        android:text="@string/temperament_nervous" />
+
+                    <Button
+                        android:id="@+id/btnAggressive"
+                        style="@style/Widget.ApisField.VisitForm.Option"
+                        android:text="@string/temperament_aggressive" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                <TextView
+                    android:id="@+id/tvTemperamentError"
+                    style="@style/Widget.ApisField.VisitForm.Error" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchQueen"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:minHeight="48dp"
+                    android:text="@string/visit_queen_seen"
+                    android:textAppearance="?attr/textAppearanceBodyLarge"
+                    android:textColor="@color/dark" />
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilTreatment"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:hint="@string/visit_treatment"
+                    app:counterEnabled="true"
+                    app:counterMaxLength="200"
+                    app:helperText="@string/visit_form_treatment_hint">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etTreatment"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:imeOptions="actionNext"
+                        android:inputType="textCapSentences" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilNotes"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:hint="@string/visit_notes"
+                    app:counterEnabled="true"
+                    app:counterMaxLength="500">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etNotes"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="top"
+                        android:inputType="textCapSentences|textMultiLine"
+                        android:minLines="3" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Erros que não pertencem a nenhum campo. -->
+                <TextView
+                    android:id="@+id/tvMessage"
+                    style="@style/Widget.ApisField.VisitForm.Error"
+                    android:layout_marginTop="8dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSave"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/visit_form_save" />
+
+                <com.google.android.material.progressindicator.CircularProgressIndicator
+                    android:id="@+id/submitProgress"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="12dp"
+                    android:contentDescription="@string/submitting"
+                    android:indeterminate="true"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- Ao editar, enquanto a visita carrega. -->
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/loadProgress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:contentDescription="@string/loading"
+            android:indeterminate="true"
+            android:visibility="gone" />
+
+        <include
+            android:id="@+id/message"
+            layout="@layout/view_message" />
+    </FrameLayout>
+
+</LinearLayout>

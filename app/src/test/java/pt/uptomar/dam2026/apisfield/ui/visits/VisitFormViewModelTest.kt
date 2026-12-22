@@ -1,0 +1,349 @@
+package pt.uptomar.dam2026.apisfield.ui.visits
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import pt.uptomar.dam2026.apisfield.FakeHives
+import pt.uptomar.dam2026.apisfield.FakeVisits
+import pt.uptomar.dam2026.apisfield.R
+import pt.uptomar.dam2026.apisfield.data.remote.ApiError
+import pt.uptomar.dam2026.apisfield.data.remote.ApiResult
+import pt.uptomar.dam2026.apisfield.data.repository.SaveResult
+import pt.uptomar.dam2026.apisfield.domain.model.BroodLevel
+import pt.uptomar.dam2026.apisfield.domain.model.Temperament
+import pt.uptomar.dam2026.apisfield.domain.model.VisitInput
+import pt.uptomar.dam2026.apisfield.hive
+import pt.uptomar.dam2026.apisfield.ui.common.UiText
+import pt.uptomar.dam2026.apisfield.visit
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+
+/** Testes do [VisitFormViewModel]: escolher a colmeia, validar e gravar uma visita. */
+@OptIn(ExperimentalCoroutinesApi::class)
+class VisitFormViewModelTest {
+
+    private val dispatcher = StandardTestDispatcher()
+    private val visits = FakeVisits()
+    private val hives = FakeHives()
+    private val now = Instant.parse("2026-12-21T10:30:45Z")
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(dispatcher)
+        // Apiário 1 com duas colmeias, apiário 2 com duas e apiário 3 só com uma.
+        hives.cachedHives.value = listOf(
+            hive(1, apiary = 1), hive(2, apiary = 1), hive(3, apiary = 2), hive(4, apiary = 2), hive(5, apiary = 3),
+        )
+    }
+
+    @After
+    fun tearDown() = Dispatchers.resetMain()
+
+    private fun TestScope.newForm(hiveId: Int? = null): VisitFormViewModel =
+        VisitFormViewModel(localId = null, hiveId = hiveId, visits, hives, now = { now }, zone = ZoneOffset.UTC)
+            .also { advanceUntilIdle() }
+
+    private fun TestScope.editForm(localId: Long = 7): VisitFormViewModel =
+        VisitFormViewModel(localId = localId, hiveId = null, visits, hives, now = { now }, zone = ZoneOffset.UTC)
+            .also { advanceUntilIdle() }
+
+    /** Escolhe colmeia, criação e temperamento, o mínimo para gravar. */
+    private fun VisitFormViewModel.fillRequired() {
+        selectApiary(FilterOption(1, "Apiário 1"))
+        selectHive(FilterOption(2, "Colmeia 2"))
+        selectBrood(BroodLevel.FORTE)
+        selectTemperament(Temperament.CALMA)
+    }
+
+    // ---- Abrir ----
+
+    @Test
+    fun newVisitStartsNowWithoutHive() = runTest(dispatcher) {
+        val state = newForm().state.value
+
+        assertFalse(state.isEditing)
+        assertEquals(Instant.parse("2026-12-21T10:30:00Z"), state.date)
+        assertNull(state.hive)
+        assertEquals(listOf("Apiário 1", "Apiário 2", "Apiário 3"), state.apiaries.map { it.name })
+    }
+
+    @Test
+    fun openedFromAHiveComesWithItsApiaryAndHive() = runTest(dispatcher) {
+        val state = newForm(hiveId = 3).state.value
+
+        assertEquals(FilterOption(2, "Apiário 2"), state.apiary)
+        assertEquals(FilterOption(3, "Colmeia 3"), state.hive)
+        assertEquals(listOf(3, 4), state.hives.map { it.id })
+    }
+
+    @Test
+    fun choosingAnApiaryShowsOnlyItsHives() = runTest(dispatcher) {
+        val vm = newForm()
+
+        vm.selectApiary(FilterOption(1, "Apiário 1"))
+
+        assertEquals(listOf(1, 2), vm.state.value.hives.map { it.id })
+        assertNull(vm.state.value.hive)
+    }
+
+    @Test
+    fun changingApiaryDropsTheHiveOfTheOtherOne() = runTest(dispatcher) {
+        val vm = newForm()
+        vm.selectApiary(FilterOption(1, "Apiário 1"))
+        vm.selectHive(FilterOption(1, "Colmeia 1"))
+
+        vm.selectApiary(FilterOption(2, "Apiário 2"))
+
+        assertNull(vm.state.value.hive)
+    }
+
+    @Test
+    fun apiaryWithASingleHiveChoosesIt() = runTest(dispatcher) {
+        val vm = newForm()
+
+        vm.selectApiary(FilterOption(3, "Apiário 3"))
+
+        assertEquals(FilterOption(5, "Colmeia 5"), vm.state.value.hive)
+    }
+
+    @Test
+    fun withoutSavedHivesAsksTheApi() = runTest(dispatcher) {
+        hives.cachedHives.value = emptyList()
+        hives.list = ApiResult.Success(listOf(hive(8, apiary = 4)))
+
+        val state = newForm().state.value
+
+        assertEquals(1, hives.calls)
+        assertEquals(listOf("Apiário 4"), state.apiaries.map { it.name })
+        assertFalse(state.noHives)
+    }
+
+    @Test
+    fun withoutSavedHivesOrConnectionSaysSo() = runTest(dispatcher) {
+        hives.cachedHives.value = emptyList()
+        hives.list = ApiResult.Failure(ApiError.NoConnection)
+
+        assertTrue(newForm().state.value.noHives)
+    }
+
+    // ---- Data ----
+
+    @Test
+    fun choosingADayKeepsTheTimeAndChoosingATimeKeepsTheDay() = runTest(dispatcher) {
+        val vm = newForm()
+
+        vm.dateChosen(LocalDate.of(2026, 12, 20))
+        assertEquals(Instant.parse("2026-12-20T10:30:00Z"), vm.state.value.date)
+
+        vm.timeChosen(8, 15)
+        assertEquals(Instant.parse("2026-12-20T08:15:00Z"), vm.state.value.date)
+    }
+
+    @Test
+    fun futureDateIsRejected() = runTest(dispatcher) {
+        val vm = newForm()
+        vm.fillRequired()
+        vm.timeChosen(11, 0)
+
+        vm.save("", "")
+        advanceUntilIdle()
+
+        assertEquals(setOf(VisitField.DATE), vm.state.value.errors.keys)
+        assertTrue(visits.saves.isEmpty())
+    }
+
+    // ---- Validar ----
+
+    @Test
+    fun requiredFieldsShowTheirErrors() = runTest(dispatcher) {
+        val vm = newForm()
+
+        vm.save("", "")
+        advanceUntilIdle()
+
+        assertEquals(
+            setOf(VisitField.APIARY, VisitField.HIVE, VisitField.BROOD, VisitField.TEMPERAMENT),
+            vm.state.value.errors.keys,
+        )
+        assertTrue(visits.saves.isEmpty())
+    }
+
+    @Test
+    fun longTextsAreRejected() = runTest(dispatcher) {
+        val vm = newForm()
+        vm.fillRequired()
+
+        vm.save("a".repeat(201), "a".repeat(501))
+        advanceUntilIdle()
+
+        assertEquals(setOf(VisitField.TREATMENT, VisitField.NOTES), vm.state.value.errors.keys)
+    }
+
+    @Test
+    fun choosingClearsTheErrorOfThatField() = runTest(dispatcher) {
+        val vm = newForm()
+        vm.save("", "")
+        advanceUntilIdle()
+
+        vm.selectBrood(BroodLevel.MEDIA)
+        vm.selectApiary(FilterOption(3, "Apiário 3"))
+
+        assertEquals(setOf(VisitField.TEMPERAMENT), vm.state.value.errors.keys)
+    }
+
+    // ---- Gravar ----
+
+    @Test
+    fun savesTheVisitAndCloses() = runTest(dispatcher) {
+        val vm = newForm()
+        vm.fillRequired()
+        vm.queenSeenChanged(true)
+
+        vm.save("  ", " Quadros cheios ")
+        advanceUntilIdle()
+
+        val expected = VisitInput(
+            hiveId = 2,
+            hiveName = "Colmeia 2",
+            date = Instant.parse("2026-12-21T10:30:00Z"),
+            queenSeen = true,
+            broodLevel = BroodLevel.FORTE,
+            temperament = Temperament.CALMA,
+            treatment = null,
+            notes = "Quadros cheios",
+        )
+        assertEquals(listOf(null to expected), visits.saves)
+        assertEquals(VisitFormDone(R.string.visit_form_sent), vm.state.value.done)
+    }
+
+    @Test
+    fun withoutConnectionClosesSayingItStaysOnThePhone() = runTest(dispatcher) {
+        visits.saveResult = SaveResult.Pending(5, ApiError.NoConnection)
+        val vm = newForm()
+        vm.fillRequired()
+
+        vm.save("", "")
+        advanceUntilIdle()
+
+        assertEquals(VisitFormDone(R.string.visit_form_pending), vm.state.value.done)
+    }
+
+    @Test
+    fun apiValidationKeepsTheFormOpenAndSavingAgainUpdatesTheSameVisit() = runTest(dispatcher) {
+        visits.saveResult = SaveResult.Rejected(5, ApiError.Validation(mapOf("notes" to listOf("Demasiado longas."))))
+        val vm = newForm()
+        vm.fillRequired()
+
+        vm.save("", "Notas")
+        advanceUntilIdle()
+
+        assertNull(vm.state.value.done)
+        assertEquals(UiText.Literal("Demasiado longas."), vm.state.value.errors[VisitField.NOTES])
+        assertEquals(UiText.Resource(R.string.error_validation), vm.state.value.message)
+
+        visits.saveResult = null
+        vm.save("", "Curtas")
+        advanceUntilIdle()
+
+        assertEquals(5L, visits.saves.last().first)
+        assertEquals(VisitFormDone(R.string.visit_form_sent), vm.state.value.done)
+    }
+
+    @Test
+    fun otherRejectionClosesSayingItWasNotAccepted() = runTest(dispatcher) {
+        // Por exemplo, a colmeia foi apagada noutro telemóvel.
+        visits.saveResult = SaveResult.Rejected(5, ApiError.NotFound)
+        val vm = newForm()
+        vm.fillRequired()
+
+        vm.save("", "")
+        advanceUntilIdle()
+
+        assertEquals(VisitFormDone(R.string.visit_form_rejected), vm.state.value.done)
+    }
+
+    // ---- Editar ----
+
+    @Test
+    fun editLoadsTheVisit() = runTest(dispatcher) {
+        visits.visits.value = listOf(visit(id = 7, hive = 1, notes = "Antes"))
+
+        val state = editForm().state.value
+
+        assertTrue(state.isEditing)
+        assertEquals(FilterOption(1, "Apiário 1"), state.apiary)
+        assertEquals(FilterOption(1, "Colmeia 1"), state.hive)
+        assertEquals(Instant.parse("2026-12-14T10:00:00Z"), state.date)
+        assertTrue(state.queenSeen)
+        assertEquals(BroodLevel.FORTE, state.broodLevel)
+        assertEquals(Temperament.CALMA, state.temperament)
+        assertEquals(VisitFill(treatment = "", notes = "Antes"), state.fill)
+    }
+
+    @Test
+    fun fieldsAreFilledOnlyOnce() = runTest(dispatcher) {
+        visits.visits.value = listOf(visit(id = 7))
+        val vm = editForm()
+
+        vm.fillDone()
+
+        assertNull(vm.state.value.fill)
+    }
+
+    @Test
+    fun editingAVisitThatIsGoneSaysSo() = runTest(dispatcher) {
+        assertTrue(editForm(localId = 9).state.value.notFound)
+    }
+
+    @Test
+    fun editingSavesTheSameVisit() = runTest(dispatcher) {
+        visits.visits.value = listOf(visit(id = 7, hive = 1))
+        val vm = editForm()
+
+        vm.save("Ácido oxálico", "")
+        advanceUntilIdle()
+
+        val (localId, input) = visits.saves.single()
+        assertEquals(7L, localId)
+        assertEquals(1, input.hiveId)
+        assertEquals("Ácido oxálico", input.treatment)
+    }
+
+    // ---- Alterações por gravar ----
+
+    @Test
+    fun newVisitHasChangesOnlyAfterSomethingIsChosenOrWritten() = runTest(dispatcher) {
+        val vm = newForm(hiveId = 3)
+
+        assertFalse(vm.hasChanges("", ""))
+        assertTrue(vm.hasChanges("", "Nota"))
+
+        vm.selectBrood(BroodLevel.FRACA)
+        assertTrue(vm.hasChanges("", ""))
+    }
+
+    @Test
+    fun editedVisitHasChangesWhenItDiffersFromWhatWasLoaded() = runTest(dispatcher) {
+        visits.visits.value = listOf(visit(id = 7, notes = "Antes"))
+        val vm = editForm()
+
+        assertFalse(vm.hasChanges("", "Antes"))
+        assertTrue(vm.hasChanges("", "Depois"))
+
+        vm.queenSeenChanged(false)
+        assertTrue(vm.hasChanges("", "Antes"))
+    }
+}

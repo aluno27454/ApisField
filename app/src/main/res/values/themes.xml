@@ -17,6 +17,15 @@
         <item name="colorOnSurfaceVariant">@color/medium</item>
         <item name="colorOutline">@color/border</item>
 
+        <!-- Fundos dos diálogos, menus, seletores de data e hora e interruptores, em tons quentes.
+             Os cartões e a barra inferior têm a cor definida no layout e não dependem disto. -->
+        <item name="colorSurfaceContainerLowest">@color/white</item>
+        <item name="colorSurfaceContainerLow">@color/surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/light</item>
+        <item name="colorSurfaceContainerHigh">@color/surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/surface_container_highest</item>
+
         <!-- A barra de estado fica por cima da toolbar escura: ícones claros.
              A barra de navegação fica por cima da barra inferior branca: ícones escuros. -->
         <item name="android:windowLightStatusBar">false</item>
@@ -41,9 +50,13 @@
         <item name="popupTheme">@style/ThemeOverlay.ApisField.Menu</item>
     </style>
 
-    <!-- Menu ⋮: tema claro, com o texto na cor escura da app. -->
+    <!--
+        Menu ⋮: tema claro, com o texto na cor escura da app. O ThemeOverlay.Material3.Light repõe
+        os fundos lilás do Material, por isso o fundo do menu volta a ser definido aqui.
+    -->
     <style name="ThemeOverlay.ApisField.Menu" parent="ThemeOverlay.Material3.Light">
         <item name="colorOnSurface">@color/dark</item>
+        <item name="colorSurfaceContainer">@color/light</item>
     </style>
 
     <!-- Forma circular para imagens (cantos a 50% do lado). -->
@@ -149,5 +162,50 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
         <item name="android:textColor">@color/medium</item>
+    </style>
+
+    <!-- Formulário da visita: título de cada secção. -->
+    <style name="Widget.ApisField.VisitForm.Section" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">24dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:accessibilityHeading">true</item>
+        <item name="android:textAppearance">?attr/textAppearanceTitleMedium</item>
+        <item name="android:textColor">@color/dark</item>
+    </style>
+
+    <!-- Botão que abre uma escolha (apiário, colmeia, dia, hora) e mostra o que está escolhido. -->
+    <style name="Widget.ApisField.VisitForm.Choice" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/dark</item>
+        <item name="icon">@drawable/ic_drop_down</item>
+        <item name="iconGravity">end</item>
+        <item name="iconTint">@color/medium</item>
+    </style>
+
+    <!-- Uma das opções de um grupo (criação, temperamento), todas com a mesma largura. -->
+    <style name="Widget.ApisField.VisitForm.Option" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:paddingHorizontal">4dp</item>
+        <item name="android:textColor">@color/dark</item>
+        <item name="backgroundTint">@color/option_background</item>
+    </style>
+
+    <!-- Erro de uma escolha, por baixo dela. Escondido até haver erro; o TalkBack lê-o quando aparece. -->
+    <style name="Widget.ApisField.VisitForm.Error" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:accessibilityLiveRegion">polite</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodySmall</item>
+        <item name="android:textColor">@color/status_danger</item>
+        <item name="android:visibility">gone</item>
     </style>
 </resources>

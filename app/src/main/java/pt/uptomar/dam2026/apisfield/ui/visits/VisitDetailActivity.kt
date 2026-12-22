@@ -141,14 +141,23 @@ class VisitDetailActivity : AppCompatActivity() {
 
     override fun onPrepareOptionsMenu(menu: Menu): Boolean {
         val state = vm.state.value
-        menu.findItem(R.id.actionDelete).isVisible = state.visit != null && !state.isDeleting
+        val canChange = state.visit != null && !state.isDeleting
+        menu.findItem(R.id.actionEdit).isVisible = canChange
+        menu.findItem(R.id.actionDelete).isVisible = canChange
         return super.onPrepareOptionsMenu(menu)
     }
 
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId != R.id.actionDelete) return super.onOptionsItemSelected(item)
-        confirmDelete()
-        return true
+    /** Editar abre o formulário; ao voltar, o detalhe já mostra as alterações, porque lê do Room. */
+    override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
+        R.id.actionEdit -> {
+            startActivity(VisitFormActivity.edit(this, intent.getLongExtra(EXTRA_LOCAL_ID, 0)))
+            true
+        }
+        R.id.actionDelete -> {
+            confirmDelete()
+            true
+        }
+        else -> super.onOptionsItemSelected(item)
     }
 
     /** A seta da toolbar volta à lista. */

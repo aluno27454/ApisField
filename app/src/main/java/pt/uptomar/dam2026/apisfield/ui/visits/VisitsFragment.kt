@@ -60,6 +60,10 @@ class VisitsFragment : Fragment(), MenuProvider {
         super.onViewCreated(view, savedInstanceState)
         binding.list.adapter = visits
         binding.message.btnRetry.setOnClickListener { vm.refresh() }
+        // Com uma colmeia no filtro, a visita nova já vem com ela escolhida.
+        binding.fabNewVisit.setOnClickListener {
+            startActivity(VisitFormActivity.newVisit(requireContext(), vm.state.value.filter.hive?.id))
+        }
         binding.btnApiary.setOnClickListener {
             val state = vm.state.value
             choose(R.string.filter_apiary, R.string.filter_all_apiaries, state.apiaries, state.filter.apiary, vm::selectApiary)

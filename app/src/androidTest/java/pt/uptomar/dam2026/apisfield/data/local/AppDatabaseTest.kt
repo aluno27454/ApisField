@@ -176,6 +176,20 @@ class AppDatabaseTest {
     }
 
     @Test
+    fun markingAVisitAsSentRemovesTheCopyThatCameFromTheApi() = runTest {
+        val localId = db.visits().insert(visit().toEntity())
+        // A lista da API chegou enquanto a visita era enviada e já a trazia, com o id 5.
+        db.visits().replaceSynced(listOf(fromApi(5)).map { it.toEntityWithPhotos() })
+
+        db.visits().markSent(localId, fromApi(5).toEntity())
+
+        val saved = db.visits().observeAll().first().map { it.toDomain() }
+        assertEquals(listOf(localId), saved.map { it.localId })
+        assertEquals(5, saved.single().id)
+        assertEquals(SyncState.SINCRONIZADO, saved.single().syncState)
+    }
+
+    @Test
     fun observingAVisitEmitsNullAfterItIsDeleted() = runTest {
         val localId = db.visits().insert(visit().toEntity())
         assertEquals(localId, db.visits().observe(localId).first()?.visit?.localId)
