@@ -49,7 +49,7 @@ import java.time.ZoneOffset
  *
  * A lógica está no [VisitFormViewModel]; aqui desenha-se o estado e abrem-se as escolhas (apiário,
  * colmeia, dia e hora). Ao gravar, fecha e diz se a visita foi enviada ou ficou no telemóvel. Se
- * houver alterações por gravar, sair pede confirmação.
+ * houver alterações por gravar, ou se a API tiver recusado a visita, sair pede confirmação.
  */
 class VisitFormActivity : AppCompatActivity() {
 
@@ -291,17 +291,21 @@ class VisitFormActivity : AppCompatActivity() {
         picker.addOnPositiveButtonClickListener { vm.timeChosen(picker.hour, picker.minute) }
     }
 
-    /** Sair: se houver alterações por gravar, pergunta primeiro. */
+    /**
+     * Sair: se houver alterações por gravar, pergunta primeiro. Se a API recusou a visita, pergunta
+     * sempre e diz que ela ficou no telemóvel com erro.
+     */
     private fun leave() {
         val state = vm.state.value
         val text = binding.etTreatment.text.toString() to binding.etNotes.text.toString()
-        if (state.isLoading || state.notFound || state.isSubmitting || !vm.hasChanges(text.first, text.second)) {
+        val shouldAsk = vm.wasRejected || vm.hasChanges(text.first, text.second)
+        if (state.isLoading || state.notFound || state.isSubmitting || !shouldAsk) {
             finish()
             return
         }
         MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.visit_form_discard_title)
-            .setMessage(R.string.visit_form_discard_message)
+            .setTitle(if (vm.wasRejected) R.string.visit_form_rejected_title else R.string.visit_form_discard_title)
+            .setMessage(if (vm.wasRejected) R.string.visit_form_rejected_message else R.string.visit_form_discard_message)
             .setNegativeButton(R.string.visit_form_keep_editing, null)
             .setPositiveButton(R.string.visit_form_discard) { _, _ -> finish() }
             .show()

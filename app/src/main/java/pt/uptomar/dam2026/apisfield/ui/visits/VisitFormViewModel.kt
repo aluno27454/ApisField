@@ -119,6 +119,13 @@ class VisitFormViewModel(
     /** O que estava no formulário ao abrir ou na última gravação, para saber se há alterações. */
     private var original = Snapshot(hiveId, _state.value.date, false, null, null, "", "")
 
+    /**
+     * A última gravação foi recusada pela API: a visita está no telemóvel, marcada com erro. Ao sair
+     * sem a corrigir, a Activity avisa disso, mesmo sem alterações por gravar.
+     */
+    var wasRejected = false
+        private set
+
     init {
         viewModelScope.launch { watchHives() }
         if (localId != null) viewModelScope.launch { load(localId) }
@@ -281,6 +288,7 @@ class VisitFormViewModel(
             val result = visits.save(savedLocalId, input)
             savedLocalId = result.localId
             original = saving
+            wasRejected = result is SaveResult.Rejected
             _state.update { it.copy(isSubmitting = false).after(result) }
         }
     }
