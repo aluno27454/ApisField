@@ -263,6 +263,27 @@ class VisitFormViewModelTest {
     }
 
     @Test
+    fun visitRefusedByTheApiIsRememberedUntilItIsAccepted() = runTest(dispatcher) {
+        visits.saveResult = SaveResult.Rejected(5, ApiError.Validation(mapOf("notes" to listOf("Demasiado longas."))))
+        val vm = newForm()
+        vm.fillRequired()
+        assertFalse(vm.wasRejected)
+
+        vm.save("", "Notas")
+        advanceUntilIdle()
+
+        // Já está gravada, por isso não há alterações, mas ao sair é preciso avisar do erro.
+        assertFalse(vm.hasChanges("", "Notas"))
+        assertTrue(vm.wasRejected)
+
+        visits.saveResult = null
+        vm.save("", "Curtas")
+        advanceUntilIdle()
+
+        assertFalse(vm.wasRejected)
+    }
+
+    @Test
     fun otherRejectionClosesSayingItWasNotAccepted() = runTest(dispatcher) {
         // Por exemplo, a colmeia foi apagada noutro telemóvel.
         visits.saveResult = SaveResult.Rejected(5, ApiError.NotFound)
