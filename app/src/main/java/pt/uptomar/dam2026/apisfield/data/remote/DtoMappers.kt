@@ -3,6 +3,7 @@ package pt.uptomar.dam2026.apisfield.data.remote
 import pt.uptomar.dam2026.apisfield.data.remote.dto.AlertDto
 import pt.uptomar.dam2026.apisfield.data.remote.dto.ApiaryDto
 import pt.uptomar.dam2026.apisfield.data.remote.dto.ApiaryRequest
+import pt.uptomar.dam2026.apisfield.data.remote.dto.HiveRequest
 import pt.uptomar.dam2026.apisfield.data.remote.dto.HiveDto
 import pt.uptomar.dam2026.apisfield.data.remote.dto.HiveHistoryDto
 import pt.uptomar.dam2026.apisfield.data.remote.dto.SensorReadingDto
@@ -15,6 +16,7 @@ import pt.uptomar.dam2026.apisfield.domain.model.ApiaryInput
 import pt.uptomar.dam2026.apisfield.domain.model.BroodLevel
 import pt.uptomar.dam2026.apisfield.domain.model.Hive
 import pt.uptomar.dam2026.apisfield.domain.model.HiveHistory
+import pt.uptomar.dam2026.apisfield.domain.model.HiveInput
 import pt.uptomar.dam2026.apisfield.domain.model.HiveLocation
 import pt.uptomar.dam2026.apisfield.domain.model.HiveModel
 import pt.uptomar.dam2026.apisfield.domain.model.HiveSensors
@@ -100,3 +102,6 @@ fun VisitDto.toDomain() = Visit(
 )
 
 fun ApiaryInput.toRequest() = ApiaryRequest(name, label, latitude, longitude)
+
+/** O modelo vai em minúsculas, como no contrato (`"starter"` ou `"pro"`). */
+fun HiveInput.toRequest() = HiveRequest(name, model.name.lowercase(), apiaryId)

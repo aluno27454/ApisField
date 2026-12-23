@@ -85,6 +85,12 @@ data class Apiary(
  */
 data class ApiaryInput(val name: String, val label: String, val latitude: Double, val longitude: Double)
 
+/**
+ * Dados de uma colmeia a criar ou a alterar, já validados e sem espaços nas pontas. Mudar o
+ * [apiaryId] muda a colmeia de apiário (transumância); a localização passa a ser a do novo.
+ */
+data class HiveInput(val name: String, val model: HiveModel, val apiaryId: Int)
+
 /** Leitura de um dia do histórico. [value] é nulo quando não houve dados nesse dia. */
 data class SensorReading(val label: String, val date: LocalDate, val value: Double?)
 

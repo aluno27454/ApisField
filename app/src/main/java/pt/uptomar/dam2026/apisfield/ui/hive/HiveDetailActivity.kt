@@ -11,6 +11,7 @@ import android.view.MenuItem
 import android.view.View
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
@@ -57,6 +58,9 @@ import kotlin.math.roundToInt
  * Detalhe de uma colmeia: estado, avisos e leituras, com as que estão fora do normal a vermelho.
  *
  * Abre-se com [intent]. A lógica está no [HiveDetailViewModel]; aqui só se desenha o estado.
+ *
+ * A ação Editar abre o [HiveFormActivity]. Se a colmeia mudar ou for apagada, devolve
+ * [android.app.Activity.RESULT_OK], para o ecrã do apiário atualizar a lista.
  */
 class HiveDetailActivity : AppCompatActivity() {
 
@@ -64,11 +68,33 @@ class HiveDetailActivity : AppCompatActivity() {
 
     private val appContainer get() = (application as ApisFieldApp).container
 
+    private val hiveId get() = intent.getIntExtra(EXTRA_ID, 0)
+
     private val vm: HiveDetailViewModel by viewModels {
         viewModelFactory {
-            initializer { HiveDetailViewModel(this@HiveDetailActivity.intent.getIntExtra(EXTRA_ID, 0), appContainer.hiveRepository) }
+            initializer { HiveDetailViewModel(hiveId, appContainer.hiveRepository) }
         }
     }
+
+    /** Volta do formulário: mostra a colmeia como ficou, ou fecha se foi apagada. */
+    private val editHive = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        when (result.resultCode) {
+            RESULT_OK -> {
+                markChanged()
+                vm.refresh()
+            }
+            HiveFormActivity.RESULT_DELETED -> {
+                markChanged()
+                finish()
+            }
+        }
+    }
+
+    /**
+     * A colmeia foi editada aqui. Guarda-se ao rodar o ecrã porque o resultado da Activity não
+     * sobrevive a isso, e sem ele a lista do apiário não se atualizava.
+     */
+    private var changed = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -81,6 +107,7 @@ class HiveDetailActivity : AppCompatActivity() {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         // O nome da colmeia já aparece em grande no cartão.
         title = ""
+        if (savedInstanceState?.getBoolean(STATE_CHANGED) == true) markChanged()
 
         binding.message.btnRetry.setOnClickListener { vm.refresh() }
         binding.btnRegisterVisit.setOnClickListener {
@@ -239,15 +266,32 @@ class HiveDetailActivity : AppCompatActivity() {
 
     private fun tint(color: Int) = ColorStateList.valueOf(ContextCompat.getColor(this, color))
 
+    /** O ecrã que abriu este tem de voltar a pedir a lista. */
+    private fun markChanged() {
+        changed = true
+        setResult(RESULT_OK)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_CHANGED, changed)
+    }
+
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.menu_refresh, menu)
+        menuInflater.inflate(R.menu.menu_hive_detail, menu)
         return true
     }
 
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId != R.id.actionRefresh) return super.onOptionsItemSelected(item)
-        vm.refresh()
-        return true
+    override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
+        R.id.actionEdit -> {
+            editHive.launch(HiveFormActivity.editIntent(this, hiveId))
+            true
+        }
+        R.id.actionRefresh -> {
+            vm.refresh()
+            true
+        }
+        else -> super.onOptionsItemSelected(item)
     }
 
     /** Seta de "voltar": fecha este ecrã e regressa ao que o abriu (painel ou alertas). */
@@ -269,6 +313,7 @@ class HiveDetailActivity : AppCompatActivity() {
 
     companion object {
         private const val EXTRA_ID = "id"
+        private const val STATE_CHANGED = "changed"
 
         /** Intent para abrir o detalhe da colmeia [id], a usar nas colmeias de um apiário e nos alertas. */
         fun intent(context: Context, id: Int): Intent =

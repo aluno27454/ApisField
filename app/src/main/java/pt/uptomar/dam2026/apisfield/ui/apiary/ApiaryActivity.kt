@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
+import android.view.ViewGroup
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
@@ -12,6 +13,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -30,6 +32,7 @@ import pt.uptomar.dam2026.apisfield.ui.common.ScreenUiState
 import pt.uptomar.dam2026.apisfield.ui.common.UiState
 import pt.uptomar.dam2026.apisfield.ui.dashboard.HivesAdapter
 import pt.uptomar.dam2026.apisfield.ui.hive.HiveDetailActivity
+import pt.uptomar.dam2026.apisfield.ui.hive.HiveFormActivity
 
 /**
  * Colmeias de um apiário, com o mesmo cartão do painel. Tocar numa abre o detalhe.
@@ -37,7 +40,8 @@ import pt.uptomar.dam2026.apisfield.ui.hive.HiveDetailActivity
  * Abre-se com [intent]. O nome e o local do apiário vêm no intent, para a toolbar aparecer logo,
  * sem esperar pela API. A lógica está no [ApiaryViewModel].
  *
- * A ação Editar abre o [ApiaryFormActivity]. Se o apiário mudar ou for apagado, devolve
+ * A ação Editar abre o [ApiaryFormActivity] e o botão Nova colmeia o [HiveFormActivity], já com
+ * este apiário escolhido. Se o apiário ou as colmeias mudarem, devolve
  * [android.app.Activity.RESULT_OK], para o painel atualizar a lista.
  */
 class ApiaryActivity : AppCompatActivity() {
@@ -81,8 +85,19 @@ class ApiaryActivity : AppCompatActivity() {
 
     private val apiaryId get() = intent.getIntExtra(EXTRA_ID, 0)
 
+    /**
+     * Volta de uma colmeia (detalhe ou formulário): se mudou, foi criada ou apagada, a lista volta
+     * a ser pedida e o painel também se atualiza.
+     */
+    private val openHive = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == RESULT_OK) {
+            markChanged()
+            vm.refresh()
+        }
+    }
+
     private val hives = HivesAdapter { hive ->
-        startActivity(HiveDetailActivity.intent(this, hive.id))
+        openHive.launch(HiveDetailActivity.intent(this, hive.id))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -102,6 +117,7 @@ class ApiaryActivity : AppCompatActivity() {
 
         binding.list.adapter = hives
         binding.message.btnRetry.setOnClickListener { vm.refresh() }
+        binding.fabNewHive.setOnClickListener { openHive.launch(HiveFormActivity.newIntent(this, apiaryId)) }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -189,11 +205,13 @@ class ApiaryActivity : AppCompatActivity() {
     /** Afasta a toolbar da barra de estado e o fim da lista da barra de gestos (ecrã de ponta a ponta). */
     private fun applySystemInsets() {
         val listPadding = binding.list.paddingBottom
+        val fabMargin = (binding.fabNewHive.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
             val m = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             binding.toolbar.updatePadding(left = m.left, top = m.top, right = m.right)
             binding.body.updatePadding(left = m.left, right = m.right)
             binding.list.updatePadding(bottom = listPadding + m.bottom)
+            binding.fabNewHive.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = fabMargin + m.bottom }
             insets
         }
     }

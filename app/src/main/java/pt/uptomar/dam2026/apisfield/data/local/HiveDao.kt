@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
+import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -33,6 +34,18 @@ abstract class HiveDao {
         deleteAll()
         insert(hives)
     }
+
+    /** Quantas colmeias estão guardadas. Zero quer dizer que a lista ainda não foi pedida à API. */
+    @Query("SELECT COUNT(*) FROM colmeias")
+    abstract suspend fun count(): Int
+
+    /** Junta uma colmeia à cache ou, se já lá estiver (mesmo `id`), troca-a por esta. */
+    @Upsert
+    abstract suspend fun upsert(hive: HiveEntity)
+
+    /** Tira da cache a colmeia [id], se lá estiver. */
+    @Query("DELETE FROM colmeias WHERE id = :id")
+    abstract suspend fun deleteById(id: Int)
 
     @Query("DELETE FROM colmeias")
     protected abstract suspend fun deleteAll()

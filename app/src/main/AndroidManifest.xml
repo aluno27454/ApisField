@@ -59,6 +59,10 @@
             android:name=".ui.apiary.ApiaryFormActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.hive.HiveFormActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
 
         <!-- Detalhe de uma colmeia, aberto a partir das colmeias de um apiário e dos alertas. -->
         <activity
