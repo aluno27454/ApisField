@@ -12,6 +12,7 @@ import pt.uptomar.dam2026.apisfield.domain.model.SyncState
 import pt.uptomar.dam2026.apisfield.domain.model.Temperament
 import pt.uptomar.dam2026.apisfield.domain.model.Visit
 import pt.uptomar.dam2026.apisfield.domain.model.VisitInput
+import pt.uptomar.dam2026.apisfield.domain.model.VisitPhoto
 import java.time.Instant
 
 /**
@@ -76,6 +77,7 @@ fun visit(
     date: Instant = Instant.parse("2026-12-14T10:00:00Z"),
     notes: String? = null,
     photoIds: List<Int> = emptyList(),
+    photos: List<VisitPhoto> = emptyList(),
 ) = Visit(
     id = id,
     hiveId = hive,
@@ -89,6 +91,7 @@ fun visit(
     latitude = null,
     longitude = null,
     photoIds = photoIds,
+    photos = photos,
     authorId = 2,
     localId = localId,
     syncState = if (id == null) SyncState.PENDENTE else SyncState.SINCRONIZADO,
