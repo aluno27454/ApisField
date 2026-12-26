@@ -112,8 +112,11 @@ class FakeApiaries(var list: ApiResult<List<Apiary>> = ApiResult.Success(emptyLi
     val updated = mutableListOf<Pair<Int, ApiaryInput>>()
     val deletedIds = mutableListOf<Int>()
 
+    override val cachedApiaries = MutableStateFlow<List<Apiary>>(emptyList())
+
     override suspend fun apiaries(): ApiResult<List<Apiary>> {
         calls++
+        (list as? ApiResult.Success)?.let { cachedApiaries.value = it.data }
         return list
     }
 
