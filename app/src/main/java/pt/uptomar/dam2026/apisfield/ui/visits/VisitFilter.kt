@@ -2,9 +2,10 @@ package pt.uptomar.dam2026.apisfield.ui.visits
 
 import pt.uptomar.dam2026.apisfield.domain.model.Hive
 import pt.uptomar.dam2026.apisfield.domain.model.Visit
+import java.io.Serializable
 
-/** Um apiário ou uma colmeia que se pode escolher num filtro. */
-data class FilterOption(val id: Int, val name: String)
+/** Um apiário ou uma colmeia que se pode escolher num filtro ou no formulário da visita. */
+data class FilterOption(val id: Int, val name: String) : Serializable
 
 /** O que está escolhido nos filtros da lista de visitas. Null quer dizer todos. */
 data class VisitFilter(val apiary: FilterOption? = null, val hive: FilterOption? = null) {

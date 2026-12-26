@@ -3,6 +3,7 @@ package pt.uptomar.dam2026.apisfield.data.local
 import pt.uptomar.dam2026.apisfield.domain.model.Apiary
 import pt.uptomar.dam2026.apisfield.domain.model.Hive
 import pt.uptomar.dam2026.apisfield.domain.model.Visit
+import pt.uptomar.dam2026.apisfield.domain.model.VisitPhoto
 
 /*
  * Conversão entre as entidades do Room e os modelos de domínio.
@@ -22,31 +23,37 @@ fun Apiary.toEntity() = ApiaryEntity(id, name, label, latitude, longitude, owner
 
 /**
  * Converte uma visita guardada. Os ids das fotografias são os da API, por isso só entram as
- * fotografias que já foram enviadas; as que estão por enviar só entram em [Visit.photoCount].
+ * fotografias que já foram enviadas; as que estão por enviar só entram em [Visit.photoCount] e
+ * [Visit.photos]. As que o utilizador tirou da visita não entram, mesmo que ainda estejam na API.
  */
-fun VisitWithPhotos.toDomain() = Visit(
-    id = visit.serverId,
-    hiveId = visit.hiveId,
-    hiveName = visit.hiveName,
-    date = visit.date,
-    queenSeen = visit.queenSeen,
-    broodLevel = visit.broodLevel,
-    temperament = visit.temperament,
-    treatment = visit.treatment,
-    notes = visit.notes,
-    latitude = visit.latitude,
-    longitude = visit.longitude,
-    photoIds = photos.mapNotNull { it.serverId },
-    authorId = visit.authorId,
-    photoCount = photos.size,
-    localId = visit.localId,
-    syncState = visit.syncState,
-)
+fun VisitWithPhotos.toDomain(): Visit {
+    // O Room não garante a ordem; pelo id, ficam pela ordem em que foram tiradas.
+    val current = photos.filter { !it.isRemoved }.sortedBy { it.id }
+    return Visit(
+        id = visit.serverId,
+        hiveId = visit.hiveId,
+        hiveName = visit.hiveName,
+        date = visit.date,
+        queenSeen = visit.queenSeen,
+        broodLevel = visit.broodLevel,
+        temperament = visit.temperament,
+        treatment = visit.treatment,
+        notes = visit.notes,
+        latitude = visit.latitude,
+        longitude = visit.longitude,
+        photoIds = current.mapNotNull { it.serverId },
+        authorId = visit.authorId,
+        photoCount = current.size,
+        photos = current.map { VisitPhoto(it.id, it.filePath.ifEmpty { null }, it.serverId) },
+        localId = visit.localId,
+        syncState = visit.syncState,
+    )
+}
 
 /**
  * Converte uma visita para a gravar. Uma visita nova ainda não tem `localId`: fica a 0, que é o
  * valor com que o Room sabe que tem de gerar um id. As fotografias gravam-se à parte
- * ([VisitDao.insertPhoto]).
+ * ([VisitDao.saveWithPhotos]).
  */
 fun Visit.toEntity() = VisitEntity(
     localId = localId ?: 0,

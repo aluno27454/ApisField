@@ -62,7 +62,14 @@ Nenhuma exceção chega à UI sem tratamento.
 
 **Injeção de dependências.** É manual, num `AppContainer` criado no `ApisFieldApp`, como no [guia oficial](https://developer.android.com/training/dependency-injection/manual). Para o tamanho da app não se justifica o Hilt, e assim as dependências ficam explícitas.
 
-**Sensores.** A app usa o GPS (localização dos apiários e das visitas) e a câmara (fotos dos quadros). O GPS está isolado em `sensors/LocationProvider`, que pede uma única posição quando o ecrã precisa dela, em vez de seguir a localização continuamente, para não gastar bateria. A câmara usa a app de câmara do sistema (`ActivityResultContracts.TakePicture`). Os cálculos (distância, apiário mais próximo) ficam em `domain/`, sem dependências Android, e têm testes unitários.
+**Sensores.** A app usa o GPS (localização dos apiários e das visitas) e a câmara (fotos dos quadros). O GPS está isolado em `sensors/LocationProvider`, que pede uma única posição quando o ecrã precisa dela, em vez de seguir a localização continuamente, para não gastar bateria. A câmara usa a app de câmara do sistema (`ActivityResultContracts.TakePicture`), que escreve num ficheiro da app através de um `FileProvider`; por isso a ApisField não pede a permissão `CAMERA`. Os cálculos (distância, apiário mais próximo) ficam em `domain/`, sem dependências Android, e têm testes unitários.
+
+**Fotografias das visitas.**
+- Cada fotografia é reduzida (lado maior até 1920 px, JPEG até 2 MB) com o `ImageDecoder`, que também a põe direita e deixa de fora os dados da câmara, como a localização.
+- Os ficheiros ficam em `filesDir/fotos` e o Room só guarda o caminho. As que se tiram num formulário por gravar ficam na cache. O `PhotoStore` apaga os ficheiros que já não são de nenhuma visita.
+- Enviam-se depois da visita, uma a uma. Se uma falhar, a visita continua por enviar, e da vez seguinte só segue o que falta. Uma fotografia removida sem rede fica marcada no Room até a API a apagar.
+- As que só estão na API são descarregadas pelo Coil, com o mesmo cliente HTTP e o mesmo token.
+- Com a câmara aberta, o Android pode fechar a app. O formulário da visita guarda-se num `SavedStateHandle` e volta como estava.
 
 **Alertas.** O `AlertRepository` guarda em memória a última lista e é a fonte única do separador Alertas e do badge da barra inferior, para os dois mostrarem sempre o mesmo. Os alertas marcados como lidos ficam registados à parte: uma lista pedida antes de marcar, que chegue depois, não os volta a pôr por ler.
 

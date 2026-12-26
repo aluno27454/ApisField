@@ -13,20 +13,27 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import pt.uptomar.dam2026.apisfield.data.local.VisitDao
 import pt.uptomar.dam2026.apisfield.data.local.VisitEntity
 import pt.uptomar.dam2026.apisfield.data.local.VisitPhotoEntity
 import pt.uptomar.dam2026.apisfield.data.local.VisitWithPhotos
 import pt.uptomar.dam2026.apisfield.data.local.toEntity
+import pt.uptomar.dam2026.apisfield.data.photos.PhotoStore
 import pt.uptomar.dam2026.apisfield.data.remote.ApiError
 import pt.uptomar.dam2026.apisfield.data.remote.ApiResult
 import pt.uptomar.dam2026.apisfield.data.remote.createApiService
 import pt.uptomar.dam2026.apisfield.domain.model.BroodLevel
 import pt.uptomar.dam2026.apisfield.domain.model.SyncState
 import pt.uptomar.dam2026.apisfield.domain.model.Temperament
+import pt.uptomar.dam2026.apisfield.domain.model.Visit
 import pt.uptomar.dam2026.apisfield.domain.model.VisitInput
+import pt.uptomar.dam2026.apisfield.domain.model.VisitPhoto
+import pt.uptomar.dam2026.apisfield.photoStore
 import pt.uptomar.dam2026.apisfield.visit
+import java.io.File
 import java.time.Instant
 
 /**
@@ -68,21 +75,32 @@ class VisitRepositoryTest {
         }
         override suspend fun deletePhoto(photo: VisitPhotoEntity) =
             change(photo.visitLocalId) { it.copy(photos = it.photos - photo) }
+        override suspend fun updatePhoto(photo: VisitPhotoEntity) = change(photo.visitLocalId) { visit ->
+            visit.copy(photos = visit.photos.map { if (it.id == photo.id) photo else it })
+        }
+        override suspend fun photoPaths() =
+            rows.value.flatMap { it.photos }.filter { !it.isRemoved && it.filePath != "" }.map { it.filePath }
 
         private fun change(localId: Long, transform: (VisitWithPhotos) -> VisitWithPhotos) =
             rows.update { list -> list.map { if (it.visit.localId == localId) transform(it) else it } }
     }
 
+    @get:Rule
+    val folder = TemporaryFolder()
+
     private val server = MockWebServer()
     private val dao = FakeVisitDao()
+    private lateinit var photos: PhotoStore
     private lateinit var repository: VisitRepository
 
     @Before
     fun setUp() {
         server.start()
+        photos = photoStore(folder.root)
         repository = VisitRepositoryImpl(
             createApiService(server.url("/").toString(), tokenProvider = { "t" }, logRequests = false),
             dao,
+            photos,
             currentUserId = { 2 },
         )
     }
@@ -210,6 +228,7 @@ class VisitRepositoryTest {
         temperament = Temperament.NERVOSA,
         treatment = null,
         notes = "Nova",
+        photos = emptyList(),
     )
 
     @Test
@@ -324,6 +343,177 @@ class VisitRepositoryTest {
         repository.save(pending.localId, input)
 
         assertEquals(listOf(pending.localId), repository.visits.first().map { it.localId })
+    }
+
+    // ---- Fotografias (issue #14) ----
+
+    /** Uma fotografia acabada de tirar no formulário. */
+    private fun newPhoto(content: String = "foto"): VisitPhoto =
+        VisitPhoto(null, photos.newDraft().apply { writeText(content) }.path, null)
+
+    /** Ficheiros das fotografias gravadas. */
+    private fun savedFiles(): List<File> = File(folder.root, "gravadas").listFiles().orEmpty().toList()
+
+    private fun created(id: Int) = MockResponse().setResponseCode(201).setBody("""{"id":$id}""")
+
+    /** A visita 9, já na API, com as fotografias 1 e 2 tiradas neste telemóvel. */
+    private suspend fun sentVisitWithTwoPhotos(): Visit {
+        server.enqueue(MockResponse().setResponseCode(201).setBody(visitJson(9)))
+        server.enqueue(created(1))
+        server.enqueue(created(2))
+        val result = repository.save(null, input.copy(photos = listOf(newPhoto("a"), newPhoto("b"))))
+        repeat(3) { server.takeRequest() }
+        return repository.visit(result.localId).first()!!
+    }
+
+    @Test
+    fun photosAreSentAfterTheVisit() = runTest {
+        server.enqueue(MockResponse().setResponseCode(201).setBody(visitJson(9)))
+        server.enqueue(created(31))
+        server.enqueue(created(32))
+
+        val result = repository.save(null, input.copy(photos = listOf(newPhoto("a"), newPhoto("b"))))
+
+        assertEquals("/api/hives/2/visits", server.takeRequest().path)
+        for (content in listOf("a", "b")) {
+            val request = server.takeRequest()
+            assertEquals("/api/visits/9/photos", request.path)
+            assertEquals("image/jpeg", request.getHeader("Content-Type"))
+            assertEquals(content, request.body.readUtf8())
+        }
+        assertTrue(result is SaveResult.Sent)
+        val saved = repository.visit(result.localId).first()!!
+        assertEquals(listOf(31, 32), saved.photoIds)
+        assertEquals(SyncState.SINCRONIZADO, saved.syncState)
+        // Continuam no telemóvel, para se verem sem rede.
+        assertEquals(listOf("a", "b"), saved.photos.map { File(it.filePath!!).readText() })
+    }
+
+    @Test
+    fun withoutConnectionThePhotosStayWithTheVisit() = runTest {
+        server.shutdown()
+
+        val result = repository.save(null, input.copy(photos = listOf(newPhoto())))
+
+        val saved = repository.visit(result.localId).first()!!
+        assertEquals(SyncState.PENDENTE, saved.syncState)
+        assertEquals(1, saved.photoCount)
+        assertEquals("foto", File(saved.photos.single().filePath!!).readText())
+    }
+
+    @Test
+    fun photoThatFailsLeavesTheVisitPendingAndOnlyWhatIsMissingIsSentAgain() = runTest {
+        server.enqueue(MockResponse().setResponseCode(201).setBody(visitJson(9)))
+        server.enqueue(created(31))
+        server.enqueue(MockResponse().setResponseCode(503))
+        val first = repository.save(null, input.copy(photos = listOf(newPhoto("a"), newPhoto("b"))))
+        assertEquals(SaveResult.Pending(first.localId, ApiError.Server(503)), first)
+        val pending = repository.visit(first.localId).first()!!
+        assertEquals(SyncState.PENDENTE, pending.syncState)
+        repeat(3) { server.takeRequest() }
+
+        // Entretanto chega a lista da API: não pode dar a visita como enviada.
+        load(visitJson(9, photoIds = "31"))
+        assertEquals("/api/visits", server.takeRequest().path)
+        assertEquals(2, repository.visit(first.localId).first()!!.photoCount)
+
+        server.enqueue(MockResponse().setBody(visitJson(9)))
+        server.enqueue(created(32))
+        val second = repository.save(first.localId, input.copy(photos = pending.photos))
+
+        assertEquals(SaveResult.Sent(first.localId), second)
+        assertEquals("PUT", server.takeRequest().method)
+        assertEquals("b", server.takeRequest().body.readUtf8())
+        assertEquals(listOf(31, 32), repository.visit(first.localId).first()!!.photoIds)
+    }
+
+    @Test
+    fun photoRefusedByTheApiMarksTheVisitWithError() = runTest {
+        server.enqueue(MockResponse().setResponseCode(201).setBody(visitJson(9)))
+        server.enqueue(MockResponse().setResponseCode(400).setBody("""{"errors":{"photo":["Tem de ser JPEG."]}}"""))
+
+        val result = repository.save(null, input.copy(photos = listOf(newPhoto())))
+
+        assertEquals(
+            SaveResult.Rejected(result.localId, ApiError.Validation(mapOf("photo" to listOf("Tem de ser JPEG.")))),
+            result,
+        )
+        val saved = repository.visit(result.localId).first()!!
+        assertEquals(SyncState.ERRO, saved.syncState)
+        assertEquals(9, saved.id)
+    }
+
+    @Test
+    fun removedPhotoIsDeletedInTheApiAndOnThePhone() = runTest {
+        val visit = sentVisitWithTwoPhotos()
+        server.enqueue(MockResponse().setBody(visitJson(9)))
+        server.enqueue(MockResponse().setResponseCode(204))
+
+        val result = repository.save(visit.localId, input.copy(photos = visit.photos.drop(1)))
+
+        assertTrue(result is SaveResult.Sent)
+        server.takeRequest()
+        val request = server.takeRequest()
+        assertEquals("DELETE", request.method)
+        assertEquals("/api/photos/1", request.path)
+        assertEquals(listOf(2), repository.visit(result.localId).first()!!.photoIds)
+        assertEquals(listOf("b"), savedFiles().map { it.readText() })
+    }
+
+    @Test
+    fun photoRemovedWithoutConnectionIsDeletedInTheApiLater() = runTest {
+        val visit = sentVisitWithTwoPhotos()
+        server.enqueue(MockResponse().setResponseCode(503))
+        val pending = repository.save(visit.localId, input.copy(photos = visit.photos.drop(1)))
+
+        // Já não se vê, mesmo sem a API saber.
+        val hidden = repository.visit(pending.localId).first()!!
+        assertEquals(listOf(2), hidden.photoIds)
+        assertEquals(1, hidden.photoCount)
+        server.takeRequest()
+
+        server.enqueue(MockResponse().setBody(visitJson(9)))
+        server.enqueue(MockResponse().setResponseCode(404)) // já a tinham apagado noutro telemóvel
+        assertTrue(repository.save(pending.localId, input.copy(photos = hidden.photos)) is SaveResult.Sent)
+
+        server.takeRequest()
+        assertEquals("/api/photos/1", server.takeRequest().path)
+        assertEquals(1, dao.photosOfVisit(pending.localId).size)
+    }
+
+    @Test
+    fun photoWithoutFileDoesNotBlockTheVisit() = runTest {
+        val lost = newPhoto()
+        File(lost.filePath!!).delete()
+        server.enqueue(MockResponse().setResponseCode(201).setBody(visitJson(9)))
+
+        val result = repository.save(null, input.copy(photos = listOf(lost)))
+
+        assertTrue(result is SaveResult.Sent)
+        assertEquals(0, repository.visit(result.localId).first()!!.photoCount)
+        assertEquals(1, server.requestCount)
+    }
+
+    @Test
+    fun deletingAVisitDeletesItsPhotoFiles() = runTest {
+        val visit = sentVisitWithTwoPhotos()
+        assertEquals(2, savedFiles().size)
+        server.enqueue(MockResponse().setResponseCode(204))
+
+        repository.delete(visit)
+
+        assertTrue(savedFiles().isEmpty())
+    }
+
+    @Test
+    fun refreshDeletesTheFilesOfPhotosGoneFromTheApi() = runTest {
+        sentVisitWithTwoPhotos()
+
+        load(visitJson(9, photoIds = "2"))
+        assertEquals(listOf("b"), savedFiles().map { it.readText() })
+
+        load() // a visita foi apagada noutro telemóvel
+        assertTrue(savedFiles().isEmpty())
     }
 
     /** Atualiza o repositório com as visitas [json]. */

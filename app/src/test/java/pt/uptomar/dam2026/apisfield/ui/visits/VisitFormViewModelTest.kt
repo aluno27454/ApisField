@@ -1,5 +1,6 @@
 package pt.uptomar.dam2026.apisfield.ui.visits
 
+import androidx.lifecycle.SavedStateHandle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -14,7 +15,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import pt.uptomar.dam2026.apisfield.FakeHives
 import pt.uptomar.dam2026.apisfield.FakeVisits
 import pt.uptomar.dam2026.apisfield.R
@@ -24,9 +27,12 @@ import pt.uptomar.dam2026.apisfield.data.repository.SaveResult
 import pt.uptomar.dam2026.apisfield.domain.model.BroodLevel
 import pt.uptomar.dam2026.apisfield.domain.model.Temperament
 import pt.uptomar.dam2026.apisfield.domain.model.VisitInput
+import pt.uptomar.dam2026.apisfield.domain.model.VisitPhoto
 import pt.uptomar.dam2026.apisfield.hive
+import pt.uptomar.dam2026.apisfield.photoStore
 import pt.uptomar.dam2026.apisfield.ui.common.UiText
 import pt.uptomar.dam2026.apisfield.visit
+import java.io.File
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -35,7 +41,11 @@ import java.time.ZoneOffset
 @OptIn(ExperimentalCoroutinesApi::class)
 class VisitFormViewModelTest {
 
+    @get:Rule
+    val folder = TemporaryFolder()
+
     private val dispatcher = StandardTestDispatcher()
+    private val photos by lazy { photoStore(folder.root, dispatcher) }
     private val visits = FakeVisits()
     private val hives = FakeHives()
     private val now = Instant.parse("2026-12-21T10:30:45Z")
@@ -52,12 +62,12 @@ class VisitFormViewModelTest {
     @After
     fun tearDown() = Dispatchers.resetMain()
 
-    private fun TestScope.newForm(hiveId: Int? = null): VisitFormViewModel =
-        VisitFormViewModel(localId = null, hiveId = hiveId, visits, hives, now = { now }, zone = ZoneOffset.UTC)
+    private fun TestScope.newForm(hiveId: Int? = null, saved: SavedStateHandle = SavedStateHandle()): VisitFormViewModel =
+        VisitFormViewModel(localId = null, hiveId = hiveId, visits, hives, photos, saved, now = { now }, zone = ZoneOffset.UTC)
             .also { advanceUntilIdle() }
 
-    private fun TestScope.editForm(localId: Long = 7): VisitFormViewModel =
-        VisitFormViewModel(localId = localId, hiveId = null, visits, hives, now = { now }, zone = ZoneOffset.UTC)
+    private fun TestScope.editForm(localId: Long = 7, saved: SavedStateHandle = SavedStateHandle()): VisitFormViewModel =
+        VisitFormViewModel(localId = localId, hiveId = null, visits, hives, photos, saved, now = { now }, zone = ZoneOffset.UTC)
             .also { advanceUntilIdle() }
 
     /** Escolhe colmeia, criação e temperamento, o mínimo para gravar. */
@@ -224,6 +234,7 @@ class VisitFormViewModelTest {
             temperament = Temperament.CALMA,
             treatment = null,
             notes = "Quadros cheios",
+            photos = emptyList(),
         )
         assertEquals(listOf(null to expected), visits.saves)
         assertEquals(VisitFormDone(R.string.visit_form_sent), vm.state.value.done)
@@ -366,5 +377,169 @@ class VisitFormViewModelTest {
 
         vm.queenSeenChanged(false)
         assertTrue(vm.hasChanges("", "Antes"))
+    }
+
+    // ---- Fotografias ----
+
+    /** Tira uma fotografia, como a app da câmara: escreve no ficheiro que o formulário lhe dá. */
+    private fun TestScope.takePhoto(vm: VisitFormViewModel, content: String = "foto") {
+        vm.newPhoto()!!.writeText(content)
+        vm.photoTaken(true)
+        advanceUntilIdle()
+    }
+
+    @Test
+    fun takenPhotoIsAddedAndSavedWithTheVisit() = runTest(dispatcher) {
+        val vm = newForm()
+        vm.fillRequired()
+
+        takePhoto(vm)
+
+        val photo = vm.state.value.photos.single()
+        assertNull(photo.id)
+        assertEquals("foto", File(photo.filePath!!).readText())
+        assertTrue(vm.hasChanges("", ""))
+
+        vm.save("", "")
+        advanceUntilIdle()
+        assertEquals(listOf(photo), visits.saves.single().second.photos)
+    }
+
+    @Test
+    fun cancellingTheCameraAddsNothing() = runTest(dispatcher) {
+        val vm = newForm()
+
+        vm.newPhoto()
+        vm.photoTaken(false)
+        advanceUntilIdle()
+
+        assertTrue(vm.state.value.photos.isEmpty())
+        assertTrue(vm.state.value.errors.isEmpty())
+    }
+
+    @Test
+    fun unreadablePhotoShowsAnErrorThatGoesAwayWithTheNextOne() = runTest(dispatcher) {
+        val vm = newForm()
+
+        takePhoto(vm, content = "")
+        assertEquals(UiText.Resource(R.string.visit_form_photo_failed), vm.state.value.errors[VisitField.PHOTOS])
+        assertFalse(vm.state.value.isAddingPhoto)
+
+        takePhoto(vm)
+        assertTrue(vm.state.value.errors.isEmpty())
+        assertEquals(1, vm.state.value.photos.size)
+    }
+
+    @Test
+    fun noMoreThanFivePhotos() = runTest(dispatcher) {
+        val vm = newForm()
+        repeat(5) { takePhoto(vm) }
+
+        assertFalse(vm.state.value.canAddPhoto)
+        assertNull(vm.newPhoto())
+
+        vm.removePhoto(vm.state.value.photos.first())
+        assertTrue(vm.state.value.canAddPhoto)
+    }
+
+    @Test
+    fun removingANewPhotoDeletesItsFile() = runTest(dispatcher) {
+        val vm = newForm()
+        takePhoto(vm)
+        val photo = vm.state.value.photos.single()
+
+        vm.removePhoto(photo)
+
+        assertTrue(vm.state.value.photos.isEmpty())
+        assertFalse(File(photo.filePath!!).exists())
+    }
+
+    @Test
+    fun removingASavedPhotoOnlyCountsAfterSaving() = runTest(dispatcher) {
+        val file = folder.newFile("gravada.jpg")
+        val (first, second) = listOf(VisitPhoto(1, file.path, 31), VisitPhoto(2, null, 32))
+        visits.visits.value = listOf(visit(id = 7, photos = listOf(first, second)))
+        val vm = editForm()
+        assertEquals(listOf(first, second), vm.state.value.photos)
+
+        vm.removePhoto(first)
+
+        // Pode ainda sair sem gravar, e a fotografia tem de lá continuar.
+        assertTrue(file.exists())
+        assertTrue(vm.hasChanges("", ""))
+
+        vm.save("", "")
+        advanceUntilIdle()
+        assertEquals(listOf(second), visits.saves.single().second.photos)
+    }
+
+    @Test
+    fun savingAgainAfterARefusalDoesNotRepeatThePhotos() = runTest(dispatcher) {
+        visits.saveResult = SaveResult.Rejected(5, ApiError.Validation(mapOf("photo" to listOf("Tem de ser JPEG."))))
+        val vm = newForm()
+        vm.fillRequired()
+        takePhoto(vm)
+        // O que fica gravado no telemóvel: a mesma fotografia, já com id.
+        val saved = VisitPhoto(12, "gravada.jpg", null)
+        visits.visits.value = listOf(visit(id = null, localId = 5, photos = listOf(saved)))
+
+        vm.save("", "")
+        advanceUntilIdle()
+
+        assertEquals(UiText.Literal("Tem de ser JPEG."), vm.state.value.errors[VisitField.PHOTOS])
+        assertEquals(listOf(saved), vm.state.value.photos)
+        assertFalse(vm.hasChanges("", ""))
+    }
+
+    // ---- O Android fecha a app com a câmara aberta ----
+
+    @Test
+    fun formComesBackAsItWasAfterTheAppIsKilledWithTheCameraOpen() = runTest(dispatcher) {
+        val saved = SavedStateHandle()
+        val before = newForm(saved = saved)
+        before.fillRequired()
+        before.queenSeenChanged(true)
+        before.dateChosen(LocalDate.of(2026, 12, 20))
+        takePhoto(before, "primeira")
+        before.newPhoto()!!.writeText("segunda")
+        advanceUntilIdle()
+
+        val after = newForm(saved = saved)
+        after.photoTaken(true)
+        advanceUntilIdle()
+
+        val state = after.state.value
+        assertEquals(FilterOption(1, "Apiário 1"), state.apiary)
+        assertEquals(FilterOption(2, "Colmeia 2"), state.hive)
+        assertEquals(listOf(1, 2), state.hives.map { it.id })
+        assertEquals(Instant.parse("2026-12-20T10:30:00Z"), state.date)
+        assertTrue(state.queenSeen)
+        assertEquals(BroodLevel.FORTE, state.broodLevel)
+        assertEquals(Temperament.CALMA, state.temperament)
+        assertEquals(listOf("primeira", "segunda"), state.photos.map { File(it.filePath!!).readText() })
+    }
+
+    @Test
+    fun editedVisitIsNotReadAgainAfterTheAppIsKilled() = runTest(dispatcher) {
+        val saved = SavedStateHandle()
+        visits.visits.value = listOf(visit(id = 7, notes = "Antes"))
+        editForm(saved = saved).selectBrood(BroodLevel.FRACA)
+        advanceUntilIdle()
+
+        val after = editForm(saved = saved)
+
+        assertEquals(BroodLevel.FRACA, after.state.value.broodLevel)
+        // Os textos já se guardam sozinhos nos campos: escrevê-los outra vez apagava o que lá estava.
+        assertNull(after.state.value.fill)
+        assertTrue(after.hasChanges("", "Antes"))
+    }
+
+    @Test
+    fun newFormDeletesPhotosOfAnAbandonedOne() = runTest(dispatcher) {
+        val abandoned = photos.newDraft().apply { writeText("foto") }
+
+        newForm()
+
+        assertFalse(abandoned.exists())
     }
 }

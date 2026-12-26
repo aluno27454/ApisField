@@ -1,6 +1,7 @@
 package pt.uptomar.dam2026.apisfield.ui.visits
 
 import androidx.annotation.StringRes
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -10,19 +11,24 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import pt.uptomar.dam2026.apisfield.R
+import pt.uptomar.dam2026.apisfield.data.photos.PhotoStore
 import pt.uptomar.dam2026.apisfield.data.remote.ApiError
 import pt.uptomar.dam2026.apisfield.data.remote.ApiResult
 import pt.uptomar.dam2026.apisfield.data.remote.message
 import pt.uptomar.dam2026.apisfield.data.repository.HiveRepository
 import pt.uptomar.dam2026.apisfield.data.repository.SaveResult
 import pt.uptomar.dam2026.apisfield.data.repository.VisitRepository
+import pt.uptomar.dam2026.apisfield.domain.PhotoLimits
 import pt.uptomar.dam2026.apisfield.domain.Validators
 import pt.uptomar.dam2026.apisfield.domain.model.BroodLevel
 import pt.uptomar.dam2026.apisfield.domain.model.Hive
 import pt.uptomar.dam2026.apisfield.domain.model.Temperament
 import pt.uptomar.dam2026.apisfield.domain.model.VisitInput
+import pt.uptomar.dam2026.apisfield.domain.model.VisitPhoto
 import pt.uptomar.dam2026.apisfield.ui.common.UiText
 import pt.uptomar.dam2026.apisfield.ui.common.text
+import java.io.File
+import java.io.Serializable
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -30,7 +36,7 @@ import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 
 /** Campos do formulário da visita. */
-enum class VisitField { APIARY, HIVE, DATE, BROOD, TEMPERAMENT, TREATMENT, NOTES }
+enum class VisitField { APIARY, HIVE, DATE, BROOD, TEMPERAMENT, TREATMENT, NOTES, PHOTOS }
 
 /**
  * Texto a escrever nos campos uma única vez, ao abrir uma visita para editar. Depois de escrever, a
@@ -53,6 +59,8 @@ data class VisitFormDone(@param:StringRes val message: Int)
  * @property noHives não há colmeias guardadas no telemóvel, nem rede para as pedir.
  * @property apiaries apiários que têm colmeias; [hives] são as do [apiary] escolhido.
  * @property date dia e hora da visita, ao minuto.
+ * @property photos fotografias da visita, já gravadas ou acabadas de tirar.
+ * @property isAddingPhoto está a reduzir a fotografia que se acabou de tirar.
  * @property message erro geral, mostrado por baixo do botão.
  */
 data class VisitFormUiState(
@@ -68,12 +76,17 @@ data class VisitFormUiState(
     val queenSeen: Boolean = false,
     val broodLevel: BroodLevel? = null,
     val temperament: Temperament? = null,
+    val photos: List<VisitPhoto> = emptyList(),
+    val isAddingPhoto: Boolean = false,
     val fill: VisitFill? = null,
     val errors: Map<VisitField, UiText> = emptyMap(),
     val isSubmitting: Boolean = false,
     val message: UiText? = null,
     val done: VisitFormDone? = null,
-)
+) {
+    /** Dá para tirar outra fotografia? */
+    val canAddPhoto get() = photos.size < PhotoLimits.MAX_PER_VISIT && !isAddingPhoto && !isSubmitting
+}
 
 /**
  * Registar uma visita nova ([localId] `null`) ou editar uma que já existe.
@@ -82,7 +95,12 @@ data class VisitFormUiState(
  * Ao gravar, a visita fica primeiro no telemóvel e o repositório tenta enviá-la logo
  * ([VisitRepository.save]).
  *
+ * Com a câmara aberta, o Android pode fechar a app para lhe dar memória. Por isso o que está no
+ * formulário vai sendo guardado em [saved], e ao voltar está tudo como estava. (Os campos de texto
+ * guardam-se sozinhos.)
+ *
  * @param hiveId colmeia já escolhida numa visita nova (aberta a partir da colmeia ou da lista dela).
+ * @param photoStore ficheiros das fotografias.
  * @param now relógio; nos testes, uma hora fixa.
  * @param zone fuso horário em que se escolhem o dia e a hora.
  */
@@ -91,6 +109,8 @@ class VisitFormViewModel(
     hiveId: Int?,
     private val visits: VisitRepository,
     private val hives: HiveRepository,
+    private val photoStore: PhotoStore,
+    private val saved: SavedStateHandle,
     private val now: () -> Instant = Instant::now,
     private val zone: ZoneId = ZoneId.systemDefault(),
 ) : ViewModel() {
@@ -117,7 +137,7 @@ class VisitFormViewModel(
     private var savedLocalId: Long? = localId
 
     /** O que estava no formulário ao abrir ou na última gravação, para saber se há alterações. */
-    private var original = Snapshot(hiveId, _state.value.date, false, null, null, "", "")
+    private var original = Snapshot(hiveId, _state.value.date, false, null, null, "", "", emptyList())
 
     /**
      * A última gravação foi recusada pela API: a visita está no telemóvel, marcada com erro. Ao sair
@@ -127,8 +147,53 @@ class VisitFormViewModel(
         private set
 
     init {
+        val form = saved.get<SavedForm>(SAVED_FORM)
+        if (form != null) {
+            restore(form)
+        } else {
+            viewModelScope.launch { photoStore.deleteDrafts() }
+            if (localId != null) viewModelScope.launch { load(localId) }
+        }
         viewModelScope.launch { watchHives() }
-        if (localId != null) viewModelScope.launch { load(localId) }
+        viewModelScope.launch { _state.collect(::remember) }
+    }
+
+    /** Guarda o que está no formulário, para o caso de o Android fechar a app (ver [SavedForm]). */
+    private fun remember(state: VisitFormUiState) {
+        if (state.isLoading || state.notFound) return
+        saved[SAVED_FORM] = SavedForm(
+            state.apiary,
+            state.hive,
+            state.date,
+            state.queenSeen,
+            state.broodLevel,
+            state.temperament,
+            state.photos,
+            original,
+            savedLocalId,
+            wasRejected,
+        )
+    }
+
+    /** Põe o formulário como estava quando o Android fechou a app. */
+    private fun restore(form: SavedForm) {
+        // Se a colmeia ainda estava por escolher (as colmeias não tinham chegado), escolhe-se agora.
+        if (form.hive != null) pendingHiveId = null
+        original = form.original
+        savedLocalId = form.localId
+        wasRejected = form.wasRejected
+        _state.update {
+            it.copy(
+                isLoading = false,
+                apiary = form.apiary,
+                hive = form.hive,
+                date = form.date,
+                queenSeen = form.queenSeen,
+                broodLevel = form.broodLevel,
+                temperament = form.temperament,
+                photos = form.photos,
+            )
+        }
     }
 
     /**
@@ -164,6 +229,7 @@ class VisitFormViewModel(
             visit.temperament,
             visit.treatment.orEmpty(),
             visit.notes.orEmpty(),
+            visit.photos,
         )
         _state.update {
             it.copy(
@@ -173,6 +239,7 @@ class VisitFormViewModel(
                 queenSeen = visit.queenSeen,
                 broodLevel = visit.broodLevel,
                 temperament = visit.temperament,
+                photos = visit.photos,
                 fill = VisitFill(visit.treatment.orEmpty(), visit.notes.orEmpty()),
             )
         }
@@ -244,6 +311,45 @@ class VisitFormViewModel(
     fun selectTemperament(temperament: Temperament) =
         _state.update { it.copy(temperament = temperament, errors = it.errors - VisitField.TEMPERAMENT) }
 
+    // ---- Fotografias ----
+
+    /**
+     * Ficheiro onde a câmara vai escrever a próxima fotografia, ou null se já não cabe mais nenhuma.
+     * Quando a câmara fechar, chama-se [photoTaken].
+     */
+    fun newPhoto(): File? {
+        if (!_state.value.canAddPhoto) return null
+        return photoStore.newDraft().also { saved[CAMERA_FILE] = it.path }
+    }
+
+    /** A câmara fechou. Com [taken] a true, a fotografia está no ficheiro que [newPhoto] deu. */
+    fun photoTaken(taken: Boolean) {
+        val file = saved.remove<String>(CAMERA_FILE)?.let(::File) ?: return
+        if (!taken) {
+            file.delete()
+            return
+        }
+        _state.update { it.copy(isAddingPhoto = true, errors = it.errors - VisitField.PHOTOS) }
+        viewModelScope.launch {
+            val reduced = photoStore.reduceDraft(file)
+            _state.update {
+                if (reduced == null) {
+                    val error = UiText.Resource(R.string.visit_form_photo_failed)
+                    it.copy(isAddingPhoto = false, errors = it.errors + (VisitField.PHOTOS to error))
+                } else {
+                    it.copy(isAddingPhoto = false, photos = it.photos + VisitPhoto(null, reduced.path, null))
+                }
+            }
+        }
+    }
+
+    /** Tira a fotografia da visita. Uma que já estava gravada só é apagada ao gravar o formulário. */
+    fun removePhoto(photo: VisitPhoto) {
+        if (_state.value.isSubmitting) return
+        if (photo.id == null) photo.filePath?.let { File(it).delete() }
+        _state.update { it.copy(photos = it.photos - photo, errors = it.errors - VisitField.PHOTOS) }
+    }
+
     fun clearError(field: VisitField) = _state.update { it.copy(errors = it.errors - field) }
 
     /** Os campos de texto já foram escritos. */
@@ -255,7 +361,7 @@ class VisitFormViewModel(
     /** Valida o formulário e, se estiver bem, grava a visita. */
     fun save(treatment: String, notes: String) {
         val state = _state.value
-        if (state.isSubmitting || state.isLoading || state.notFound) return
+        if (state.isSubmitting || state.isAddingPhoto || state.isLoading || state.notFound) return
 
         val choose = UiText.Resource(R.string.visit_form_choose)
         val errors = buildMap {
@@ -281,15 +387,18 @@ class VisitFormViewModel(
             temperament = state.temperament,
             treatment = treatment.trim().ifEmpty { null },
             notes = notes.trim().ifEmpty { null },
+            photos = state.photos,
         )
         val saving = snapshot(treatment, notes)
         _state.update { it.copy(errors = emptyMap(), message = null, isSubmitting = true) }
         viewModelScope.launch {
             val result = visits.save(savedLocalId, input)
             savedLocalId = result.localId
-            original = saving
             wasRejected = result is SaveResult.Rejected
-            _state.update { it.copy(isSubmitting = false).after(result) }
+            // Se o formulário ficar aberto, as fotografias já são as gravadas: gravar outra vez não as repete.
+            val photos = visits.visit(result.localId).first()?.photos ?: state.photos
+            original = saving.copy(photos = photos)
+            _state.update { it.copy(isSubmitting = false, photos = photos).after(result) }
         }
     }
 
@@ -311,6 +420,7 @@ class VisitFormViewModel(
             "temperament" to VisitField.TEMPERAMENT,
             "treatment" to VisitField.TREATMENT,
             "notes" to VisitField.NOTES,
+            "photo" to VisitField.PHOTOS,
         )
         for ((apiName, messages) in errors) {
             val field = fields[apiName] ?: continue
@@ -319,7 +429,7 @@ class VisitFormViewModel(
     }
 
     private fun snapshot(treatment: String, notes: String) = with(_state.value) {
-        Snapshot(hive?.id, date, queenSeen, broodLevel, temperament, treatment.trim(), notes.trim())
+        Snapshot(hive?.id, date, queenSeen, broodLevel, temperament, treatment.trim(), notes.trim(), photos)
     }
 
     /** Tudo o que o formulário grava, para comparar. */
@@ -331,5 +441,28 @@ class VisitFormViewModel(
         val temperament: Temperament?,
         val treatment: String,
         val notes: String,
-    )
+        val photos: List<VisitPhoto>,
+    ) : Serializable
+
+    /**
+     * O formulário tal como está, exceto os textos, para o repor se o Android fechar a app. É
+     * [Serializable] para o [SavedStateHandle] o conseguir guardar.
+     */
+    private data class SavedForm(
+        val apiary: FilterOption?,
+        val hive: FilterOption?,
+        val date: Instant,
+        val queenSeen: Boolean,
+        val broodLevel: BroodLevel?,
+        val temperament: Temperament?,
+        val photos: List<VisitPhoto>,
+        val original: Snapshot,
+        val localId: Long?,
+        val wasRejected: Boolean,
+    ) : Serializable
+
+    private companion object {
+        const val SAVED_FORM = "form"
+        const val CAMERA_FILE = "cameraFile"
+    }
 }
