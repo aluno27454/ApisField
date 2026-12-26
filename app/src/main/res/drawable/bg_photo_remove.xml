@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Círculo escuro por trás da cruz que remove uma fotografia, para se ver sobre qualquer imagem. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:inset="10dp">
+    <shape android:shape="oval">
+        <solid android:color="#B31B1A0F" />
+    </shape>
+</inset>

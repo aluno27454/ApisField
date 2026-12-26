@@ -191,6 +191,7 @@
     <string name="visit_brood_label">Criação</string>
     <string name="visit_temperament">Temperamento</string>
     <string name="visit_photos_label">Fotografias</string>
+    <string name="visit_photo_description">Fotografia %1$d de %2$d</string>
     <string name="visit_location">Localização</string>
     <string name="visit_coordinates">%1$.5f; %2$.5f</string>
     <string name="visit_treatment">Tratamento</string>
@@ -218,6 +219,13 @@
     <string name="visit_form_pick_date">Dia da visita</string>
     <string name="visit_form_pick_time">Hora da visita</string>
     <string name="visit_form_treatment_hint">Por exemplo: ácido oxálico</string>
+    <string name="visit_form_take_photo">Tirar foto</string>
+    <string name="visit_form_photo_count">Fotografias: %1$d de %2$d</string>
+    <string name="visit_form_photo_remove">Remover a fotografia %1$d</string>
+    <string name="visit_form_photo_remove_title">Remover esta fotografia?</string>
+    <string name="visit_form_photo_remove_confirm">Remover</string>
+    <string name="visit_form_photo_failed">Não deu para usar esta fotografia. Tenta tirá-la outra vez.</string>
+    <string name="visit_form_no_camera">Não há nenhuma app de câmara instalada.</string>
     <string name="visit_form_save">Gravar</string>
     <string name="visit_form_sent">Visita gravada.</string>
     <string name="visit_form_pending">Sem ligação à API: a visita ficou guardada no telemóvel, por enviar.</string>
@@ -319,6 +327,7 @@
         <item>Room</item>
         <item>KSP (Kotlin Symbol Processing)</item>
         <item>Google Play Services Location</item>
+        <item>Coil</item>
     </string-array>
     <string-array name="about_libraries_sources" translatable="false">
         <item>https://developer.android.com/jetpack/androidx</item>
@@ -332,6 +341,7 @@
         <item>https://developer.android.com/training/data-storage/room</item>
         <item>https://github.com/google/ksp</item>
         <item>https://developers.google.com/android/guides/setup</item>
+        <item>https://coil-kt.github.io/coil/</item>
     </string-array>
 
     <!-- Erros da API (data/remote/ApiError.kt) -->

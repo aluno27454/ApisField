@@ -92,6 +92,20 @@
             android:name=".ui.about.AboutActivity"
             android:exported="false"
             android:label="@string/about_title" />
+
+        <!--
+            Dá à app da câmara acesso a um só ficheiro, onde ela escreve a fotografia. Como é a app
+            da câmara do telemóvel que fotografa, a ApisField não precisa da permissão CAMERA.
+        -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fotos"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/photo_paths" />
+        </provider>
     </application>
 
 </manifest>

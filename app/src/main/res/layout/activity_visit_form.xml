@@ -214,6 +214,58 @@
                         android:minLines="3" />
                 </com.google.android.material.textfield.TextInputLayout>
 
+                <TextView
+                    style="@style/Widget.ApisField.VisitForm.Section"
+                    android:text="@string/visit_photos_label" />
+
+                <!-- As miniaturas são acrescentadas pelo código (item_photo_thumb): no máximo 5. -->
+                <HorizontalScrollView
+                    android:id="@+id/scrollPhotos"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="4dp"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:id="@+id/photos"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal" />
+                </HorizontalScrollView>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnPhoto"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/visit_form_take_photo"
+                    android:textColor="@color/option_text"
+                    app:icon="@drawable/ic_camera"
+                    app:iconGravity="textStart"
+                    app:iconTint="@color/option_text" />
+
+                <!-- Enquanto se reduz a fotografia que se acabou de tirar. -->
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/photoProgress"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/loading"
+                    android:indeterminate="true"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/tvPhotoCount"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="16dp"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="@color/medium"
+                    tools:text="Fotografias: 2 de 5" />
+
+                <TextView
+                    android:id="@+id/tvPhotoError"
+                    style="@style/Widget.ApisField.VisitForm.Error" />
+
                 <!-- Erros que não pertencem a nenhum campo. -->
                 <TextView
                     android:id="@+id/tvMessage"
