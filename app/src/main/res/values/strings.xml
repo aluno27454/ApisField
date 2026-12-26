@@ -226,6 +226,8 @@
     <string name="visit_form_not_found_text">Pode ter sido apagada entretanto.</string>
     <string name="visit_form_discard_title">Sair sem gravar?</string>
     <string name="visit_form_discard_message">As alterações a esta visita perdem-se.</string>
+    <string name="visit_form_rejected_title">Sair sem corrigir?</string>
+    <string name="visit_form_rejected_message">A API não aceitou esta visita. Fica guardada no telemóvel como a gravaste, marcada com erro, e podes corrigi-la mais tarde em Visitas.</string>
     <string name="visit_form_discard">Sair</string>
     <string name="visit_form_keep_editing">Continuar</string>
     <string name="yes">Sim</string>
