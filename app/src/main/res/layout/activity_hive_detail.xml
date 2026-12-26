@@ -226,6 +226,15 @@
                             android:textColor="@color/medium"
                             tools:text="A carregar…" />
 
+                        <!-- Só com erro: pede outra vez o histórico, sem mexer nas leituras. -->
+                        <Button
+                            android:id="@+id/btnHistoryRetry"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/try_again"
+                            android:visibility="gone" />
+
                         <LinearLayout
                             android:id="@+id/groupCharts"
                             android:layout_width="match_parent"

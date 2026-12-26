@@ -37,6 +37,9 @@ class HiveDetailViewModel(private val id: Int, private val hives: HiveRepository
     /** Os dois pedidos a decorrer, para não os repetir a cada toque em Atualizar. */
     private var requests: Job? = null
 
+    /** O pedido do histórico pedido em [retryHistory], para não o repetir a cada toque. */
+    private var historyRetry: Job? = null
+
     init {
         refresh()
     }
@@ -52,6 +55,13 @@ class HiveDetailViewModel(private val id: Int, private val hives: HiveRepository
             launch { loadHive() }
             launch { loadHistory() }
         }
+    }
+
+    /** Pede outra vez só o histórico, depois de ter falhado. As leituras no ecrã ficam como estão. */
+    fun retryHistory() {
+        if (requests?.isActive == true || historyRetry?.isActive == true) return
+        _history.value = UiState.Loading
+        historyRetry = viewModelScope.launch { loadHistory() }
     }
 
     private suspend fun loadHive() {
