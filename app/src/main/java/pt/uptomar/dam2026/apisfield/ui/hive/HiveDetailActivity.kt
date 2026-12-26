@@ -131,7 +131,9 @@ class HiveDetailActivity : AppCompatActivity() {
         val content = state.content
         binding.scroll.isVisible = content is UiState.Success
         binding.progress.isVisible = content is UiState.Loading
-        binding.refreshProgress.isVisible = state.isRefreshing && content is UiState.Success
+        // Sem ligação, o ecrã pode estar vazio e mesmo assim a atualizar: mostra-se a barra na mesma.
+        binding.refreshProgress.isVisible = state.isRefreshing && (content is UiState.Success || state.isOffline)
+        binding.offlineBanner.root.isVisible = state.isOffline
         binding.message.root.isVisible = content is UiState.Error
 
         when (content) {

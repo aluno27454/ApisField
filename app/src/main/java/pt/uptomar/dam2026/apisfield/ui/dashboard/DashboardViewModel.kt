@@ -6,8 +6,10 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import pt.uptomar.dam2026.apisfield.data.remote.ApiError
 import pt.uptomar.dam2026.apisfield.data.remote.ApiResult
 import pt.uptomar.dam2026.apisfield.data.remote.message
 import pt.uptomar.dam2026.apisfield.data.repository.ApiaryRepository
@@ -31,6 +33,9 @@ data class DashboardData(val summary: DashboardSummary, val apiaries: List<Apiar
  * o ViewModel.
  *
  * As colmeias só servem para o resumo do topo: a lista do ecrã é a dos apiários.
+ *
+ * Sem rede, mostra as listas guardadas no telemóvel da última vez que os pedidos correram bem
+ * ([ScreenUiState.withoutConnection]).
  */
 class DashboardViewModel(
     private val hives: HiveRepository,
@@ -56,19 +61,28 @@ class DashboardViewModel(
             val apiariesResult = apiariesRequest.await()
             val hivesResult = hivesRequest.await()
 
+            val error = (apiariesResult as? ApiResult.Failure)?.error ?: (hivesResult as? ApiResult.Failure)?.error
+            if (error == ApiError.NoConnection) {
+                val saved = saved()
+                _state.update { it.withoutConnection(saved) }
+                return@launch
+            }
             _state.update {
-                when {
-                    apiariesResult is ApiResult.Failure -> it.withFailure(apiariesResult.error.message())
-                    hivesResult is ApiResult.Failure -> it.withFailure(hivesResult.error.message())
-                    else -> it.withContent(
-                        contentOf(
-                            (apiariesResult as ApiResult.Success).data,
-                            (hivesResult as ApiResult.Success).data,
-                        )
+                if (error != null) it.withFailure(error.message())
+                else it.withContent(
+                    contentOf(
+                        (apiariesResult as ApiResult.Success).data,
+                        (hivesResult as ApiResult.Success).data,
                     )
-                }
+                )
             }
         }
+    }
+
+    /** O painel feito com as listas guardadas no telemóvel, ou null se não houver apiários guardados. */
+    private suspend fun saved(): UiState<DashboardData>? {
+        val savedApiaries = apiaries.cachedApiaries.first()
+        return if (savedApiaries.isEmpty()) null else contentOf(savedApiaries, hives.cachedHives.first())
     }
 
     /** A Snackbar já apareceu: sem isto, voltava a aparecer ao rodar o ecrã. */

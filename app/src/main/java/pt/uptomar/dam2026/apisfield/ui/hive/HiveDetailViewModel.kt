@@ -6,8 +6,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import pt.uptomar.dam2026.apisfield.data.remote.ApiError
 import pt.uptomar.dam2026.apisfield.data.remote.ApiResult
 import pt.uptomar.dam2026.apisfield.data.remote.message
 import pt.uptomar.dam2026.apisfield.data.repository.HiveRepository
@@ -20,6 +22,9 @@ import pt.uptomar.dam2026.apisfield.ui.common.UiState
  * Carrega uma colmeia pelo [id] e o seu histórico. O primeiro carregamento é feito ao criar o ViewModel.
  *
  * O histórico tem um estado à parte: se só ele falhar, as leituras atuais aparecem na mesma.
+ *
+ * Sem rede, mostra a colmeia guardada no telemóvel, com as últimas leituras conhecidas. O histórico
+ * não se guarda: fica o erro dele, com "Tentar outra vez".
  */
 class HiveDetailViewModel(private val id: Int, private val hives: HiveRepository) : ViewModel() {
 
@@ -51,6 +56,11 @@ class HiveDetailViewModel(private val id: Int, private val hives: HiveRepository
 
     private suspend fun loadHive() {
         val result = hives.hive(id)
+        if (result is ApiResult.Failure && result.error == ApiError.NoConnection) {
+            val saved = hives.cachedHives.first().find { it.id == id }?.let { UiState.Success(it) }
+            _state.update { it.withoutConnection(saved) }
+            return
+        }
         _state.update {
             when (result) {
                 is ApiResult.Success -> it.withContent(UiState.Success(result.data))

@@ -16,6 +16,10 @@
         app:subtitleTextColor="@color/light"
         app:titleTextColor="@color/light" />
 
+    <include
+        android:id="@+id/offlineBanner"
+        layout="@layout/view_offline_banner" />
+
     <FrameLayout
         android:id="@+id/body"
         android:layout_width="match_parent"

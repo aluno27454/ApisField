@@ -335,6 +335,7 @@
     </string-array>
 
     <!-- Erros da API (data/remote/ApiError.kt) -->
+    <string name="offline_banner">Sem ligação — a mostrar os últimos dados conhecidos</string>
     <string name="error_no_connection">Sem ligação. Verifica a Internet e tenta outra vez.</string>
     <string name="error_unauthorized">A sessão terminou. Inicia sessão outra vez.</string>
     <string name="error_forbidden">Não tens permissão para fazer isto.</string>
