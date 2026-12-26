@@ -47,9 +47,11 @@ data class VisitEntity(
  * caminho, porque guardar imagens dentro do SQLite torna-o lento e grande. Nas fotografias de
  * visitas que vieram da API, o caminho está vazio: a imagem não está no telemóvel.
  * [serverId] é o id da fotografia na API, depois de enviada.
+ * [isRemoved] indica que o utilizador a tirou da visita, mas a API ainda não sabe (podia não haver
+ * rede): já não se mostra, e a linha só sai depois de a API a apagar.
  *
  * A chave estrangeira com `onDelete = CASCADE` faz com que, ao apagar uma visita, o SQLite apague
- * sozinho as suas fotografias (os ficheiros têm de ser apagados à parte, pelo código da #14).
+ * sozinho as suas fotografias. Os ficheiros são apagados à parte (`PhotoStore.deleteUnused`).
  */
 @Entity(
     tableName = "fotos_visita",
@@ -68,6 +70,7 @@ data class VisitPhotoEntity(
     val visitLocalId: Long,
     val filePath: String,
     val serverId: Int? = null,
+    val isRemoved: Boolean = false,
 )
 
 /**

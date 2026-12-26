@@ -1,5 +1,6 @@
 package pt.uptomar.dam2026.apisfield.domain.model
 
+import java.io.Serializable
 import java.time.Instant
 import java.time.LocalDate
 
@@ -139,6 +140,7 @@ enum class SyncState { SINCRONIZADO, PENDENTE, ERRO }
  *
  * @property id id na API; é null enquanto a visita ainda não foi enviada.
  * @property photoCount número de fotografias, incluindo as que ainda estão por enviar (que não têm id em [photoIds]).
+ * @property photos as fotografias, para as mostrar; só está preenchido nas visitas lidas do telemóvel.
  * @property localId id na base de dados do telemóvel; é null nas visitas que vieram só da API.
  * @property syncState se a visita já chegou à API.
  */
@@ -157,13 +159,27 @@ data class Visit(
     val photoIds: List<Int>,
     val authorId: Int,
     val photoCount: Int = photoIds.size,
+    val photos: List<VisitPhoto> = emptyList(),
     val localId: Long? = null,
     val syncState: SyncState = SyncState.SINCRONIZADO,
 )
 
 /**
+ * Fotografia de um quadro, tirada numa visita.
+ *
+ * É [Serializable] para o formulário a poder guardar se o Android fechar a app com a câmara aberta.
+ *
+ * @property id id na base de dados do telemóvel; null numa acabada de tirar, que ainda não foi gravada.
+ * @property filePath ficheiro no telemóvel; null se a imagem só está na API.
+ * @property serverId id na API; null enquanto não é enviada.
+ */
+data class VisitPhoto(val id: Long?, val filePath: String?, val serverId: Int?) : Serializable
+
+/**
  * O que o formulário das visitas grava. A localização e o autor não vêm do formulário: o
  * repositório mantém os que a visita já tinha.
+ *
+ * @property photos as fotografias com que a visita fica: as que já tinha e não estão aqui são apagadas.
  */
 data class VisitInput(
     val hiveId: Int,
@@ -174,4 +190,5 @@ data class VisitInput(
     val temperament: Temperament,
     val treatment: String?,
     val notes: String?,
+    val photos: List<VisitPhoto>,
 )
