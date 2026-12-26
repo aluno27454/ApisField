@@ -146,6 +146,23 @@ class HiveDetailViewModelTest {
     }
 
     @Test
+    fun retryingTheHistoryRequestsOnlyTheHistory() = runTest(dispatcher) {
+        val hives = FakeHives(hive = ApiResult.Success(hive(7)), history = ApiResult.Failure(ApiError.NoConnection))
+        val vm = HiveDetailViewModel(7, hives)
+        advanceUntilIdle()
+        assertEquals(UiState.Error(R.string.error_no_connection), vm.history.value)
+
+        hives.history = ApiResult.Success(history)
+        vm.retryHistory()
+        assertEquals(UiState.Loading, vm.history.value)
+        advanceUntilIdle()
+
+        assertEquals(UiState.Success(history), vm.history.value)
+        // As leituras já estão no ecrã: não se volta a pedir a colmeia.
+        assertEquals(listOf(7), hives.requestedIds)
+    }
+
+    @Test
     fun historyWithoutValuesIsEmpty() = runTest(dispatcher) {
         val empty = HiveHistory(series(null, null), series(null, null), emptyList())
         val vm = HiveDetailViewModel(
