@@ -16,6 +16,10 @@
         android:theme="@style/ThemeOverlay.ApisField.Toolbar"
         app:titleTextColor="@color/light" />
 
+    <include
+        android:id="@+id/offlineBanner"
+        layout="@layout/view_offline_banner" />
+
     <FrameLayout
         android:id="@+id/body"
         android:layout_width="match_parent"
@@ -221,6 +225,15 @@
                             android:textAppearance="?attr/textAppearanceBodyMedium"
                             android:textColor="@color/medium"
                             tools:text="A carregar…" />
+
+                        <!-- Só com erro: pede outra vez o histórico, sem mexer nas leituras. -->
+                        <Button
+                            android:id="@+id/btnHistoryRetry"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/try_again"
+                            android:visibility="gone" />
 
                         <LinearLayout
                             android:id="@+id/groupCharts"

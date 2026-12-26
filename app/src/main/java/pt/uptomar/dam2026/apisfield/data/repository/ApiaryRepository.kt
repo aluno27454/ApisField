@@ -1,6 +1,9 @@
 package pt.uptomar.dam2026.apisfield.data.repository
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import pt.uptomar.dam2026.apisfield.data.local.ApiaryDao
+import pt.uptomar.dam2026.apisfield.data.local.toDomain
 import pt.uptomar.dam2026.apisfield.data.local.toEntity
 import pt.uptomar.dam2026.apisfield.data.remote.ApiError
 import pt.uptomar.dam2026.apisfield.data.remote.ApiResult
@@ -13,6 +16,12 @@ import pt.uptomar.dam2026.apisfield.domain.model.ApiaryInput
 
 /** Apiários do utilizador. É uma interface para os ViewModels serem testados com uma versão falsa, sem rede. */
 interface ApiaryRepository {
+    /**
+     * A última lista guardada no telemóvel, por nome. Vazia se ainda não se pediu nenhuma
+     * ([apiaries]). O painel mostra-a quando não há rede.
+     */
+    val cachedApiaries: Flow<List<Apiary>>
+
     /**
      * Pede a lista de apiários à API, cada um com o número de colmeias e o pior estado entre elas.
      * O administrador recebe os de todos os utilizadores. Quando o pedido corre bem, a lista fica
@@ -38,6 +47,8 @@ class ApiaryRepositoryImpl(
     private val api: ApiService,
     private val cache: ApiaryDao,
 ) : ApiaryRepository {
+
+    override val cachedApiaries: Flow<List<Apiary>> = cache.observeAll().map { list -> list.map { it.toDomain() } }
 
     /**
      * Se o pedido falhar, a cache fica como estava: mais vale a lista antiga do que nenhuma.

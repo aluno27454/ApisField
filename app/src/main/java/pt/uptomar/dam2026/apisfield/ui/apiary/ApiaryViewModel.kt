@@ -5,8 +5,10 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import pt.uptomar.dam2026.apisfield.data.remote.ApiError
 import pt.uptomar.dam2026.apisfield.data.remote.ApiResult
 import pt.uptomar.dam2026.apisfield.data.remote.message
 import pt.uptomar.dam2026.apisfield.data.repository.HiveRepository
@@ -16,6 +18,9 @@ import pt.uptomar.dam2026.apisfield.ui.common.UiState
 
 /**
  * Carrega as colmeias do apiário [apiaryId]. O primeiro carregamento é feito ao criar o ViewModel.
+ *
+ * Sem rede, mostra as colmeias deste apiário que estão guardadas no telemóvel (a lista completa,
+ * que o painel guarda; ver [HiveRepository.cachedHives]).
  */
 class ApiaryViewModel(private val apiaryId: Int, private val hives: HiveRepository) : ViewModel() {
 
@@ -33,15 +38,28 @@ class ApiaryViewModel(private val apiaryId: Int, private val hives: HiveReposito
         _state.update { it.loading() }
         viewModelScope.launch {
             val result = hives.hivesOfApiary(apiaryId)
+            val saved = if (result is ApiResult.Failure && result.error == ApiError.NoConnection) saved() else null
             _state.update {
-                when (result) {
-                    is ApiResult.Success ->
-                        it.withContent(if (result.data.isEmpty()) UiState.Empty else UiState.Success(result.data))
-                    is ApiResult.Failure -> it.withFailure(result.error.message())
+                when {
+                    result is ApiResult.Success -> it.withContent(contentOf(result.data))
+                    result is ApiResult.Failure && result.error == ApiError.NoConnection -> it.withoutConnection(saved)
+                    else -> it.withFailure((result as ApiResult.Failure).error.message())
                 }
             }
         }
     }
+
+    /**
+     * As colmeias deste apiário guardadas no telemóvel, ou null se não houver nenhuma lista guardada.
+     * Se a lista guardada não tiver colmeias deste apiário, é porque ele não as tem: fica vazio.
+     */
+    private suspend fun saved(): UiState<List<Hive>>? {
+        val all = hives.cachedHives.first()
+        return if (all.isEmpty()) null else contentOf(all.filter { it.apiaryId == apiaryId })
+    }
+
+    private fun contentOf(list: List<Hive>): UiState<List<Hive>> =
+        if (list.isEmpty()) UiState.Empty else UiState.Success(list)
 
     /** A Snackbar já apareceu: sem isto, voltava a aparecer ao rodar o ecrã. */
     fun noticeShown() = _state.update { it.copy(notice = null) }

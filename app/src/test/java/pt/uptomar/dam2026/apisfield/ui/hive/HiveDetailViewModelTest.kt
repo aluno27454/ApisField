@@ -10,6 +10,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -62,14 +63,54 @@ class HiveDetailViewModelTest {
         val vm = HiveDetailViewModel(7, hives)
         advanceUntilIdle()
 
-        hives.hive = ApiResult.Failure(ApiError.NoConnection)
+        hives.hive = ApiResult.Failure(ApiError.Server(500))
         vm.refresh()
         assertTrue(vm.state.value.isRefreshing)
         advanceUntilIdle()
 
         assertEquals(UiState.Success(hive(7)), vm.state.value.content)
-        assertEquals(R.string.error_no_connection, vm.state.value.notice)
+        assertEquals(R.string.error_server, vm.state.value.notice)
         assertFalse(vm.state.value.isRefreshing)
+    }
+
+    // ---- Sem rede ----
+
+    @Test
+    fun withoutConnectionShowsTheSavedHiveWithTheOfflineBanner() = runTest(dispatcher) {
+        val hives = FakeHives(hive = ApiResult.Failure(ApiError.NoConnection))
+        hives.cachedHives.value = listOf(hive(6), hive(7, HiveStatus.WARNING))
+        val vm = HiveDetailViewModel(7, hives)
+        advanceUntilIdle()
+
+        assertEquals(UiState.Success(hive(7, HiveStatus.WARNING)), vm.state.value.content)
+        assertTrue(vm.state.value.isOffline)
+        assertNull(vm.state.value.notice)
+    }
+
+    @Test
+    fun withoutConnectionAndHiveNotSavedShowsTheError() = runTest(dispatcher) {
+        val hives = FakeHives(hive = ApiResult.Failure(ApiError.NoConnection))
+        hives.cachedHives.value = listOf(hive(6))
+        val vm = HiveDetailViewModel(7, hives)
+        advanceUntilIdle()
+
+        assertEquals(UiState.Error(R.string.error_no_connection), vm.state.value.content)
+        assertFalse(vm.state.value.isOffline)
+    }
+
+    @Test
+    fun refreshWithoutConnectionKeepsTheReadingsAndShowsTheOfflineBanner() = runTest(dispatcher) {
+        val hives = FakeHives(hive = ApiResult.Success(hive(7)))
+        val vm = HiveDetailViewModel(7, hives)
+        advanceUntilIdle()
+
+        hives.hive = ApiResult.Failure(ApiError.NoConnection)
+        vm.refresh()
+        advanceUntilIdle()
+
+        assertEquals(UiState.Success(hive(7)), vm.state.value.content)
+        assertTrue(vm.state.value.isOffline)
+        assertNull(vm.state.value.notice)
     }
 
     @Test
@@ -102,6 +143,23 @@ class HiveDetailViewModelTest {
         advanceUntilIdle()
 
         assertEquals(UiState.Success(history), vm.history.value)
+    }
+
+    @Test
+    fun retryingTheHistoryRequestsOnlyTheHistory() = runTest(dispatcher) {
+        val hives = FakeHives(hive = ApiResult.Success(hive(7)), history = ApiResult.Failure(ApiError.NoConnection))
+        val vm = HiveDetailViewModel(7, hives)
+        advanceUntilIdle()
+        assertEquals(UiState.Error(R.string.error_no_connection), vm.history.value)
+
+        hives.history = ApiResult.Success(history)
+        vm.retryHistory()
+        assertEquals(UiState.Loading, vm.history.value)
+        advanceUntilIdle()
+
+        assertEquals(UiState.Success(history), vm.history.value)
+        // As leituras já estão no ecrã: não se volta a pedir a colmeia.
+        assertEquals(listOf(7), hives.requestedIds)
     }
 
     @Test
