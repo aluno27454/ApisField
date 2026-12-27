@@ -73,7 +73,11 @@ Nenhuma exceção chega à UI sem tratamento.
 
 **Alertas.** O `AlertRepository` guarda em memória a última lista e é a fonte única do separador Alertas e do badge da barra inferior, para os dois mostrarem sempre o mesmo. Os alertas marcados como lidos ficam registados à parte: uma lista pedida antes de marcar, que chegue depois, não os volta a pôr por ler.
 
-**Apiários.** O GPS do telemóvel tem 5 a 15 m de erro e as colmeias de um apiário estão a 1–2 m umas das outras, por isso a localização é guardada no apiário e não em cada colmeia. Nas visitas, o GPS identifica o apiário e o apicultor escolhe a colmeia.
+**Apiários.** O GPS do telemóvel tem 5 a 15 m de erro e as colmeias de um apiário estão a 1–2 m umas das outras, por isso a localização é guardada no apiário e não em cada colmeia. Nas visitas, o GPS identifica o apiário e o apicultor escolhe a colmeia:
+- Ao abrir uma visita nova, a app pede uma posição e compara-a com os apiários guardados no Room que têm colmeias (`Geo.nearestApiary`), por isso funciona sem rede. A 100 m ou menos, o apiário fica escolhido; mais longe, escolhe-se à mão.
+- O que o apicultor já tiver escolhido não é trocado, a não ser que ele toque em "Usar a minha localização".
+- Uma posição com mais de 100 m de erro (a localização aproximada do Android anda pelos 2 km) não serve para escolher o apiário nem fica gravada.
+- A permissão só é pedida quando se toca no botão. Sem ela, tudo o resto do formulário funciona.
 
 ## Bibliotecas e código de terceiros
 
