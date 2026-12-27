@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Única pasta que a app da câmara pode ver: a das fotografias por gravar (data/photos/PhotoStore.kt). -->
+<paths>
+    <cache-path
+        name="fotos"
+        path="fotos/" />
+</paths>

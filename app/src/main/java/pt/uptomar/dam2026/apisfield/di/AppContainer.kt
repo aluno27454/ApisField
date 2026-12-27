@@ -1,11 +1,16 @@
 package pt.uptomar.dam2026.apisfield.di
 
 import android.content.Context
+import coil3.SingletonImageLoader
+import okhttp3.OkHttpClient
 import pt.uptomar.dam2026.apisfield.BuildConfig
 import pt.uptomar.dam2026.apisfield.data.local.AppDatabase
 import pt.uptomar.dam2026.apisfield.data.local.SessionStore
+import pt.uptomar.dam2026.apisfield.data.photos.JpegReducer
+import pt.uptomar.dam2026.apisfield.data.photos.PhotoStore
 import pt.uptomar.dam2026.apisfield.data.remote.ApiService
 import pt.uptomar.dam2026.apisfield.data.remote.createApiService
+import pt.uptomar.dam2026.apisfield.data.remote.createHttpClient
 import pt.uptomar.dam2026.apisfield.data.repository.AlertRepository
 import pt.uptomar.dam2026.apisfield.data.repository.AlertRepositoryImpl
 import pt.uptomar.dam2026.apisfield.data.repository.ApiaryRepository
@@ -18,6 +23,7 @@ import pt.uptomar.dam2026.apisfield.data.repository.VisitRepository
 import pt.uptomar.dam2026.apisfield.data.repository.VisitRepositoryImpl
 import pt.uptomar.dam2026.apisfield.sensors.FusedLocationProvider
 import pt.uptomar.dam2026.apisfield.sensors.LocationProvider
+import java.io.File
 
 /**
  * Contentor de dependências da app (injeção de dependências manual).
@@ -38,20 +44,35 @@ class AppContainer(private val appContext: Context) {
     val session: SessionStore by lazy { SessionStore(appContext) }
 
     /**
-     * Cliente da API. O endereço depende do tipo de build (ver app/build.gradle.kts) e os
-     * pedidos só são escritos no Logcat em debug. Cada pedido leva o token da [session]; se a API
-     * responder 401, a sessão termina e a MainActivity volta ao login.
+     * Cliente HTTP da API. Os pedidos só são escritos no Logcat em debug. Cada pedido leva o token
+     * da [session]; se a API responder 401, a sessão termina e a MainActivity volta ao login.
      */
-    val api: ApiService by lazy {
-        createApiService(
-            baseUrl = BuildConfig.API_BASE_URL,
+    val httpClient: OkHttpClient by lazy {
+        createHttpClient(
             tokenProvider = { session.token },
             logRequests = BuildConfig.DEBUG,
             onSessionExpired = { session.clear() },
         )
     }
 
-    val authRepository: AuthRepository by lazy { AuthRepositoryImpl(api, session, database) }
+    /** Rotas da API. O endereço depende do tipo de build (ver app/build.gradle.kts). */
+    val api: ApiService by lazy { createApiService(BuildConfig.API_BASE_URL, httpClient) }
+
+    /** Ficheiros das fotografias das visitas. */
+    val photoStore: PhotoStore by lazy {
+        PhotoStore(
+            savedDir = File(appContext.filesDir, "fotos"),
+            draftDir = File(appContext.cacheDir, "fotos"),
+            reducer = JpegReducer,
+            clearImageCache = {
+                val loader = SingletonImageLoader.get(appContext)
+                loader.memoryCache?.clear()
+                loader.diskCache?.clear()
+            },
+        )
+    }
+
+    val authRepository: AuthRepository by lazy { AuthRepositoryImpl(api, session, database, photoStore) }
 
     /**
      * Base de dados local (apiários e colmeias em cache, e visitas por enviar).
@@ -67,7 +88,7 @@ class AppContainer(private val appContext: Context) {
 
     /** Visitas: as da API e as que estão por enviar, todas na [database]. */
     val visitRepository: VisitRepository by lazy {
-        VisitRepositoryImpl(api, database.visits(), currentUserId = { session.user.value?.id })
+        VisitRepositoryImpl(api, database.visits(), photoStore, currentUserId = { session.user.value?.id })
     }
 
     /** Alertas das colmeias, só da API. */

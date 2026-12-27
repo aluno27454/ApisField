@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -16,6 +17,8 @@ import org.junit.runner.RunWith
 import pt.uptomar.dam2026.apisfield.data.local.AppDatabase
 import pt.uptomar.dam2026.apisfield.data.local.SessionStore
 import pt.uptomar.dam2026.apisfield.data.local.toEntity
+import pt.uptomar.dam2026.apisfield.data.photos.JpegReducer
+import pt.uptomar.dam2026.apisfield.data.photos.PhotoStore
 import pt.uptomar.dam2026.apisfield.data.remote.createApiService
 import pt.uptomar.dam2026.apisfield.domain.model.BroodLevel
 import pt.uptomar.dam2026.apisfield.domain.model.Role
@@ -23,6 +26,7 @@ import pt.uptomar.dam2026.apisfield.domain.model.SyncState
 import pt.uptomar.dam2026.apisfield.domain.model.Temperament
 import pt.uptomar.dam2026.apisfield.domain.model.User
 import pt.uptomar.dam2026.apisfield.domain.model.Visit
+import java.io.File
 import java.time.Instant
 
 /**
@@ -38,6 +42,7 @@ class AuthRepositoryImplTest {
     private lateinit var context: Context
     private lateinit var db: AppDatabase
     private lateinit var session: SessionStore
+    private lateinit var photosDir: File
     private lateinit var repository: AuthRepositoryImpl
 
     @Before
@@ -46,7 +51,8 @@ class AuthRepositoryImplTest {
         db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
         session = SessionStore(context)
         val api = createApiService("http://localhost/", { null }, logRequests = false)
-        repository = AuthRepositoryImpl(api, session, db)
+        photosDir = File(context.cacheDir, "teste-fotos").apply { mkdirs() }
+        repository = AuthRepositoryImpl(api, session, db, PhotoStore(photosDir, File(photosDir, "rascunhos"), JpegReducer))
         session.save("token-de-teste", User(7, "Samuel Ponte", "samuel@apisfield.pt", Role.USER))
     }
 
@@ -54,6 +60,7 @@ class AuthRepositoryImplTest {
     fun tearDown() {
         session.clear()
         db.close()
+        photosDir.deleteRecursively()
     }
 
     private fun visit(state: SyncState) = Visit(
@@ -75,9 +82,11 @@ class AuthRepositoryImplTest {
     fun logoutDeletesLocalDataAndTheSession() = runTest {
         db.visits().insert(visit(SyncState.PENDENTE).toEntity())
         db.visits().insert(visit(SyncState.SINCRONIZADO).toEntity())
+        val photo = File(photosDir, "foto.jpg").apply { writeText("foto") }
 
         repository.logout()
 
+        assertFalse(photo.exists())
         assertTrue(db.visits().observeAll().first().isEmpty())
         assertEquals(0, repository.unsentVisitCount())
         assertNull(session.token)

@@ -156,6 +156,22 @@ class AppDatabaseTest {
         assertTrue(db.visits().photosOfVisit(localId).isEmpty())
     }
 
+    @Test
+    fun savingAVisitKeepsAddsAndRemovesPhotos() = runTest {
+        val localId = db.visits().saveWithPhotos(visit().toEntity(), emptySet(), listOf("a.jpg", "b.jpg", "c.jpg"))
+        val (a, b, c) = db.visits().photosOfVisit(localId).sortedBy { it.id }
+        db.visits().updatePhoto(b.copy(serverId = 10))
+
+        // Fica a "a", saem a "b" (já está na API) e a "c" (nunca lá chegou), e entra a "d".
+        db.visits().saveWithPhotos(visit().toEntity().copy(localId = localId), setOf(a.id), listOf("d.jpg"))
+
+        assertEquals(listOf("a.jpg", "d.jpg"), db.visits().observe(localId).first()!!.toDomain().photos.map { it.filePath })
+        assertEquals(listOf("a.jpg", "d.jpg"), db.visits().photoPaths().sorted())
+        val rows = db.visits().photosOfVisit(localId)
+        assertEquals(listOf(10), rows.filter { it.isRemoved }.map { it.serverId })
+        assertTrue(rows.none { it.id == c.id })
+    }
+
     private fun fromApi(id: Int, notes: String? = null, photoIds: List<Int> = emptyList()) =
         visit(syncState = SyncState.SINCRONIZADO).copy(id = id, notes = notes, photoIds = photoIds, photoCount = photoIds.size)
 
