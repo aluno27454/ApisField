@@ -1,5 +1,6 @@
 package pt.uptomar.dam2026.apisfield.domain.model
 
+import pt.uptomar.dam2026.apisfield.domain.GeoPoint
 import java.io.Serializable
 import java.time.Instant
 import java.time.LocalDate
@@ -176,9 +177,11 @@ data class Visit(
 data class VisitPhoto(val id: Long?, val filePath: String?, val serverId: Int?) : Serializable
 
 /**
- * O que o formulário das visitas grava. A localização e o autor não vêm do formulário: o
- * repositório mantém os que a visita já tinha.
+ * O que o formulário das visitas grava. O autor não vem do formulário: o repositório mantém o que a
+ * visita já tinha.
  *
+ * @property location onde estava o telemóvel ao registar a visita; null se não se souber ou ao
+ * editar, e nesse caso fica a que a visita já tinha.
  * @property photos as fotografias com que a visita fica: as que já tinha e não estão aqui são apagadas.
  */
 data class VisitInput(
@@ -190,5 +193,6 @@ data class VisitInput(
     val temperament: Temperament,
     val treatment: String?,
     val notes: String?,
+    val location: GeoPoint?,
     val photos: List<VisitPhoto>,
 )

@@ -44,6 +44,8 @@ import pt.uptomar.dam2026.apisfield.domain.PhotoLimits
 import pt.uptomar.dam2026.apisfield.domain.model.BroodLevel
 import pt.uptomar.dam2026.apisfield.domain.model.Temperament
 import pt.uptomar.dam2026.apisfield.domain.model.VisitPhoto
+import pt.uptomar.dam2026.apisfield.ui.common.LocationAccess
+import pt.uptomar.dam2026.apisfield.ui.common.LocationPermission
 import pt.uptomar.dam2026.apisfield.ui.common.UiText
 import pt.uptomar.dam2026.apisfield.ui.common.dateOnly
 import pt.uptomar.dam2026.apisfield.ui.common.resolve
@@ -51,6 +53,7 @@ import pt.uptomar.dam2026.apisfield.ui.common.timeOnly
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
+import kotlin.math.roundToInt
 
 /**
  * Formulário para registar uma visita ([newVisit]) ou editar uma que já existe ([edit]).
@@ -76,6 +79,8 @@ class VisitFormActivity : AppCompatActivity() {
                     hiveId,
                     appContainer.visitRepository,
                     appContainer.hiveRepository,
+                    appContainer.apiaryRepository,
+                    appContainer.locationProvider,
                     appContainer.photoStore,
                     createSavedStateHandle(),
                 )
@@ -84,6 +89,11 @@ class VisitFormActivity : AppCompatActivity() {
     }
 
     private val zone: ZoneId get() = ZoneId.systemDefault()
+
+    /** Só com a localização aproximada também se tenta: o ViewModel vê se a precisão chega. */
+    private val permission = LocationPermission(this) {
+        if (it == LocationAccess.DENIED) vm.locationDenied() else vm.locate()
+    }
 
     /** Abre a app da câmara do telemóvel. Diz se a fotografia foi tirada; o ficheiro é o que se lhe deu. */
     private val takePhoto = registerForActivityResult(ActivityResultContracts.TakePicture()) { vm.photoTaken(it) }
@@ -108,6 +118,7 @@ class VisitFormActivity : AppCompatActivity() {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         setTitle(if (localId == null) R.string.visit_form_new_title else R.string.visit_form_edit_title)
 
+        binding.btnLocate.setOnClickListener { permission.ask() }
         binding.btnApiary.setOnClickListener { chooseApiary() }
         binding.btnHive.setOnClickListener { chooseHive() }
         binding.btnDate.setOnClickListener { pickDate() }
@@ -161,6 +172,7 @@ class VisitFormActivity : AppCompatActivity() {
             vm.fillDone()
         }
 
+        showPlace(state)
         showWhere(state)
         binding.btnDate.text = dateOnly(state.date, zone)
         binding.btnDate.contentDescription = getString(R.string.visit_form_date_description, binding.btnDate.text)
@@ -189,6 +201,40 @@ class VisitFormActivity : AppCompatActivity() {
             Toast.makeText(this, it.message, Toast.LENGTH_LONG).show()
             finish()
         }
+    }
+
+    /** Onde o apicultor está. O botão para pedir a localização só aparece se ainda não se souber. */
+    private fun showPlace(state: VisitFormUiState) {
+        val place = state.place
+        val text = when (place) {
+            null, VisitPlace.NoPermission -> null
+            VisitPlace.Locating -> getString(R.string.location_locating)
+            is VisitPlace.Found -> {
+                val message = when {
+                    place.isHere -> R.string.visit_form_here
+                    state.apiary == null -> R.string.visit_form_far_choose
+                    else -> R.string.visit_form_far
+                }
+                getString(message, distance(place.meters), place.name)
+            }
+            is VisitPlace.Imprecise ->
+                if (place.accuracyMeters == null) getString(R.string.visit_form_gps_unknown_accuracy)
+                else getString(R.string.visit_form_gps_imprecise, place.accuracyMeters)
+            is VisitPlace.Failed -> getString(place.message)
+        }
+        binding.tvPlace.isVisible = text != null
+        binding.tvPlace.text = text
+        binding.placeProgress.isVisible = place == VisitPlace.Locating
+        binding.btnLocate.isVisible =
+            place != null && place != VisitPlace.Locating && !(place is VisitPlace.Found && place.isHere)
+        binding.btnLocate.isEnabled = !state.isSubmitting
+    }
+
+    /** "23 m" ou, a partir de 1 km, "1,2 km". Nunca é 0 m, que daria a ideia de que o GPS é exato. */
+    private fun distance(meters: Double): String {
+        val rounded = meters.roundToInt().coerceAtLeast(1)
+        return if (rounded < 1000) getString(R.string.distance_meters, rounded)
+        else getString(R.string.distance_kilometers, meters / 1000)
     }
 
     /** Apiário e colmeia. Numa visita a editar não se mudam, e o texto por baixo explica porquê. */

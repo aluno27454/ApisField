@@ -43,6 +43,41 @@
                     android:layout_marginTop="0dp"
                     android:text="@string/visit_form_where" />
 
+                <!-- Onde o GPS diz que o apicultor está. Lido pelo TalkBack quando muda. -->
+                <TextView
+                    android:id="@+id/tvPlace"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="4dp"
+                    android:accessibilityLiveRegion="polite"
+                    android:drawablePadding="8dp"
+                    android:gravity="center_vertical"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textColor="@color/medium"
+                    android:visibility="gone"
+                    app:drawableStartCompat="@drawable/ic_place"
+                    app:drawableTint="@color/medium"
+                    tools:text="Estás a 23 m do Apiário do Nabão" />
+
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/placeProgress"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="4dp"
+                    android:contentDescription="@string/location_locating"
+                    android:indeterminate="true"
+                    android:visibility="gone" />
+
+                <!-- Só quando ainda não se sabe em que apiário está. -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnLocate"
+                    style="@style/Widget.Material3.Button.TextButton.Icon"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/location_use"
+                    android:visibility="gone"
+                    app:icon="@drawable/ic_my_location" />
+
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnApiary"
                     style="@style/Widget.ApisField.VisitForm.Choice"

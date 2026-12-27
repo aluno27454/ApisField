@@ -210,6 +210,17 @@
     <string name="visit_form_edit_title">Editar visita</string>
     <string name="visit_form_new">Nova visita</string>
     <string name="visit_form_where">Onde</string>
+    <!-- Distância até ao apiário: "23 m" ou "1,2 km". -->
+    <string name="distance_meters">%1$d m</string>
+    <string name="distance_kilometers">%1$.1f km</string>
+    <string name="visit_form_here">Estás a %1$s do %2$s</string>
+    <string name="visit_form_far">Estás a %1$s do %2$s, o apiário mais próximo.</string>
+    <string name="visit_form_far_choose">Estás a %1$s do %2$s, o apiário mais próximo. Escolhe o apiário.</string>
+    <string name="visit_form_gps_imprecise">A localização está pouco precisa (±%1$d m) para saber em que apiário estás. Ao ar livre, espera uns segundos e tenta outra vez.</string>
+    <string name="visit_form_gps_unknown_accuracy">O telemóvel não indicou a precisão da localização, por isso não dá para saber em que apiário estás.</string>
+    <string name="visit_form_gps_denied">Sem a permissão de localização, a app não sabe em que apiário estás.</string>
+    <string name="visit_form_gps_off">A localização do telemóvel está desligada. Liga-a nas definições e tenta outra vez.</string>
+    <string name="visit_form_gps_unavailable">O GPS não respondeu a tempo. Ao ar livre funciona melhor.</string>
     <string name="visit_form_when">Quando</string>
     <string name="visit_form_choose_apiary">Escolhe o apiário</string>
     <string name="visit_form_choose_hive">Escolhe a colmeia</string>
