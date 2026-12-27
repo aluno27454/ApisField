@@ -1,6 +1,7 @@
 package pt.uptomar.dam2026.apisfield.ui.visits
 
 import androidx.lifecycle.SavedStateHandle
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -18,18 +19,24 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import pt.uptomar.dam2026.apisfield.FakeApiaries
 import pt.uptomar.dam2026.apisfield.FakeHives
+import pt.uptomar.dam2026.apisfield.FakeLocation
 import pt.uptomar.dam2026.apisfield.FakeVisits
 import pt.uptomar.dam2026.apisfield.R
+import pt.uptomar.dam2026.apisfield.apiary
 import pt.uptomar.dam2026.apisfield.data.remote.ApiError
 import pt.uptomar.dam2026.apisfield.data.remote.ApiResult
 import pt.uptomar.dam2026.apisfield.data.repository.SaveResult
+import pt.uptomar.dam2026.apisfield.domain.GeoPoint
 import pt.uptomar.dam2026.apisfield.domain.model.BroodLevel
 import pt.uptomar.dam2026.apisfield.domain.model.Temperament
 import pt.uptomar.dam2026.apisfield.domain.model.VisitInput
 import pt.uptomar.dam2026.apisfield.domain.model.VisitPhoto
 import pt.uptomar.dam2026.apisfield.hive
 import pt.uptomar.dam2026.apisfield.photoStore
+import pt.uptomar.dam2026.apisfield.sensors.GpsFix
+import pt.uptomar.dam2026.apisfield.sensors.LocationOutcome
 import pt.uptomar.dam2026.apisfield.ui.common.UiText
 import pt.uptomar.dam2026.apisfield.visit
 import java.io.File
@@ -48,6 +55,8 @@ class VisitFormViewModelTest {
     private val photos by lazy { photoStore(folder.root, dispatcher) }
     private val visits = FakeVisits()
     private val hives = FakeHives()
+    private val apiaries = FakeApiaries()
+    private val location = FakeLocation(LocationOutcome.PermissionDenied)
     private val now = Instant.parse("2026-12-21T10:30:45Z")
 
     @Before
@@ -57,17 +66,21 @@ class VisitFormViewModelTest {
         hives.cachedHives.value = listOf(
             hive(1, apiary = 1), hive(2, apiary = 1), hive(3, apiary = 2), hive(4, apiary = 2), hive(5, apiary = 3),
         )
+        // O apiário 1 fica a sul; o 2 e o 3 a cerca de 1,1 e 2,2 km dele, para norte.
+        apiaries.cachedApiaries.value = listOf(
+            apiary(1), apiary(2).copy(latitude = 39.61), apiary(3).copy(latitude = 39.62),
+        )
     }
 
     @After
     fun tearDown() = Dispatchers.resetMain()
 
     private fun TestScope.newForm(hiveId: Int? = null, saved: SavedStateHandle = SavedStateHandle()): VisitFormViewModel =
-        VisitFormViewModel(localId = null, hiveId = hiveId, visits, hives, photos, saved, now = { now }, zone = ZoneOffset.UTC)
+        VisitFormViewModel(localId = null, hiveId = hiveId, visits, hives, apiaries, location, photos, saved, now = { now }, zone = ZoneOffset.UTC)
             .also { advanceUntilIdle() }
 
     private fun TestScope.editForm(localId: Long = 7, saved: SavedStateHandle = SavedStateHandle()): VisitFormViewModel =
-        VisitFormViewModel(localId = localId, hiveId = null, visits, hives, photos, saved, now = { now }, zone = ZoneOffset.UTC)
+        VisitFormViewModel(localId = localId, hiveId = null, visits, hives, apiaries, location, photos, saved, now = { now }, zone = ZoneOffset.UTC)
             .also { advanceUntilIdle() }
 
     /** Escolhe colmeia, criação e temperamento, o mínimo para gravar. */
@@ -234,6 +247,7 @@ class VisitFormViewModelTest {
             temperament = Temperament.CALMA,
             treatment = null,
             notes = "Quadros cheios",
+            location = null,
             photos = emptyList(),
         )
         assertEquals(listOf(null to expected), visits.saves)
@@ -377,6 +391,220 @@ class VisitFormViewModelTest {
 
         vm.queenSeenChanged(false)
         assertTrue(vm.hasChanges("", "Antes"))
+    }
+
+    // ---- Apiário mais próximo ----
+
+    /** O GPS diz que o telemóvel está em [latitude], na longitude dos apiários. */
+    private fun at(latitude: Double, accuracy: Float? = 8f) {
+        location.outcome = LocationOutcome.Found(GpsFix(latitude, -8.4, accuracy))
+    }
+
+    private val VisitFormViewModel.found get() = state.value.place as VisitPlace.Found
+
+    @Test
+    fun atAnApiaryItComesChosenAndTheHiveIsLeftToTheUser() = runTest(dispatcher) {
+        at(39.6101) // 11 m a norte do apiário 2
+
+        val vm = newForm()
+
+        assertEquals(FilterOption(2, "Apiário 2"), vm.state.value.apiary)
+        assertEquals(listOf(3, 4), vm.state.value.hives.map { it.id })
+        assertNull(vm.state.value.hive)
+        assertEquals("Apiário 2", vm.found.name)
+        assertEquals(11.1, vm.found.meters, 0.1)
+        assertTrue(vm.found.isHere)
+        assertFalse(vm.hasChanges("", ""))
+    }
+
+    @Test
+    fun farFromEveryApiaryNoneIsChosen() = runTest(dispatcher) {
+        at(39.6015) // 167 m a norte do apiário 1
+
+        val vm = newForm()
+
+        assertNull(vm.state.value.apiary)
+        assertEquals("Apiário 1", vm.found.name)
+        assertFalse(vm.found.isHere)
+    }
+
+    @Test
+    fun hiveChosenByTheGpsIsNotAnUnsavedChange() = runTest(dispatcher) {
+        at(39.62) // o apiário 3 só tem uma colmeia
+
+        val vm = newForm()
+
+        assertEquals(FilterOption(5, "Colmeia 5"), vm.state.value.hive)
+        assertFalse(vm.hasChanges("", ""))
+    }
+
+    @Test
+    fun openedFromAHiveKeepsItWhereverTheUserIs() = runTest(dispatcher) {
+        at(39.61)
+
+        val vm = newForm(hiveId = 1)
+
+        assertEquals(FilterOption(1, "Apiário 1"), vm.state.value.apiary)
+        assertEquals(FilterOption(1, "Colmeia 1"), vm.state.value.hive)
+        assertEquals("Apiário 2", vm.found.name)
+    }
+
+    @Test
+    fun gpsAnsweringLateDoesNotReplaceTheChoiceOfTheUser() = runTest(dispatcher) {
+        at(39.61)
+        location.waitFor = CompletableDeferred()
+        val vm = newForm()
+        assertEquals(VisitPlace.Locating, vm.state.value.place)
+        vm.selectApiary(FilterOption(1, "Apiário 1"))
+
+        location.waitFor!!.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(FilterOption(1, "Apiário 1"), vm.state.value.apiary)
+        assertEquals("Apiário 2", vm.found.name)
+    }
+
+    @Test
+    fun askingForTheLocationReplacesTheChoice() = runTest(dispatcher) {
+        val vm = newForm()
+        assertEquals(VisitPlace.NoPermission, vm.state.value.place)
+        vm.selectApiary(FilterOption(1, "Apiário 1"))
+        vm.selectHive(FilterOption(1, "Colmeia 1"))
+
+        at(39.61)
+        vm.locate()
+        advanceUntilIdle()
+
+        assertEquals(FilterOption(2, "Apiário 2"), vm.state.value.apiary)
+        assertNull(vm.state.value.hive)
+    }
+
+    @Test
+    fun choosingAnotherApiaryAfterTheGpsIsKeptWhenTheListsChange() = runTest(dispatcher) {
+        at(39.61)
+        val vm = newForm()
+        vm.selectApiary(FilterOption(1, "Apiário 1"))
+
+        hives.cachedHives.value += hive(6, apiary = 2)
+        apiaries.cachedApiaries.value = apiaries.cachedApiaries.value.reversed()
+        advanceUntilIdle()
+
+        assertEquals(FilterOption(1, "Apiário 1"), vm.state.value.apiary)
+    }
+
+    @Test
+    fun apiaryWithoutHivesDoesNotCount() = runTest(dispatcher) {
+        apiaries.cachedApiaries.value += apiary(4, hives = 0).copy(latitude = 39.6103)
+        at(39.6103) // em cima do apiário 4, a 33 m do 2
+
+        val vm = newForm()
+
+        assertEquals(FilterOption(2, "Apiário 2"), vm.state.value.apiary)
+        assertEquals("Apiário 2", vm.found.name)
+    }
+
+    @Test
+    fun withoutSavedListsTheApiaryIsChosenWhenTheyArrive() = runTest(dispatcher) {
+        val saved = apiaries.cachedApiaries.value
+        apiaries.cachedApiaries.value = emptyList()
+        apiaries.list = ApiResult.Failure(ApiError.NoConnection)
+        at(39.61)
+        val vm = newForm()
+        assertEquals(1, apiaries.calls)
+        assertNull(vm.state.value.place)
+
+        apiaries.cachedApiaries.value = saved
+        advanceUntilIdle()
+
+        assertEquals(FilterOption(2, "Apiário 2"), vm.state.value.apiary)
+    }
+
+    @Test
+    fun impreciseLocationIsNotTrusted() = runTest(dispatcher) {
+        at(39.61, accuracy = 2000f)
+        val vm = newForm()
+        assertNull(vm.state.value.apiary)
+        assertEquals(VisitPlace.Imprecise(2000), vm.state.value.place)
+
+        at(39.61, accuracy = null)
+        vm.locate()
+        advanceUntilIdle()
+        assertEquals(VisitPlace.Imprecise(null), vm.state.value.place)
+
+        vm.fillRequired()
+        vm.save("", "")
+        advanceUntilIdle()
+        assertNull(visits.saves.single().second.location)
+    }
+
+    @Test
+    fun eachGpsProblemHasItsMessage() = runTest(dispatcher) {
+        val vm = newForm()
+        vm.locationDenied()
+        assertEquals(VisitPlace.Failed(R.string.visit_form_gps_denied), vm.state.value.place)
+
+        location.outcome = LocationOutcome.LocationOff
+        vm.locate()
+        advanceUntilIdle()
+        assertEquals(VisitPlace.Failed(R.string.visit_form_gps_off), vm.state.value.place)
+
+        location.outcome = LocationOutcome.Unavailable
+        vm.locate()
+        advanceUntilIdle()
+        assertEquals(VisitPlace.Failed(R.string.visit_form_gps_unavailable), vm.state.value.place)
+    }
+
+    @Test
+    fun locationIsSavedWithTheVisit() = runTest(dispatcher) {
+        at(39.6101)
+        val vm = newForm()
+        vm.fillRequired()
+
+        vm.save("", "")
+        advanceUntilIdle()
+
+        assertEquals(GeoPoint(39.6101, -8.4), visits.saves.single().second.location)
+    }
+
+    @Test
+    fun visitCanBeSavedBeforeTheGpsAnswers() = runTest(dispatcher) {
+        location.waitFor = CompletableDeferred()
+        val vm = newForm()
+        vm.fillRequired()
+
+        vm.save("", "")
+        advanceUntilIdle()
+
+        assertNull(visits.saves.single().second.location)
+        assertEquals(VisitFormDone(R.string.visit_form_sent), vm.state.value.done)
+    }
+
+    @Test
+    fun editingDoesNotUseTheGps() = runTest(dispatcher) {
+        visits.visits.value = listOf(visit(id = 7))
+        at(39.61)
+
+        val vm = editForm()
+
+        assertEquals(0, location.calls)
+        assertNull(vm.state.value.place)
+    }
+
+    @Test
+    fun locationSurvivesTheAppBeingKilled() = runTest(dispatcher) {
+        val saved = SavedStateHandle()
+        at(39.6101)
+        val before = newForm(saved = saved)
+        before.selectApiary(FilterOption(1, "Apiário 1"))
+        advanceUntilIdle()
+
+        val after = newForm(saved = saved)
+        advanceUntilIdle()
+
+        // Não volta a pedir a posição nem a trocar o apiário escolhido.
+        assertEquals(1, location.calls)
+        assertEquals(FilterOption(1, "Apiário 1"), after.state.value.apiary)
+        assertEquals("Apiário 2", after.found.name)
     }
 
     // ---- Fotografias ----

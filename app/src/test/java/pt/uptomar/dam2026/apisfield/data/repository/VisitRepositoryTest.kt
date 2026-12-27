@@ -25,6 +25,7 @@ import pt.uptomar.dam2026.apisfield.data.photos.PhotoStore
 import pt.uptomar.dam2026.apisfield.data.remote.ApiError
 import pt.uptomar.dam2026.apisfield.data.remote.ApiResult
 import pt.uptomar.dam2026.apisfield.data.remote.createApiService
+import pt.uptomar.dam2026.apisfield.domain.GeoPoint
 import pt.uptomar.dam2026.apisfield.domain.model.BroodLevel
 import pt.uptomar.dam2026.apisfield.domain.model.SyncState
 import pt.uptomar.dam2026.apisfield.domain.model.Temperament
@@ -228,6 +229,7 @@ class VisitRepositoryTest {
         temperament = Temperament.NERVOSA,
         treatment = null,
         notes = "Nova",
+        location = null,
         photos = emptyList(),
     )
 
@@ -343,6 +345,41 @@ class VisitRepositoryTest {
         repository.save(pending.localId, input)
 
         assertEquals(listOf(pending.localId), repository.visits.first().map { it.localId })
+    }
+
+    // ---- Localização (issue #16) ----
+
+    @Test
+    fun locationIsSavedOnThePhoneAndSentToTheApi() = runTest {
+        server.shutdown()
+        val result = repository.save(null, input.copy(location = GeoPoint(39.6036, -8.4091)))
+
+        val saved = repository.visit(result.localId).first()!!
+        assertEquals(39.6036, saved.latitude!!, 0.0)
+        assertEquals(-8.4091, saved.longitude!!, 0.0)
+    }
+
+    @Test
+    fun locationGoesInTheRequest() = runTest {
+        server.enqueue(MockResponse().setResponseCode(201).setBody(visitJson(9)))
+
+        repository.save(null, input.copy(location = GeoPoint(39.6036, -8.4091)))
+
+        val body = server.takeRequest().body.readUtf8()
+        assertTrue(body, body.contains("\"latitude\":39.6036,\"longitude\":-8.4091"))
+    }
+
+    @Test
+    fun editingWithoutLocationKeepsTheOneOfTheVisit() = runTest {
+        server.shutdown()
+        val first = repository.save(null, input.copy(location = GeoPoint(39.6036, -8.4091)))
+
+        repository.save(first.localId, input.copy(notes = "Outra", location = null))
+
+        val saved = repository.visit(first.localId).first()!!
+        assertEquals("Outra", saved.notes)
+        assertEquals(39.6036, saved.latitude!!, 0.0)
+        assertEquals(-8.4091, saved.longitude!!, 0.0)
     }
 
     // ---- Fotografias (issue #14) ----

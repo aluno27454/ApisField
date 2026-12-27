@@ -1,5 +1,6 @@
 package pt.uptomar.dam2026.apisfield
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import pt.uptomar.dam2026.apisfield.data.remote.ApiError
 import pt.uptomar.dam2026.apisfield.data.remote.ApiResult
@@ -142,8 +143,12 @@ class FakeApiaries(var list: ApiResult<List<Apiary>> = ApiResult.Success(emptyLi
 class FakeLocation(var outcome: LocationOutcome = LocationOutcome.Unavailable) : LocationProvider {
     var calls = 0
 
+    /** Se não for null, o GPS só responde quando o teste o completar. */
+    var waitFor: CompletableDeferred<Unit>? = null
+
     override suspend fun currentLocation(): LocationOutcome {
         calls++
+        waitFor?.await()
         return outcome
     }
 }
