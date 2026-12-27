@@ -85,6 +85,13 @@
     <string name="apiary_edit">Editar apiário</string>
 
     <!-- Formulário do apiário: criar, editar e apagar -->
+    <!-- Localização, no formulário do apiário e no da visita (ui/common/LocationPermission.kt) -->
+    <string name="location_use">Usar a minha localização</string>
+    <string name="location_locating">A obter a localização…</string>
+    <string name="location_permission_title">Usar a localização?</string>
+    <string name="location_permission_message">Serve para guardar onde fica cada apiário e, ao registar uma visita, para saber em que apiário estás. A posição fica gravada com a visita. A ApisField nunca usa a localização com a app fechada.</string>
+    <string name="location_permission_continue">Continuar</string>
+
     <string name="apiary_form_new_title">Novo apiário</string>
     <string name="apiary_form_edit_title">Editar apiário</string>
     <string name="apiary_form_name">Nome</string>
@@ -94,8 +101,6 @@
     <string name="apiary_form_location_help">Quando estiveres no apiário, usa a localização do telemóvel. Também podes escrever as coordenadas.</string>
     <string name="apiary_form_latitude">Latitude</string>
     <string name="apiary_form_longitude">Longitude</string>
-    <string name="apiary_form_use_location">Usar a minha localização</string>
-    <string name="apiary_form_locating">A obter a localização…</string>
     <string name="apiary_form_accuracy">Precisão: ±%1$d m</string>
     <string name="apiary_form_accuracy_weak">Precisão fraca: ±%1$d m. Ao ar livre, espera uns segundos e tenta outra vez.</string>
     <string name="apiary_form_accuracy_approximate">Só tens a localização aproximada (±%1$d m). Para guardar onde fica o apiário, dá à ApisField a localização exata nas definições da app, ou escreve as coordenadas.</string>
@@ -103,9 +108,6 @@
     <string name="apiary_form_gps_denied">Sem a permissão de localização. Podes escrever as coordenadas à mão.</string>
     <string name="apiary_form_gps_off">A localização do telemóvel está desligada. Liga-a nas definições ou escreve as coordenadas.</string>
     <string name="apiary_form_gps_unavailable">O GPS não respondeu a tempo. Ao ar livre funciona melhor; também podes escrever as coordenadas.</string>
-    <string name="apiary_form_permission_title">Usar a localização?</string>
-    <string name="apiary_form_permission_message">A ApisField só usa a localização quando tocas no botão, para guardar onde fica o apiário. Nas visitas, serve para saber em que apiário estás.</string>
-    <string name="apiary_form_permission_continue">Continuar</string>
     <string name="apiary_form_save">Gravar</string>
     <string name="apiary_form_delete">Apagar apiário</string>
     <string name="apiary_form_delete_title">Apagar este apiário?</string>
