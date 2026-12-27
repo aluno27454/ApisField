@@ -25,8 +25,10 @@ import kotlinx.coroutines.launch
 import pt.uptomar.dam2026.apisfield.ApisFieldApp
 import pt.uptomar.dam2026.apisfield.R
 import pt.uptomar.dam2026.apisfield.databinding.ActivityVisitDetailBinding
+import pt.uptomar.dam2026.apisfield.databinding.ItemPhotoBinding
 import pt.uptomar.dam2026.apisfield.databinding.ItemSensorBinding
 import pt.uptomar.dam2026.apisfield.domain.model.Visit
+import pt.uptomar.dam2026.apisfield.domain.model.VisitPhoto
 import pt.uptomar.dam2026.apisfield.ui.common.dateAndTime
 import java.time.ZoneId
 
@@ -40,6 +42,9 @@ class VisitDetailActivity : AppCompatActivity() {
     private lateinit var binding: ActivityVisitDetailBinding
 
     private val appContainer get() = (application as ApisFieldApp).container
+
+    /** Fotografias que estão desenhadas, para só as desenhar outra vez quando mudam. */
+    private var shownPhotos: List<VisitPhoto>? = null
 
     private val vm: VisitDetailViewModel by viewModels {
         viewModelFactory {
@@ -112,6 +117,20 @@ class VisitDetailActivity : AppCompatActivity() {
 
         binding.tvTreatment.text = visit.treatment.orNone()
         binding.tvNotes.text = visit.notes.orNone()
+        showPhotos(visit.photos)
+    }
+
+    private fun showPhotos(photos: List<VisitPhoto>) {
+        binding.tvPhotosTitle.isVisible = photos.isNotEmpty()
+        if (photos == shownPhotos) return
+        shownPhotos = photos
+        binding.photos.removeAllViews()
+        photos.forEachIndexed { index, photo ->
+            val image = ItemPhotoBinding.inflate(layoutInflater, binding.photos, false).root
+            binding.photos.addView(image)
+            image.contentDescription = getString(R.string.visit_photo_description, index + 1, photos.size)
+            image.showPhoto(photo)
+        }
     }
 
     private fun String?.orNone() = if (isNullOrBlank()) getString(R.string.visit_none) else this

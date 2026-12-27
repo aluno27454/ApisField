@@ -67,8 +67,33 @@ interface VisitDao {
     @Insert
     suspend fun insertPhoto(photo: VisitPhotoEntity): Long
 
+    @Update
+    suspend fun updatePhoto(photo: VisitPhotoEntity)
+
     @Delete
     suspend fun deletePhoto(photo: VisitPhotoEntity)
+
+    /** Caminhos dos ficheiros das fotografias que ainda fazem falta. */
+    @Query("SELECT filePath FROM fotos_visita WHERE isRemoved = 0 AND filePath != ''")
+    suspend fun photoPaths(): List<String>
+
+    /**
+     * Grava a visita (nova, se o `localId` for 0) e as fotografias com que fica: as que já tinha e
+     * estão em [keptPhotoIds], mais as novas ([newPhotoPaths]). Devolve o `localId`.
+     *
+     * Das outras, as que nunca chegaram à API saem logo; as que lá estão ficam marcadas, para o
+     * envio as apagar também lá.
+     */
+    @Transaction
+    suspend fun saveWithPhotos(visit: VisitEntity, keptPhotoIds: Set<Long>, newPhotoPaths: List<String>): Long {
+        val localId = if (visit.localId == 0L) insert(visit) else visit.localId.also { update(visit) }
+        for (photo in photosOfVisit(localId)) {
+            if (photo.id in keptPhotoIds || photo.isRemoved) continue
+            if (photo.serverId == null) deletePhoto(photo) else updatePhoto(photo.copy(isRemoved = true))
+        }
+        newPhotoPaths.forEach { insertPhoto(VisitPhotoEntity(visitLocalId = localId, filePath = it)) }
+        return localId
+    }
 
     /**
      * Põe as visitas já enviadas iguais às da API ([visits]): junta as novas, atualiza as que

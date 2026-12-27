@@ -7,15 +7,18 @@ import pt.uptomar.dam2026.apisfield.data.local.VisitEntity
 import pt.uptomar.dam2026.apisfield.data.local.toDomain
 import pt.uptomar.dam2026.apisfield.data.local.toEntity
 import pt.uptomar.dam2026.apisfield.data.local.toEntityWithPhotos
+import pt.uptomar.dam2026.apisfield.data.photos.PhotoStore
 import pt.uptomar.dam2026.apisfield.data.remote.ApiError
 import pt.uptomar.dam2026.apisfield.data.remote.ApiResult
 import pt.uptomar.dam2026.apisfield.data.remote.ApiService
 import pt.uptomar.dam2026.apisfield.data.remote.safeApiCall
 import pt.uptomar.dam2026.apisfield.data.remote.dto.VisitRequest
+import pt.uptomar.dam2026.apisfield.data.remote.jpegBody
 import pt.uptomar.dam2026.apisfield.data.remote.toDomain
 import pt.uptomar.dam2026.apisfield.domain.model.SyncState
 import pt.uptomar.dam2026.apisfield.domain.model.Visit
 import pt.uptomar.dam2026.apisfield.domain.model.VisitInput
+import pt.uptomar.dam2026.apisfield.domain.model.VisitPhoto
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -44,6 +47,9 @@ interface VisitRepository {
      * Grava a visita no telemóvel, como `PENDENTE`, e tenta enviá-la logo. Com [localId] null cria
      * uma visita nova; senão altera a que já existe (enviada ou não).
      *
+     * As fotografias seguem depois da visita. Se uma falhar, a visita fica por enviar (ou com erro,
+     * se a API a recusar), e gravar outra vez envia só o que falta.
+     *
      * Mesmo que o envio falhe, a visita fica guardada: o resultado diz em que estado ficou.
      */
     suspend fun save(localId: Long?, input: VisitInput): SaveResult
@@ -67,11 +73,13 @@ sealed interface SaveResult {
 /**
  * Implementação real: as visitas estão no Room ([dao]) e a API só o atualiza.
  *
+ * @param photos ficheiros das fotografias.
  * @param currentUserId id de quem tem a sessão iniciada, que fica como autor das visitas novas.
  */
 class VisitRepositoryImpl(
     private val api: ApiService,
     private val dao: VisitDao,
+    private val photos: PhotoStore,
     private val currentUserId: () -> Int?,
 ) : VisitRepository {
 
@@ -89,7 +97,10 @@ class VisitRepositoryImpl(
         when (val result = safeApiCall { api.getVisits().map { it.toDomain() } }) {
             is ApiResult.Success -> {
                 val list = result.data.filter { it.id !in deletedIds }
-                writeToCache { dao.replaceSynced(list.map { it.toEntityWithPhotos() }) }
+                writeToCache {
+                    dao.replaceSynced(list.map { it.toEntityWithPhotos() })
+                    photos.deleteUnused(dao::photoPaths)
+                }
                 ApiResult.Success(Unit)
             }
             is ApiResult.Failure -> result
@@ -103,6 +114,7 @@ class VisitRepositoryImpl(
             deletedIds += visit.id
         }
         dao.delete(visit.toEntity())
+        photos.deleteUnused(dao::photoPaths)
         return ApiResult.Success(Unit)
     }
 
@@ -124,11 +136,28 @@ class VisitRepositoryImpl(
             authorId = old?.authorId ?: currentUserId() ?: 0,
             syncState = SyncState.PENDENTE,
         )
-        val savedId = if (old == null) dao.insert(visit) else visit.localId.also { dao.update(visit) }
+        val savedId = savePhotosAndVisit(visit, input.photos)
         return send(visit.copy(localId = savedId))
     }
 
-    /** Envia a visita: cria-a na API se ainda lá não existir, senão envia as alterações. */
+    /**
+     * Grava no telemóvel a visita e as suas fotografias, e devolve o `localId`.
+     *
+     * Primeiro o Room e só depois os ficheiros: se a app fechar a meio, fica uma linha sem ficheiro,
+     * que o envio ignora, e nunca um ficheiro que mais ninguém encontra.
+     */
+    private suspend fun savePhotosAndVisit(visit: VisitEntity, list: List<VisitPhoto>): Long {
+        val drafts = list.filter { it.id == null }.mapNotNull { it.filePath }
+        val savedId = dao.saveWithPhotos(visit, list.mapNotNull { it.id }.toSet(), drafts.map(photos::savedPath))
+        drafts.forEach { photos.keep(it) }
+        photos.deleteUnused(dao::photoPaths)
+        return savedId
+    }
+
+    /**
+     * Envia a visita e depois as fotografias: cria-a na API se ainda lá não existir, senão envia as
+     * alterações. Enquanto houver fotografias por tratar, continua PENDENTE.
+     */
     private suspend fun send(visit: VisitEntity): SaveResult {
         val body = visit.toRequest()
         val serverId = visit.serverId
@@ -136,22 +165,58 @@ class VisitRepositoryImpl(
             if (serverId == null) api.createVisit(visit.hiveId, body).toDomain()
             else api.updateVisit(serverId, body).toDomain()
         }
-        return when (result) {
-            is ApiResult.Success -> {
-                dao.markSent(visit.localId, result.data.toEntity())
-                SaveResult.Sent(visit.localId)
+        if (result is ApiResult.Failure) return notSent(visit, result.error)
+
+        val sent = (result as ApiResult.Success).data.toEntity().copy(localId = visit.localId)
+        val hasPhotosToSend = dao.photosOfVisit(visit.localId).any { it.isRemoved || it.serverId == null }
+        if (hasPhotosToSend) {
+            val waiting = sent.copy(syncState = SyncState.PENDENTE)
+            dao.markSent(visit.localId, waiting)
+            sendPhotos(waiting)?.let { error -> return notSent(waiting, error) }
+        }
+        dao.markSent(visit.localId, sent)
+        return SaveResult.Sent(visit.localId)
+    }
+
+    /** O envio da visita (ou de uma das suas fotografias) falhou com [error]. Guarda em que estado fica. */
+    private suspend fun notSent(visit: VisitEntity, error: ApiError): SaveResult = when (error) {
+        // Pode ser só desta vez: fica PENDENTE e segue mais tarde.
+        ApiError.NoConnection, ApiError.Unauthorized, is ApiError.Server, ApiError.InvalidResponse ->
+            SaveResult.Pending(visit.localId, error)
+        // A API não a aceita assim (dados recusados, colmeia que já não existe...).
+        ApiError.Forbidden, ApiError.NotFound, ApiError.Conflict, is ApiError.Validation -> {
+            dao.update(visit.copy(syncState = SyncState.ERRO))
+            SaveResult.Rejected(visit.localId, error)
+        }
+    }
+
+    /**
+     * Apaga na API as fotografias tiradas da visita e envia as novas. Para no primeiro erro, que
+     * devolve; o que já ficou feito está marcado no Room e não se repete.
+     */
+    private suspend fun sendPhotos(visit: VisitEntity): ApiError? {
+        val visitId = requireNotNull(visit.serverId)
+        val (removed, current) = dao.photosOfVisit(visit.localId).partition { it.isRemoved }
+
+        // Primeiro as que saem: a visita pode já ter as 5 que a API permite.
+        for (photo in removed) {
+            val result = safeApiCall { photo.serverId?.let { api.deletePhoto(it) } }
+            if (result is ApiResult.Failure && result.error != ApiError.NotFound) return result.error
+            dao.deletePhoto(photo)
+        }
+        for (photo in current.filter { it.serverId == null }.sortedBy { it.id }) {
+            val jpeg = photos.read(photo.filePath)
+            if (jpeg == null) {
+                // O ficheiro perdeu-se: sem ele não há nada para enviar, hoje ou mais tarde.
+                dao.deletePhoto(photo)
+                continue
             }
-            is ApiResult.Failure -> when (result.error) {
-                // Pode ser só desta vez: fica PENDENTE e segue mais tarde.
-                ApiError.NoConnection, ApiError.Unauthorized, is ApiError.Server, ApiError.InvalidResponse ->
-                    SaveResult.Pending(visit.localId, result.error)
-                // A API não a aceita assim (dados recusados, colmeia que já não existe...).
-                ApiError.Forbidden, ApiError.NotFound, ApiError.Conflict, is ApiError.Validation -> {
-                    dao.update(visit.copy(syncState = SyncState.ERRO))
-                    SaveResult.Rejected(visit.localId, result.error)
-                }
+            when (val result = safeApiCall { api.uploadVisitPhoto(visitId, jpeg.jpegBody()) }) {
+                is ApiResult.Success -> dao.updatePhoto(photo.copy(serverId = result.data.id))
+                is ApiResult.Failure -> return result.error
             }
         }
+        return null
     }
 
     private fun VisitEntity.toRequest() = VisitRequest(

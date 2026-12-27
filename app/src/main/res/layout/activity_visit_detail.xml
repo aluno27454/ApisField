@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Detalhe de uma visita: colmeia e data, o que se observou, o tratamento e as notas. -->
+<!-- Detalhe de uma visita: colmeia e data, o que se observou, o tratamento, as notas e as fotografias. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -130,6 +130,18 @@
                     android:textAppearance="?attr/textAppearanceBodyLarge"
                     android:textColor="@color/dark"
                     android:textIsSelectable="true" />
+
+                <TextView
+                    android:id="@+id/tvPhotosTitle"
+                    style="@style/Widget.ApisField.About.SectionTitle"
+                    android:text="@string/visit_photos_label" />
+
+                <!-- As fotografias são acrescentadas pelo código (item_photo): no máximo 5. -->
+                <LinearLayout
+                    android:id="@+id/photos"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
             </LinearLayout>
         </ScrollView>
 

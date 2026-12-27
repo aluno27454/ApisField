@@ -1,5 +1,6 @@
 package pt.uptomar.dam2026.apisfield.ui.visits
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -8,15 +9,18 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.initializer
@@ -26,6 +30,7 @@ import com.google.android.material.datepicker.CalendarConstraints
 import com.google.android.material.datepicker.DateValidatorPointBackward
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
@@ -34,8 +39,11 @@ import kotlinx.coroutines.launch
 import pt.uptomar.dam2026.apisfield.ApisFieldApp
 import pt.uptomar.dam2026.apisfield.R
 import pt.uptomar.dam2026.apisfield.databinding.ActivityVisitFormBinding
+import pt.uptomar.dam2026.apisfield.databinding.ItemPhotoThumbBinding
+import pt.uptomar.dam2026.apisfield.domain.PhotoLimits
 import pt.uptomar.dam2026.apisfield.domain.model.BroodLevel
 import pt.uptomar.dam2026.apisfield.domain.model.Temperament
+import pt.uptomar.dam2026.apisfield.domain.model.VisitPhoto
 import pt.uptomar.dam2026.apisfield.ui.common.UiText
 import pt.uptomar.dam2026.apisfield.ui.common.dateOnly
 import pt.uptomar.dam2026.apisfield.ui.common.resolve
@@ -48,7 +56,7 @@ import java.time.ZoneOffset
  * Formulário para registar uma visita ([newVisit]) ou editar uma que já existe ([edit]).
  *
  * A lógica está no [VisitFormViewModel]; aqui desenha-se o estado e abrem-se as escolhas (apiário,
- * colmeia, dia e hora). Ao gravar, fecha e diz se a visita foi enviada ou ficou no telemóvel. Se
+ * colmeia, dia e hora) e a câmara. Ao gravar, fecha e diz se a visita foi enviada ou ficou no telemóvel. Se
  * houver alterações por gravar, ou se a API tiver recusado a visita, sair pede confirmação.
  */
 class VisitFormActivity : AppCompatActivity() {
@@ -63,12 +71,25 @@ class VisitFormActivity : AppCompatActivity() {
         viewModelFactory {
             initializer {
                 val hiveId = intent.getIntExtra(EXTRA_HIVE_ID, NO_HIVE_ID).takeIf { it != NO_HIVE_ID }
-                VisitFormViewModel(localId, hiveId, appContainer.visitRepository, appContainer.hiveRepository)
+                VisitFormViewModel(
+                    localId,
+                    hiveId,
+                    appContainer.visitRepository,
+                    appContainer.hiveRepository,
+                    appContainer.photoStore,
+                    createSavedStateHandle(),
+                )
             }
         }
     }
 
     private val zone: ZoneId get() = ZoneId.systemDefault()
+
+    /** Abre a app da câmara do telemóvel. Diz se a fotografia foi tirada; o ficheiro é o que se lhe deu. */
+    private val takePhoto = registerForActivityResult(ActivityResultContracts.TakePicture()) { vm.photoTaken(it) }
+
+    /** Fotografias que estão desenhadas, para só as desenhar outra vez quando mudam. */
+    private var shownPhotos: List<VisitPhoto>? = null
 
     /**
      * Enquanto se põem os botões e o interruptor iguais ao estado, os listeners não avisam o
@@ -100,6 +121,7 @@ class VisitFormActivity : AppCompatActivity() {
         binding.switchQueen.setOnCheckedChangeListener { _, checked -> if (!isShowing) vm.queenSeenChanged(checked) }
         clearErrorOnTyping(binding.etTreatment, VisitField.TREATMENT)
         clearErrorOnTyping(binding.etNotes, VisitField.NOTES)
+        binding.btnPhoto.setOnClickListener { openCamera() }
         binding.btnSave.setOnClickListener {
             vm.save(binding.etTreatment.text.toString(), binding.etNotes.text.toString())
             scrollToFirstError()
@@ -156,9 +178,10 @@ class VisitFormActivity : AppCompatActivity() {
         showError(binding.tvTemperamentError, state.errors[VisitField.TEMPERAMENT])
         binding.tilTreatment.error = state.errors[VisitField.TREATMENT]?.resolve(this)
         binding.tilNotes.error = state.errors[VisitField.NOTES]?.resolve(this)
+        showPhotos(state)
         showError(binding.tvMessage, state.message)
 
-        binding.btnSave.isEnabled = !state.isSubmitting
+        binding.btnSave.isEnabled = !state.isSubmitting && !state.isAddingPhoto
         binding.submitProgress.isVisible = state.isSubmitting
         isShowing = false
 
@@ -191,6 +214,48 @@ class VisitFormActivity : AppCompatActivity() {
         note?.let(binding.tvHiveNote::setText)
     }
 
+    /** Miniaturas das fotografias, com o botão de remover, e quantas ainda se podem tirar. */
+    private fun showPhotos(state: VisitFormUiState) {
+        binding.btnPhoto.isEnabled = state.canAddPhoto
+        binding.photoProgress.isVisible = state.isAddingPhoto
+        binding.tvPhotoCount.text = getString(R.string.visit_form_photo_count, state.photos.size, PhotoLimits.MAX_PER_VISIT)
+        showError(binding.tvPhotoError, state.errors[VisitField.PHOTOS])
+        binding.scrollPhotos.isVisible = state.photos.isNotEmpty()
+
+        if (state.photos == shownPhotos) return
+        shownPhotos = state.photos
+        binding.photos.removeAllViews()
+        state.photos.forEachIndexed { index, photo ->
+            val item = ItemPhotoThumbBinding.inflate(layoutInflater, binding.photos, true)
+            item.ivPhoto.showPhoto(photo)
+            item.ivPhoto.contentDescription = getString(R.string.visit_photo_description, index + 1, state.photos.size)
+            item.btnRemove.contentDescription = getString(R.string.visit_form_photo_remove, index + 1)
+            item.btnRemove.setOnClickListener { confirmRemove(photo) }
+        }
+    }
+
+    private fun confirmRemove(photo: VisitPhoto) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.visit_form_photo_remove_title)
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.visit_form_photo_remove_confirm) { _, _ -> vm.removePhoto(photo) }
+            .show()
+    }
+
+    /**
+     * Abre a câmara para uma fotografia nova. Não há permissão para pedir: quem usa a câmara é a app
+     * dela, que recebe acesso só ao ficheiro onde escreve.
+     */
+    private fun openCamera() {
+        val file = vm.newPhoto() ?: return
+        try {
+            takePhoto.launch(FileProvider.getUriForFile(this, "$packageName.fotos", file))
+        } catch (e: ActivityNotFoundException) {
+            vm.photoTaken(false)
+            Snackbar.make(binding.root, R.string.visit_form_no_camera, Snackbar.LENGTH_LONG).show()
+        }
+    }
+
     /**
      * O botão de gravar fica no fim: se houver erros, o ecrã desliza até ao primeiro, para não
      * ficar escondido lá em cima.
@@ -206,6 +271,7 @@ class VisitFormActivity : AppCompatActivity() {
             VisitField.TEMPERAMENT -> binding.groupTemperament
             VisitField.TREATMENT -> binding.tilTreatment
             VisitField.NOTES -> binding.tilNotes
+            VisitField.PHOTOS -> binding.btnPhoto
         }
         // O botão da data está dentro de uma linha: conta-se a posição dessa linha.
         val top = if (first == VisitField.DATE) (anchor.parent as View).top else anchor.top

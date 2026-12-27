@@ -200,6 +200,12 @@
         <item name="android:textColor">@color/dark</item>
     </style>
 
+    <!-- Cantos das fotografias das visitas, iguais aos dos cartões. -->
+    <style name="ShapeAppearance.ApisField.Photo" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
+    </style>
+
     <!-- Erro de uma escolha, por baixo dela. Escondido até haver erro; o TalkBack lê-o quando aparece. -->
     <style name="Widget.ApisField.VisitForm.Error" parent="">
         <item name="android:layout_width">match_parent</item>

@@ -5,6 +5,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import pt.uptomar.dam2026.apisfield.data.local.AppDatabase
 import pt.uptomar.dam2026.apisfield.data.local.SessionStore
+import pt.uptomar.dam2026.apisfield.data.photos.PhotoStore
 import pt.uptomar.dam2026.apisfield.data.remote.ApiResult
 import pt.uptomar.dam2026.apisfield.data.remote.ApiService
 import pt.uptomar.dam2026.apisfield.data.remote.dto.LoginRequest
@@ -34,8 +35,8 @@ interface AuthRepository {
     suspend fun unsentVisitCount(): Int
 
     /**
-     * Termina a sessão neste dispositivo e apaga os dados locais (colmeias em cache e
-     * visitas), para não ficarem à vista de quem entrar a seguir no mesmo telemóvel.
+     * Termina a sessão neste dispositivo e apaga os dados locais (colmeias em cache, visitas e
+     * fotografias), para não ficarem à vista de quem entrar a seguir no mesmo telemóvel.
      */
     suspend fun logout()
 }
@@ -45,6 +46,7 @@ class AuthRepositoryImpl(
     private val api: ApiService,
     private val session: SessionStore,
     private val database: AppDatabase,
+    private val photos: PhotoStore,
 ) : AuthRepository {
 
     override suspend fun login(email: String, password: String): ApiResult<User> =
@@ -81,8 +83,8 @@ class AuthRepositoryImpl(
 
     private fun deleteLocalData() {
         database.clearAllTables()
-        // Atenção: as fotografias das visitas (issue #14) vão ficar em ficheiros, fora da base de
-        // dados; quando existirem, também têm de ser apagadas aqui.
+        // As fotografias das visitas são ficheiros, fora da base de dados.
+        photos.deleteAll()
     }
 
     /**
