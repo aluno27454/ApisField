@@ -110,6 +110,7 @@ class HiveDetailActivity : AppCompatActivity() {
         if (savedInstanceState?.getBoolean(STATE_CHANGED) == true) markChanged()
 
         binding.message.btnRetry.setOnClickListener { vm.refresh() }
+        binding.btnHistoryRetry.setOnClickListener { vm.retryHistory() }
         binding.btnRegisterVisit.setOnClickListener {
             startActivity(VisitFormActivity.newVisit(this, intent.getIntExtra(EXTRA_ID, 0)))
         }
@@ -131,7 +132,9 @@ class HiveDetailActivity : AppCompatActivity() {
         val content = state.content
         binding.scroll.isVisible = content is UiState.Success
         binding.progress.isVisible = content is UiState.Loading
-        binding.refreshProgress.isVisible = state.isRefreshing && content is UiState.Success
+        // Sem ligação, o ecrã pode estar vazio e mesmo assim a atualizar: mostra-se a barra na mesma.
+        binding.refreshProgress.isVisible = state.isRefreshing && (content is UiState.Success || state.isOffline)
+        binding.offlineBanner.root.isVisible = state.isOffline
         binding.message.root.isVisible = content is UiState.Error
 
         when (content) {
@@ -213,6 +216,7 @@ class HiveDetailActivity : AppCompatActivity() {
     private fun showHistory(state: UiState<HiveHistory>) {
         binding.groupCharts.isVisible = state is UiState.Success
         binding.tvHistory.isVisible = state !is UiState.Success
+        binding.btnHistoryRetry.isVisible = state is UiState.Error
         when (state) {
             is UiState.Loading -> binding.tvHistory.setText(R.string.loading)
             is UiState.Empty -> binding.tvHistory.setText(R.string.chart_empty)

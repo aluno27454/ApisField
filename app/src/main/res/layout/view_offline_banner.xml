@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Faixa por baixo da toolbar quando não há ligação à API e o ecrã mostra os dados guardados no
+    telemóvel (ScreenUiState.isOffline). O TalkBack lê-a quando aparece.
+    O lint vê o fundo na raiz e julga que pinta o ecrã todo (Overdraw); mas é só uma faixa, incluída
+    dentro de outros layouts.
+-->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:accessibilityLiveRegion="polite"
+    android:background="@color/background_offline"
+    android:drawablePadding="12dp"
+    android:gravity="center_vertical"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="10dp"
+    android:text="@string/offline_banner"
+    android:textAppearance="?attr/textAppearanceBodyMedium"
+    android:textColor="@color/dark"
+    android:visibility="gone"
+    app:drawableStartCompat="@drawable/ic_cloud_off"
+    app:drawableTint="@color/medium"
+    tools:ignore="Overdraw" />

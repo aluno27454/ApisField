@@ -2,6 +2,7 @@ package pt.uptomar.dam2026.apisfield.data.repository
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -89,6 +90,15 @@ class ApiaryRepositoryTest {
         val apiaries = (repository.apiaries() as ApiResult.Success).data
 
         assertEquals(apiaries, cache.apiaries.value.map { it.toDomain() })
+    }
+
+    @Test
+    fun savedListIsReadableWithoutConnection() = runTest {
+        server.enqueue(MockResponse().setBody(TWO_APIARIES))
+        val apiaries = (repository.apiaries() as ApiResult.Success).data
+
+        // O painel lê-a quando não há rede.
+        assertEquals(apiaries, repository.cachedApiaries.first())
     }
 
     @Test

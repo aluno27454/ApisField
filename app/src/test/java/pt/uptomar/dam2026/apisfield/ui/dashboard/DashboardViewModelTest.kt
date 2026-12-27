@@ -84,14 +84,15 @@ class DashboardViewModelTest {
 
         assertEquals(UiState.Error(R.string.error_no_connection), vm.state.value.content)
         assertNull(vm.state.value.notice)
+        assertFalse(vm.state.value.isOffline)
     }
 
     @Test
     fun showsTheErrorWhenHivesFail() = runTest(dispatcher) {
-        val vm = dashboard(hives = FakeHives(ApiResult.Failure(ApiError.NoConnection)))
+        val vm = dashboard(hives = FakeHives(ApiResult.Failure(ApiError.Server(500))))
         advanceUntilIdle()
 
-        assertEquals(UiState.Error(R.string.error_no_connection), vm.state.value.content)
+        assertEquals(UiState.Error(R.string.error_server), vm.state.value.content)
     }
 
     @Test
@@ -130,16 +131,99 @@ class DashboardViewModelTest {
         val vm = dashboard(apiaries = fake)
         advanceUntilIdle()
 
+        fake.list = ApiResult.Failure(ApiError.Server(500))
+        vm.refresh()
+        advanceUntilIdle()
+
+        assertEquals(apiaries, (vm.state.value.content as UiState.Success).data.apiaries)
+        assertEquals(R.string.error_server, vm.state.value.notice)
+        assertFalse(vm.state.value.isOffline)
+        assertFalse(vm.state.value.isRefreshing)
+
+        vm.noticeShown()
+        assertNull(vm.state.value.notice)
+    }
+
+    // ---- Sem rede ----
+
+    /** Repositórios que já guardaram uma lista e agora estão sem rede. */
+    private fun offline(): Pair<FakeHives, FakeApiaries> {
+        val hives = FakeHives(ApiResult.Failure(ApiError.NoConnection))
+        val apiaries = FakeApiaries(ApiResult.Failure(ApiError.NoConnection))
+        hives.cachedHives.value = list
+        apiaries.cachedApiaries.value = this.apiaries
+        return hives to apiaries
+    }
+
+    @Test
+    fun withoutConnectionShowsTheSavedDataWithTheOfflineBanner() = runTest(dispatcher) {
+        val (hives, apiaries) = offline()
+        val vm = dashboard(hives, apiaries)
+        advanceUntilIdle()
+
+        val data = (vm.state.value.content as UiState.Success).data
+        assertEquals(this@DashboardViewModelTest.apiaries, data.apiaries)
+        assertEquals(2, data.summary.total)
+        assertTrue(vm.state.value.isOffline)
+        // A faixa já diz o que se passa: não aparece também a Snackbar.
+        assertNull(vm.state.value.notice)
+    }
+
+    @Test
+    fun withoutConnectionAndApiariesSavedButNoHivesStillShowsTheApiaries() = runTest(dispatcher) {
+        val (hives, apiaries) = offline()
+        hives.cachedHives.value = emptyList()
+        val vm = dashboard(hives, apiaries)
+        advanceUntilIdle()
+
+        val data = (vm.state.value.content as UiState.Success).data
+        assertEquals(this@DashboardViewModelTest.apiaries, data.apiaries)
+        assertEquals(0, data.summary.total)
+        assertTrue(vm.state.value.isOffline)
+    }
+
+    @Test
+    fun otherErrorsDoNotFallBackToTheSavedData() = runTest(dispatcher) {
+        val (hives, apiaries) = offline()
+        apiaries.list = ApiResult.Failure(ApiError.Server(500))
+        val vm = dashboard(hives, apiaries)
+        advanceUntilIdle()
+
+        // "Sem ligação" seria mentira: a API respondeu, com um erro.
+        assertEquals(UiState.Error(R.string.error_server), vm.state.value.content)
+        assertFalse(vm.state.value.isOffline)
+    }
+
+    @Test
+    fun refreshWithoutConnectionKeepsTheListAndShowsTheOfflineBanner() = runTest(dispatcher) {
+        val fake = FakeApiaries(ApiResult.Success(apiaries))
+        val vm = dashboard(apiaries = fake)
+        advanceUntilIdle()
+
         fake.list = ApiResult.Failure(ApiError.NoConnection)
         vm.refresh()
         advanceUntilIdle()
 
         assertEquals(apiaries, (vm.state.value.content as UiState.Success).data.apiaries)
-        assertEquals(R.string.error_no_connection, vm.state.value.notice)
-        assertFalse(vm.state.value.isRefreshing)
-
-        vm.noticeShown()
+        assertTrue(vm.state.value.isOffline)
         assertNull(vm.state.value.notice)
+    }
+
+    @Test
+    fun offlineBannerStaysWhileRetryingAndLeavesWhenTheConnectionReturns() = runTest(dispatcher) {
+        val (hives, apiaries) = offline()
+        val vm = dashboard(hives, apiaries)
+        advanceUntilIdle()
+
+        hives.list = ApiResult.Success(list)
+        apiaries.list = ApiResult.Success(this@DashboardViewModelTest.apiaries)
+        vm.refresh()
+        assertTrue(vm.state.value.isRefreshing)
+        assertTrue(vm.state.value.isOffline)
+
+        advanceUntilIdle()
+        assertFalse(vm.state.value.isOffline)
+        assertTrue(vm.state.value.content is UiState.Success)
     }
 
     @Test
