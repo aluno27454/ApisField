@@ -79,6 +79,14 @@ class DashboardViewModel(
         }
     }
 
+    /**
+     * Ao voltar a este ecrã: se estava sem ligação, tenta outra vez, para a faixa não ficar a dizer
+     * "Sem ligação" quando a ligação já voltou noutro ecrã. Com ligação não faz nada.
+     */
+    fun refreshIfOffline() {
+        if (_state.value.isOffline) refresh()
+    }
+
     /** O painel feito com as listas guardadas no telemóvel, ou null se não houver apiários guardados. */
     private suspend fun saved(): UiState<DashboardData>? {
         val savedApiaries = apiaries.cachedApiaries.first()

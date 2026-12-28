@@ -50,6 +50,14 @@ class ApiaryViewModel(private val apiaryId: Int, private val hives: HiveReposito
     }
 
     /**
+     * Ao voltar a este ecrã: se estava sem ligação, tenta outra vez, para a faixa não ficar a dizer
+     * "Sem ligação" quando a ligação já voltou noutro ecrã. Com ligação não faz nada.
+     */
+    fun refreshIfOffline() {
+        if (_state.value.isOffline) refresh()
+    }
+
+    /**
      * As colmeias deste apiário guardadas no telemóvel, ou null se não houver nenhuma lista guardada.
      * Se a lista guardada não tiver colmeias deste apiário, é porque ele não as tem: fica vazio.
      */
