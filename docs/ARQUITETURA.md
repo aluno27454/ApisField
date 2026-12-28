@@ -76,6 +76,7 @@ Nenhuma exceção chega à UI sem tratamento.
 **Apiários.** O GPS do telemóvel tem 5 a 15 m de erro e as colmeias de um apiário estão a 1–2 m umas das outras, por isso a localização é guardada no apiário e não em cada colmeia. Nas visitas, o GPS identifica o apiário e o apicultor escolhe a colmeia:
 - Ao abrir uma visita nova, a app pede uma posição e compara-a com os apiários guardados no Room que têm colmeias (`Geo.nearestApiary`), por isso funciona sem rede. A 100 m ou menos, o apiário fica escolhido; mais longe, escolhe-se à mão.
 - O que o apicultor já tiver escolhido não é trocado, a não ser que ele toque em "Usar a minha localização".
+- A posição só fica gravada na visita se, ao gravar, o apicultor estiver a 100 m ou menos do apiário escolhido. Quem a regista mais tarde, em casa, não deixa lá a morada.
 - Uma posição com mais de 100 m de erro (a localização aproximada do Android anda pelos 2 km) não serve para escolher o apiário nem fica gravada.
 - A permissão só é pedida quando se toca no botão. Sem ela, tudo o resto do formulário funciona.
 

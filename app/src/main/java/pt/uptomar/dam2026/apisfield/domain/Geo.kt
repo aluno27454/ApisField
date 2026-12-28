@@ -46,6 +46,10 @@ object Geo {
         return 2 * EARTH_RADIUS_METERS * asin(sqrt(a.coerceAtMost(1.0)))
     }
 
+    /** Está [here] a [MAX_HERE_METERS] ou menos deste apiário? */
+    fun isAt(here: GeoPoint, apiary: Apiary): Boolean =
+        distanceMeters(here, GeoPoint(apiary.latitude, apiary.longitude)) <= MAX_HERE_METERS
+
     /**
      * O apiário mais próximo de [here], por mais longe que esteja (ver [NearestApiary.isHere]), ou
      * null se não houver apiários. Em caso de empate, fica o primeiro da lista.

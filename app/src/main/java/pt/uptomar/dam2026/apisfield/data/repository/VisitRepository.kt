@@ -121,7 +121,9 @@ class VisitRepositoryImpl(
 
     override suspend fun save(localId: Long?, input: VisitInput): SaveResult {
         val old = localId?.let { dao.find(it) }
-        val location = input.location ?: old?.location()
+        // Mantém a posição que a visita já tinha, a não ser que tenha mudado de colmeia (a API recusou-a
+        // e o formulário ficou aberto): aí a posição podia ser a de outro apiário.
+        val location = input.location ?: old?.takeIf { it.hiveId == input.hiveId }?.location()
         val visit = VisitEntity(
             localId = old?.localId ?: 0,
             serverId = old?.serverId,

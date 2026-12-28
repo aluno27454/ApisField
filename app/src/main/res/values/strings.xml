@@ -89,7 +89,7 @@
     <string name="location_use">Usar a minha localização</string>
     <string name="location_locating">A obter a localização…</string>
     <string name="location_permission_title">Usar a localização?</string>
-    <string name="location_permission_message">Serve para guardar onde fica cada apiário e, ao registar uma visita, para saber em que apiário estás. A posição fica gravada com a visita. A ApisField nunca usa a localização com a app fechada.</string>
+    <string name="location_permission_message">Serve para guardar onde fica cada apiário e, ao registar uma visita, para saber em que apiário estás. A posição só fica gravada com a visita se estiveres no apiário dela. A ApisField nunca usa a localização com a app fechada.</string>
     <string name="location_permission_continue">Continuar</string>
 
     <string name="apiary_form_new_title">Novo apiário</string>
@@ -213,9 +213,9 @@
     <!-- Distância até ao apiário: "23 m" ou "1,2 km". -->
     <string name="distance_meters">%1$d m</string>
     <string name="distance_kilometers">%1$.1f km</string>
-    <string name="visit_form_here">Estás a %1$s do %2$s</string>
-    <string name="visit_form_far">Estás a %1$s do %2$s, o apiário mais próximo.</string>
-    <string name="visit_form_far_choose">Estás a %1$s do %2$s, o apiário mais próximo. Escolhe o apiário.</string>
+    <string name="visit_form_here">Estás a %1$s de «%2$s»</string>
+    <string name="visit_form_far">Estás a %1$s de «%2$s», o apiário mais próximo.</string>
+    <string name="visit_form_far_choose">Estás a %1$s de «%2$s», o apiário mais próximo. Escolhe o apiário.</string>
     <string name="visit_form_gps_imprecise">A localização está pouco precisa (±%1$d m) para saber em que apiário estás. Ao ar livre, espera uns segundos e tenta outra vez.</string>
     <string name="visit_form_gps_unknown_accuracy">O telemóvel não indicou a precisão da localização, por isso não dá para saber em que apiário estás.</string>
     <string name="visit_form_gps_denied">Sem a permissão de localização, a app não sabe em que apiário estás.</string>

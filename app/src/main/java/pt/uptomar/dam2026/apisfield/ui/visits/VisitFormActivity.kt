@@ -203,7 +203,7 @@ class VisitFormActivity : AppCompatActivity() {
         }
     }
 
-    /** Onde o apicultor está. O botão para pedir a localização só aparece se ainda não se souber. */
+    /** Onde o apicultor está, e o botão para pedir a localização (ver [VisitFormUiState.canLocate]). */
     private fun showPlace(state: VisitFormUiState) {
         val place = state.place
         val text = when (place) {
@@ -225,8 +225,7 @@ class VisitFormActivity : AppCompatActivity() {
         binding.tvPlace.isVisible = text != null
         binding.tvPlace.text = text
         binding.placeProgress.isVisible = place == VisitPlace.Locating
-        binding.btnLocate.isVisible =
-            place != null && place != VisitPlace.Locating && !(place is VisitPlace.Found && place.isHere)
+        binding.btnLocate.isVisible = state.canLocate
         binding.btnLocate.isEnabled = !state.isSubmitting
     }
 

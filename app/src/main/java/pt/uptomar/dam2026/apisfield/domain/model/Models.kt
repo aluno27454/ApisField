@@ -180,8 +180,8 @@ data class VisitPhoto(val id: Long?, val filePath: String?, val serverId: Int?) 
  * O que o formulário das visitas grava. O autor não vem do formulário: o repositório mantém o que a
  * visita já tinha.
  *
- * @property location onde estava o telemóvel ao registar a visita; null se não se souber ou ao
- * editar, e nesse caso fica a que a visita já tinha.
+ * @property location onde estava o telemóvel ao registar a visita, se estava no apiário dela; null se
+ * não estava, se não se souber ou ao editar (nesse caso, fica a que a visita já tinha).
  * @property photos as fotografias com que a visita fica: as que já tinha e não estão aqui são apagadas.
  */
 data class VisitInput(

@@ -60,7 +60,7 @@ sealed interface VisitPlace {
     data object Locating : VisitPlace
 
     /** Está a [meters] metros do apiário [name], o mais próximo. [isHere] diz se está mesmo nele. */
-    data class Found(val name: String, val meters: Double, val isHere: Boolean) : VisitPlace
+    data class Found(val apiaryId: Int, val name: String, val meters: Double, val isHere: Boolean) : VisitPlace
 
     /** A posição pode estar a mais de 100 m da verdadeira. [accuracyMeters] é null se não se souber. */
     data class Imprecise(val accuracyMeters: Int?) : VisitPlace
@@ -110,6 +110,13 @@ data class VisitFormUiState(
 ) {
     /** Dá para tirar outra fotografia? */
     val canAddPhoto get() = photos.size < PhotoLimits.MAX_PER_VISIT && !isAddingPhoto && !isSubmitting
+
+    /** Mostrar "Usar a minha localização"? Só não faz falta quando já está escolhido o apiário onde está. */
+    val canLocate get() = when (place) {
+        null, VisitPlace.Locating -> false
+        is VisitPlace.Found -> !place.isHere || place.apiaryId != apiary?.id
+        else -> true
+    }
 }
 
 /**
@@ -160,7 +167,7 @@ class VisitFormViewModel(
     /** Apiários guardados no telemóvel, para saber qual está mais perto. */
     private var savedApiaries: List<Apiary> = emptyList()
 
-    /** Onde o telemóvel está, se o GPS o souber com precisão. É gravado com a visita. */
+    /** Onde o telemóvel está, se o GPS o souber com precisão. Ver [visitLocation]. */
     private var here: GeoPoint? = null
 
     /** Falta escolher o apiário mais próximo de [here]? Só se faz uma vez por cada posição pedida. */
@@ -333,7 +340,7 @@ class VisitFormViewModel(
                 if (!replaceChoice) original = original.copy(hiveId = _state.value.hive?.id)
             }
         }
-        _state.update { it.copy(place = VisitPlace.Found(nearest.apiary.name, nearest.distanceMeters, nearest.isHere)) }
+        _state.update { it.copy(place = VisitPlace.Found(nearest.apiary.id, nearest.apiary.name, nearest.distanceMeters, nearest.isHere)) }
     }
 
     private suspend fun load(localId: Long) {
@@ -480,6 +487,15 @@ class VisitFormViewModel(
     /** Há alguma coisa diferente do que estava ao abrir (ou do que já se gravou)? */
     fun hasChanges(treatment: String, notes: String): Boolean = snapshot(treatment, notes) != original
 
+    /**
+     * A posição a gravar com a visita: só se o apicultor estiver no apiário escolhido. Quem regista a
+     * visita mais tarde, em casa, não deixa lá a posição de casa.
+     */
+    private fun visitLocation(chosen: FilterOption?): GeoPoint? {
+        val apiary = savedApiaries.find { it.id == chosen?.id } ?: return null
+        return here?.takeIf { Geo.isAt(it, apiary) }
+    }
+
     /** Valida o formulário e, se estiver bem, grava a visita. */
     fun save(treatment: String, notes: String) {
         val state = _state.value
@@ -509,7 +525,7 @@ class VisitFormViewModel(
             temperament = state.temperament,
             treatment = treatment.trim().ifEmpty { null },
             notes = notes.trim().ifEmpty { null },
-            location = here,
+            location = visitLocation(state.apiary),
             photos = state.photos,
         )
         val saving = snapshot(treatment, notes)
