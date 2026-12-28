@@ -42,10 +42,13 @@ abstract class AppDatabase : RoomDatabase() {
          * Abre (ou cria) a base de dados. Deve existir uma só instância na app: é o AppContainer
          * que a cria e partilha.
          *
-         * Ainda não há migrações. Em debug, se a estrutura das tabelas mudar entre versões, a base
-         * de dados é apagada e criada de novo (perdem-se os dados locais, o que durante o
-         * desenvolvimento não faz mal). Em release isso nunca acontece em silêncio: antes de
-         * publicar uma alteração às tabelas é preciso escrever a migração.
+         * Ainda não há migrações, nem são precisas para a primeira versão na Google Play: quem a
+         * instalar cria logo a base de dados na versão atual. Só depois de publicar é que mudar as
+         * tabelas obriga a escrever a migração.
+         *
+         * Em debug, se a estrutura das tabelas mudar entre versões, a base de dados é apagada e
+         * criada de novo (perdem-se os dados locais, o que durante o desenvolvimento não faz mal).
+         * Em release isso nunca acontece em silêncio: sem a migração, a app dá erro ao abrir.
          */
         fun create(context: Context): AppDatabase {
             val builder = Room.databaseBuilder(context, AppDatabase::class.java, NAME)

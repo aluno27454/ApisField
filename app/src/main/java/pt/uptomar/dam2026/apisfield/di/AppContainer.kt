@@ -62,7 +62,7 @@ class AppContainer(private val appContext: Context) {
     val photoStore: PhotoStore by lazy {
         PhotoStore(
             savedDir = File(appContext.filesDir, "fotos"),
-            draftDir = File(appContext.cacheDir, "fotos"),
+            draftDir = File(appContext.filesDir, "rascunhos"),
             reducer = JpegReducer,
             clearImageCache = {
                 val loader = SingletonImageLoader.get(appContext)
