@@ -239,4 +239,28 @@ class DashboardViewModelTest {
         assertEquals(1, hives.calls)
         assertEquals(1, apiaries.calls)
     }
+
+    @Test
+    fun refreshIfOfflineRequestsAgainOnlyWithTheOfflineBanner() = runTest(dispatcher) {
+        val hives = FakeHives(ApiResult.Success(list))
+        val vm = dashboard(hives = hives)
+        advanceUntilIdle()
+
+        vm.refreshIfOffline()
+        advanceUntilIdle()
+        assertEquals(1, hives.calls)
+
+        val (offlineHives, offlineApiaries) = offline()
+        val offlineVm = dashboard(offlineHives, offlineApiaries)
+        advanceUntilIdle()
+        assertTrue(offlineVm.state.value.isOffline)
+
+        offlineHives.list = ApiResult.Success(list)
+        offlineApiaries.list = ApiResult.Success(apiaries)
+        offlineVm.refreshIfOffline()
+        advanceUntilIdle()
+
+        assertEquals(2, offlineHives.calls)
+        assertFalse(offlineVm.state.value.isOffline)
+    }
 }
