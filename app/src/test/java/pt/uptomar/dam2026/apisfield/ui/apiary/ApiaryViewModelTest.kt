@@ -126,4 +126,28 @@ class ApiaryViewModelTest {
         assertTrue(vm.state.value.isOffline)
         assertNull(vm.state.value.notice)
     }
+
+    @Test
+    fun refreshIfOfflineRequestsAgainOnlyWithTheOfflineBanner() = runTest(dispatcher) {
+        val hives = FakeHives(ApiResult.Success(list))
+        val vm = ApiaryViewModel(3, hives)
+        advanceUntilIdle()
+
+        vm.refreshIfOffline()
+        advanceUntilIdle()
+        assertEquals(listOf(3), hives.requestedApiaries)
+
+        hives.list = ApiResult.Failure(ApiError.NoConnection)
+        hives.cachedHives.value = list
+        vm.refresh()
+        advanceUntilIdle()
+        assertTrue(vm.state.value.isOffline)
+
+        hives.list = ApiResult.Success(list)
+        vm.refreshIfOffline()
+        advanceUntilIdle()
+
+        assertEquals(listOf(3, 3, 3), hives.requestedApiaries)
+        assertFalse(vm.state.value.isOffline)
+    }
 }

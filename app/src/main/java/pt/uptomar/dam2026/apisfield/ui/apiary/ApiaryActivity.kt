@@ -174,6 +174,15 @@ class ApiaryActivity : AppCompatActivity() {
         setResult(RESULT_OK)
     }
 
+    /**
+     * Volta de outro ecrã (não corre ao abrir nem ao rodar o ecrã). Se a ligação voltou entretanto,
+     * a faixa "Sem ligação" sai sem ser preciso tocar em Atualizar.
+     */
+    override fun onRestart() {
+        super.onRestart()
+        vm.refreshIfOffline()
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putBoolean(STATE_CHANGED, changed)
