@@ -555,15 +555,54 @@ class VisitFormViewModelTest {
     }
 
     @Test
-    fun locationIsSavedWithTheVisit() = runTest(dispatcher) {
-        at(39.6101)
+    fun locationIsSavedWhenTheUserIsAtTheChosenApiary() = runTest(dispatcher) {
+        at(39.6001) // 11 m a norte do apiário 1
         val vm = newForm()
         vm.fillRequired()
 
         vm.save("", "")
         advanceUntilIdle()
 
-        assertEquals(GeoPoint(39.6101, -8.4), visits.saves.single().second.location)
+        assertEquals(GeoPoint(39.6001, -8.4), visits.saves.single().second.location)
+    }
+
+    @Test
+    fun locationIsNotSavedFarFromTheChosenApiary() = runTest(dispatcher) {
+        at(39.6015) // 167 m a norte do apiário 1
+        val vm = newForm()
+        vm.fillRequired()
+
+        vm.save("", "")
+        advanceUntilIdle()
+
+        assertNull(visits.saves.single().second.location)
+    }
+
+    @Test
+    fun locationIsNotSavedAtAnotherApiary() = runTest(dispatcher) {
+        at(39.6101) // está no apiário 2, mas a visita é do 1
+        val vm = newForm()
+        vm.fillRequired()
+
+        vm.save("", "")
+        advanceUntilIdle()
+
+        assertNull(visits.saves.single().second.location)
+    }
+
+    @Test
+    fun locationCanBeAskedUnlessTheApiaryOfTheUserIsChosen() = runTest(dispatcher) {
+        at(39.6101)
+        val vm = newForm()
+        assertFalse(vm.state.value.canLocate)
+
+        vm.selectApiary(FilterOption(1, "Apiário 1"))
+        assertTrue(vm.state.value.canLocate)
+
+        vm.locate()
+        advanceUntilIdle()
+        assertEquals(FilterOption(2, "Apiário 2"), vm.state.value.apiary)
+        assertFalse(vm.state.value.canLocate)
     }
 
     @Test

@@ -71,6 +71,8 @@ class GeoTest {
     fun upTo100MetersCountsAsBeingThere() {
         assertTrue(NearestApiary(apiary(), 100.0).isHere)
         assertFalse(NearestApiary(apiary(), 100.1).isHere)
+        assertTrue(Geo.isAt(here, apiaryAt(99.9)))
+        assertFalse(Geo.isAt(here, apiaryAt(100.1)))
         assertTrue(Geo.nearestApiary(here, listOf(apiaryAt(99.9)))!!.isHere)
         assertFalse(Geo.nearestApiary(here, listOf(apiaryAt(100.1)))!!.isHere)
     }

@@ -382,6 +382,16 @@ class VisitRepositoryTest {
         assertEquals(-8.4091, saved.longitude!!, 0.0)
     }
 
+    @Test
+    fun movingTheVisitToAnotherHiveDropsTheOldLocation() = runTest {
+        server.shutdown()
+        val first = repository.save(null, input.copy(location = GeoPoint(39.6036, -8.4091)))
+
+        repository.save(first.localId, input.copy(hiveId = 5, location = null))
+
+        assertNull(repository.visit(first.localId).first()!!.latitude)
+    }
+
     // ---- Fotografias (issue #14) ----
 
     /** Uma fotografia acabada de tirar no formulário. */
