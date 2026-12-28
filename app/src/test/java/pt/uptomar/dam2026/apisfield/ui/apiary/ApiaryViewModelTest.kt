@@ -128,12 +128,14 @@ class ApiaryViewModelTest {
     }
 
     @Test
-    fun refreshIfOfflineRequestsAgainOnlyWithTheOfflineBanner() = runTest(dispatcher) {
+    fun returningToTheScreenRequestsAgainOnlyWithTheOfflineBanner() = runTest(dispatcher) {
         val hives = FakeHives(ApiResult.Success(list))
         val vm = ApiaryViewModel(3, hives)
         advanceUntilIdle()
 
-        vm.refreshIfOffline()
+        vm.screenHidden()
+
+        vm.screenShown()
         advanceUntilIdle()
         assertEquals(listOf(3), hives.requestedApiaries)
 
@@ -144,10 +146,26 @@ class ApiaryViewModelTest {
         assertTrue(vm.state.value.isOffline)
 
         hives.list = ApiResult.Success(list)
-        vm.refreshIfOffline()
+        vm.screenHidden()
+        vm.screenShown()
         advanceUntilIdle()
 
         assertEquals(listOf(3, 3, 3), hives.requestedApiaries)
         assertFalse(vm.state.value.isOffline)
+    }
+
+    /** Ao rodar o ecrã, a Activity é recriada e mostra-se outra vez sem ter saído dele. */
+    @Test
+    fun showingTheScreenWithoutHavingLeftItDoesNotRequestAgain() = runTest(dispatcher) {
+        val hives = offline()
+        val vm = ApiaryViewModel(3, hives)
+        advanceUntilIdle()
+
+        hives.list = ApiResult.Success(list)
+        vm.screenShown()
+        advanceUntilIdle()
+
+        assertEquals(listOf(3), hives.requestedApiaries)
+        assertTrue(vm.state.value.isOffline)
     }
 }
