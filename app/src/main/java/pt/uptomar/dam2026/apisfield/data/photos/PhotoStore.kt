@@ -13,8 +13,9 @@ import java.util.UUID
  * Ficheiros das fotografias das visitas.
  *
  * Há duas pastas, ambas privadas da app:
- *  - [draftDir], as que se tiram no formulário e ainda não foram gravadas. Fica na cache: se o
- *    formulário for abandonado, não se perde nada em apagá-las;
+ *  - [draftDir], as que se tiram no formulário e ainda não foram gravadas. São apagadas ao abrir
+ *    um formulário novo ([deleteDrafts]). Não fica na cache: o ficheiro levava de lá o grupo ao ser
+ *    movido, e o Android contava as fotografias gravadas como cache;
  *  - [savedDir], as das visitas gravadas. O caminho de cada uma está no Room (`fotos_visita`).
  *
  * @param io onde correm as leituras e as escritas; nos testes, o dispatcher do teste.
@@ -54,7 +55,7 @@ class PhotoStore(
         try {
             Files.move(File(draftPath).toPath(), File(savedPath(draftPath)).toPath(), StandardCopyOption.REPLACE_EXISTING)
         } catch (e: IOException) {
-            // O Android pode ter limpado a cache. Sem ficheiro, o envio tira a fotografia da visita.
+            // O ficheiro perdeu-se. Sem ele, o envio tira a fotografia da visita.
         }
         Unit
     }
