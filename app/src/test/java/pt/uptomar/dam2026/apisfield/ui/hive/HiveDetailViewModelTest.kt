@@ -196,4 +196,52 @@ class HiveDetailViewModelTest {
 
         assertEquals(UiState.Success(history), vm.history.value)
     }
+
+    // ---- Faixa "Sem ligação" ----
+
+    /** Colmeia guardada no telemóvel, aberta sem rede: as leituras guardadas e o histórico com erro. */
+    private fun offline(): FakeHives {
+        val hives = FakeHives(hive = ApiResult.Failure(ApiError.NoConnection), history = ApiResult.Failure(ApiError.NoConnection))
+        hives.cachedHives.value = listOf(hive(7))
+        return hives
+    }
+
+    @Test
+    fun retryingTheHistoryWithTheOfflineBannerAlsoUpdatesTheReadings() = runTest(dispatcher) {
+        val hives = offline()
+        val vm = HiveDetailViewModel(7, hives)
+        advanceUntilIdle()
+        assertTrue(vm.state.value.isOffline)
+
+        hives.hive = ApiResult.Success(hive(7, HiveStatus.DANGER))
+        hives.history = ApiResult.Success(history)
+        vm.retryHistory()
+        advanceUntilIdle()
+
+        // As leituras no ecrã eram as guardadas: com a ligação de volta, vêm também as novas.
+        assertEquals(HiveStatus.DANGER, (vm.state.value.content as UiState.Success).data.status)
+        assertEquals(UiState.Success(history), vm.history.value)
+        assertFalse(vm.state.value.isOffline)
+    }
+
+    @Test
+    fun refreshIfOfflineRequestsAgainOnlyWithTheOfflineBanner() = runTest(dispatcher) {
+        val hives = FakeHives(hive = ApiResult.Success(hive(7)), history = ApiResult.Success(history))
+        val vm = HiveDetailViewModel(7, hives)
+        advanceUntilIdle()
+
+        vm.refreshIfOffline()
+        advanceUntilIdle()
+        assertEquals(listOf(7), hives.requestedIds)
+
+        hives.hive = ApiResult.Failure(ApiError.NoConnection)
+        vm.refresh()
+        advanceUntilIdle()
+        hives.hive = ApiResult.Success(hive(7))
+        vm.refreshIfOffline()
+        advanceUntilIdle()
+
+        assertEquals(listOf(7, 7, 7), hives.requestedIds)
+        assertFalse(vm.state.value.isOffline)
+    }
 }

@@ -66,7 +66,7 @@ Nenhuma exceção chega à UI sem tratamento.
 
 **Fotografias das visitas.**
 - Cada fotografia é reduzida (lado maior até 1920 px, JPEG até 2 MB) com o `ImageDecoder`, que também a põe direita e deixa de fora os dados da câmara, como a localização.
-- Os ficheiros ficam em `filesDir/fotos` e o Room só guarda o caminho. As que se tiram num formulário por gravar ficam na cache. O `PhotoStore` apaga os ficheiros que já não são de nenhuma visita.
+- Os ficheiros ficam em `filesDir/fotos` e o Room só guarda o caminho. As que se tiram num formulário por gravar ficam em `filesDir/rascunhos`, e não na cache, para o Android não contar as fotografias como cache. O `PhotoStore` apaga os ficheiros que já não são de nenhuma visita.
 - Enviam-se depois da visita, uma a uma. Se uma falhar, a visita continua por enviar, e da vez seguinte só segue o que falta. Uma fotografia removida sem rede fica marcada no Room até a API a apagar.
 - As que só estão na API são descarregadas pelo Coil, com o mesmo cliente HTTP e o mesmo token.
 - Com a câmara aberta, o Android pode fechar a app. O formulário da visita guarda-se num `SavedStateHandle` e volta como estava.

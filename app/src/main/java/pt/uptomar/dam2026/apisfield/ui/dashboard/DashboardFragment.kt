@@ -133,6 +133,23 @@ class DashboardFragment : Fragment(), MenuProvider {
         return true
     }
 
+    /** O painel deixou de estar à vista (outro separador ou outro ecrã por cima). */
+    private var wasStopped = false
+
+    override fun onStop() {
+        super.onStop()
+        wasStopped = true
+    }
+
+    /**
+     * Ao voltar ao painel (não ao abri-lo, nem ao rodar o ecrã), se a ligação voltou entretanto, a
+     * faixa "Sem ligação" sai sem ser preciso tocar em Atualizar.
+     */
+    override fun onStart() {
+        super.onStart()
+        if (wasStopped) vm.refreshIfOffline()
+    }
+
     override fun onDestroyView() {
         // Solta os adapters, que de outra forma mantinham a RecyclerView em memória.
         binding.list.adapter = null

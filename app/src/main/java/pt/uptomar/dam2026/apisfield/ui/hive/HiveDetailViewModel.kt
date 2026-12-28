@@ -57,11 +57,24 @@ class HiveDetailViewModel(private val id: Int, private val hives: HiveRepository
         }
     }
 
-    /** Pede outra vez só o histórico, depois de ter falhado. As leituras no ecrã ficam como estão. */
+    /**
+     * Pede outra vez só o histórico, depois de ter falhado. As leituras no ecrã ficam como estão.
+     * Com a faixa "Sem ligação", as leituras são as guardadas: pede-se tudo outra vez ([refresh]),
+     * para a faixa sair se a ligação tiver voltado.
+     */
     fun retryHistory() {
+        if (_state.value.isOffline) return refresh()
         if (requests?.isActive == true || historyRetry?.isActive == true) return
         _history.value = UiState.Loading
         historyRetry = viewModelScope.launch { loadHistory() }
+    }
+
+    /**
+     * Ao voltar a este ecrã: se estava sem ligação, tenta outra vez, para a faixa não ficar a dizer
+     * "Sem ligação" quando a ligação já voltou noutro ecrã. Com ligação não faz nada.
+     */
+    fun refreshIfOffline() {
+        if (_state.value.isOffline) refresh()
     }
 
     private suspend fun loadHive() {
