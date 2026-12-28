@@ -276,13 +276,16 @@ class HiveDetailActivity : AppCompatActivity() {
         setResult(RESULT_OK)
     }
 
-    /**
-     * Volta de outro ecrã (não corre ao abrir nem ao rodar o ecrã). Se a ligação voltou entretanto,
-     * a faixa "Sem ligação" sai sem ser preciso tocar em Atualizar.
-     */
-    override fun onRestart() {
-        super.onRestart()
-        vm.refreshIfOffline()
+    /** Se a ligação voltou noutro ecrã, a faixa "Sem ligação" sai sem tocar em Atualizar (ver [onStop]). */
+    override fun onStart() {
+        super.onStart()
+        vm.screenShown()
+    }
+
+    /** Rodar o telemóvel também passa por aqui, mas aí o ecrã não sai de vista. */
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) vm.screenHidden()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

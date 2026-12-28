@@ -133,21 +133,16 @@ class DashboardFragment : Fragment(), MenuProvider {
         return true
     }
 
-    /** O painel deixou de estar à vista (outro separador ou outro ecrã por cima). */
-    private var wasStopped = false
-
-    override fun onStop() {
-        super.onStop()
-        wasStopped = true
-    }
-
-    /**
-     * Ao voltar ao painel (não ao abri-lo, nem ao rodar o ecrã), se a ligação voltou entretanto, a
-     * faixa "Sem ligação" sai sem ser preciso tocar em Atualizar.
-     */
+    /** Se a ligação voltou noutro ecrã, a faixa "Sem ligação" sai sem tocar em Atualizar (ver [onStop]). */
     override fun onStart() {
         super.onStart()
-        if (wasStopped) vm.refreshIfOffline()
+        vm.screenShown()
+    }
+
+    /** Rodar o telemóvel também passa por aqui, mas aí o painel não sai de vista. */
+    override fun onStop() {
+        super.onStop()
+        if (!requireActivity().isChangingConfigurations) vm.screenHidden()
     }
 
     override fun onDestroyView() {
