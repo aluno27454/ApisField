@@ -241,12 +241,14 @@ class DashboardViewModelTest {
     }
 
     @Test
-    fun refreshIfOfflineRequestsAgainOnlyWithTheOfflineBanner() = runTest(dispatcher) {
+    fun returningToTheScreenRequestsAgainOnlyWithTheOfflineBanner() = runTest(dispatcher) {
         val hives = FakeHives(ApiResult.Success(list))
         val vm = dashboard(hives = hives)
         advanceUntilIdle()
 
-        vm.refreshIfOffline()
+        vm.screenHidden()
+
+        vm.screenShown()
         advanceUntilIdle()
         assertEquals(1, hives.calls)
 
@@ -257,10 +259,27 @@ class DashboardViewModelTest {
 
         offlineHives.list = ApiResult.Success(list)
         offlineApiaries.list = ApiResult.Success(apiaries)
-        offlineVm.refreshIfOffline()
+        offlineVm.screenHidden()
+        offlineVm.screenShown()
         advanceUntilIdle()
 
         assertEquals(2, offlineHives.calls)
         assertFalse(offlineVm.state.value.isOffline)
+    }
+
+    /** Ao rodar o ecrã, o painel é recriado e mostra-se outra vez sem ter saído dele. */
+    @Test
+    fun showingTheScreenWithoutHavingLeftItDoesNotRequestAgain() = runTest(dispatcher) {
+        val (hives, apiaries) = offline()
+        val vm = dashboard(hives, apiaries)
+        advanceUntilIdle()
+
+        hives.list = ApiResult.Success(list)
+        apiaries.list = ApiResult.Success(this@DashboardViewModelTest.apiaries)
+        vm.screenShown()
+        advanceUntilIdle()
+
+        assertEquals(1, hives.calls)
+        assertTrue(vm.state.value.isOffline)
     }
 }

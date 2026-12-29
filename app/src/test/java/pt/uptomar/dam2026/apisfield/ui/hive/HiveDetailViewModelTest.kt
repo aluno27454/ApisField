@@ -225,12 +225,14 @@ class HiveDetailViewModelTest {
     }
 
     @Test
-    fun refreshIfOfflineRequestsAgainOnlyWithTheOfflineBanner() = runTest(dispatcher) {
+    fun returningToTheScreenRequestsAgainOnlyWithTheOfflineBanner() = runTest(dispatcher) {
         val hives = FakeHives(hive = ApiResult.Success(hive(7)), history = ApiResult.Success(history))
         val vm = HiveDetailViewModel(7, hives)
         advanceUntilIdle()
 
-        vm.refreshIfOffline()
+        vm.screenHidden()
+
+        vm.screenShown()
         advanceUntilIdle()
         assertEquals(listOf(7), hives.requestedIds)
 
@@ -238,10 +240,41 @@ class HiveDetailViewModelTest {
         vm.refresh()
         advanceUntilIdle()
         hives.hive = ApiResult.Success(hive(7))
-        vm.refreshIfOffline()
+        vm.screenHidden()
+        vm.screenShown()
         advanceUntilIdle()
 
         assertEquals(listOf(7, 7, 7), hives.requestedIds)
+        assertFalse(vm.state.value.isOffline)
+    }
+
+    /** Ao rodar o ecrã, a Activity é recriada e mostra-se outra vez sem ter saído dele. */
+    @Test
+    fun showingTheScreenWithoutHavingLeftItDoesNotRequestAgain() = runTest(dispatcher) {
+        val hives = offline()
+        val vm = HiveDetailViewModel(7, hives)
+        advanceUntilIdle()
+
+        hives.hive = ApiResult.Success(hive(7))
+        vm.screenShown()
+        advanceUntilIdle()
+
+        assertEquals(listOf(7), hives.requestedIds)
+        assertTrue(vm.state.value.isOffline)
+    }
+
+    /** Sair para outro ecrã, rodar lá o telemóvel e voltar: este ecrã é recriado, mas o ViewModel lembra-se. */
+    @Test
+    fun leavingSurvivesTheScreenBeingRecreated() = runTest(dispatcher) {
+        val hives = offline()
+        val vm = HiveDetailViewModel(7, hives)
+        advanceUntilIdle()
+
+        vm.screenHidden()
+        hives.hive = ApiResult.Success(hive(7))
+        vm.screenShown() // a Activity nova
+        advanceUntilIdle()
+
         assertFalse(vm.state.value.isOffline)
     }
 }
