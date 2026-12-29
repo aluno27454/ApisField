@@ -15,6 +15,7 @@ import pt.uptomar.dam2026.apisfield.data.remote.safeApiCall
 import pt.uptomar.dam2026.apisfield.data.remote.dto.VisitRequest
 import pt.uptomar.dam2026.apisfield.data.remote.jpegBody
 import pt.uptomar.dam2026.apisfield.data.remote.toDomain
+import pt.uptomar.dam2026.apisfield.domain.GeoPoint
 import pt.uptomar.dam2026.apisfield.domain.model.SyncState
 import pt.uptomar.dam2026.apisfield.domain.model.Visit
 import pt.uptomar.dam2026.apisfield.domain.model.VisitInput
@@ -120,6 +121,9 @@ class VisitRepositoryImpl(
 
     override suspend fun save(localId: Long?, input: VisitInput): SaveResult {
         val old = localId?.let { dao.find(it) }
+        // Mantém a posição que a visita já tinha, a não ser que tenha mudado de colmeia (a API recusou-a
+        // e o formulário ficou aberto): aí a posição podia ser a de outro apiário.
+        val location = input.location ?: old?.takeIf { it.hiveId == input.hiveId }?.location()
         val visit = VisitEntity(
             localId = old?.localId ?: 0,
             serverId = old?.serverId,
@@ -131,8 +135,8 @@ class VisitRepositoryImpl(
             temperament = input.temperament,
             treatment = input.treatment,
             notes = input.notes,
-            latitude = old?.latitude,
-            longitude = old?.longitude,
+            latitude = location?.latitude,
+            longitude = location?.longitude,
             authorId = old?.authorId ?: currentUserId() ?: 0,
             syncState = SyncState.PENDENTE,
         )
@@ -218,6 +222,9 @@ class VisitRepositoryImpl(
         }
         return null
     }
+
+    private fun VisitEntity.location(): GeoPoint? =
+        if (latitude != null && longitude != null) GeoPoint(latitude, longitude) else null
 
     private fun VisitEntity.toRequest() = VisitRequest(
         date = date.toString(),

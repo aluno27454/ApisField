@@ -1,20 +1,16 @@
 package pt.uptomar.dam2026.apisfield.ui.apiary
 
-import android.Manifest
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.view.inputmethod.EditorInfo
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
@@ -33,6 +29,8 @@ import pt.uptomar.dam2026.apisfield.ApisFieldApp
 import pt.uptomar.dam2026.apisfield.R
 import pt.uptomar.dam2026.apisfield.databinding.ActivityApiaryFormBinding
 import pt.uptomar.dam2026.apisfield.domain.model.Apiary
+import pt.uptomar.dam2026.apisfield.ui.common.LocationAccess
+import pt.uptomar.dam2026.apisfield.ui.common.LocationPermission
 import pt.uptomar.dam2026.apisfield.ui.common.resolve
 
 /**
@@ -57,15 +55,12 @@ class ApiaryFormActivity : AppCompatActivity() {
         }
     }
 
-    /**
-     * Resposta ao pedido de permissão. Só com a aproximada, a posição chega na mesma, com um aviso
-     * que explica como dar a exata.
-     */
-    private val requestPermission = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-        when {
-            hasPermission(Manifest.permission.ACCESS_FINE_LOCATION) -> vm.locate()
-            hasPermission(Manifest.permission.ACCESS_COARSE_LOCATION) -> vm.locate(approximateOnly = true)
-            else -> vm.permissionDenied()
+    /** Só com a aproximada, a posição chega na mesma, com um aviso que explica como dar a exata. */
+    private val permission = LocationPermission(this) {
+        when (it) {
+            LocationAccess.EXACT -> vm.locate()
+            LocationAccess.APPROXIMATE -> vm.locate(approximateOnly = true)
+            LocationAccess.DENIED -> vm.permissionDenied()
         }
     }
 
@@ -91,7 +86,7 @@ class ApiaryFormActivity : AppCompatActivity() {
             if (action == EditorInfo.IME_ACTION_DONE) save()
             action == EditorInfo.IME_ACTION_DONE
         }
-        binding.btnLocate.setOnClickListener { locate() }
+        binding.btnLocate.setOnClickListener { permission.ask() }
         binding.message.btnRetry.setOnClickListener { vm.retryLoad() }
 
         clearErrorOnTyping(binding.etName, ApiaryField.NAME)
@@ -125,30 +120,6 @@ class ApiaryFormActivity : AppCompatActivity() {
             if (isCoordinate) vm.coordinatesEdited()
         }
     }
-
-    /**
-     * Com a localização exata, pede logo a posição. Sem ela, explica primeiro para que serve e só
-     * depois mostra o pedido do Android. Quem só deu a aproximada recebe outra vez o pedido, onde o
-     * Android oferece a exata. Se o utilizador já recusou de vez, o Android responde logo, e o
-     * formulário lembra que as coordenadas podem ser escritas à mão.
-     */
-    private fun locate() {
-        if (hasPermission(Manifest.permission.ACCESS_FINE_LOCATION)) {
-            vm.locate()
-            return
-        }
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.apiary_form_permission_title)
-            .setMessage(R.string.apiary_form_permission_message)
-            .setNegativeButton(R.string.cancel, null)
-            .setPositiveButton(R.string.apiary_form_permission_continue) { _, _ ->
-                requestPermission.launch(LOCATION_PERMISSIONS)
-            }
-            .show()
-    }
-
-    private fun hasPermission(permission: String) =
-        ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
 
     private fun show(state: ApiaryFormUiState) {
         binding.loadProgress.isVisible = state.isLoading
@@ -203,7 +174,7 @@ class ApiaryFormActivity : AppCompatActivity() {
 
         val (text, isProblem) = when (gps) {
             GpsStatus.Idle -> null to false
-            GpsStatus.Locating -> getString(R.string.apiary_form_locating) to false
+            GpsStatus.Locating -> getString(R.string.location_locating) to false
             is GpsStatus.Found -> {
                 val accuracy = gps.fix.roundedAccuracyMeters
                 when {
@@ -305,9 +276,6 @@ class ApiaryFormActivity : AppCompatActivity() {
 
         /** O apiário foi apagado. */
         const val RESULT_DELETED = Activity.RESULT_FIRST_USER
-
-        private val LOCATION_PERMISSIONS =
-            arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
 
         /** Intent para criar um apiário novo ou, com [apiaryId], editar um que já existe. */
         fun intent(context: Context, apiaryId: Int? = null): Intent =
