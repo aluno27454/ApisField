@@ -15,16 +15,22 @@ import pt.uptomar.dam2026.apisfield.data.photos.PhotoStore
 import pt.uptomar.dam2026.apisfield.data.remote.ApiError
 import pt.uptomar.dam2026.apisfield.data.remote.ApiResult
 import pt.uptomar.dam2026.apisfield.data.remote.message
+import pt.uptomar.dam2026.apisfield.data.repository.ApiaryRepository
 import pt.uptomar.dam2026.apisfield.data.repository.HiveRepository
 import pt.uptomar.dam2026.apisfield.data.repository.SaveResult
 import pt.uptomar.dam2026.apisfield.data.repository.VisitRepository
+import pt.uptomar.dam2026.apisfield.domain.Geo
+import pt.uptomar.dam2026.apisfield.domain.GeoPoint
 import pt.uptomar.dam2026.apisfield.domain.PhotoLimits
 import pt.uptomar.dam2026.apisfield.domain.Validators
+import pt.uptomar.dam2026.apisfield.domain.model.Apiary
 import pt.uptomar.dam2026.apisfield.domain.model.BroodLevel
 import pt.uptomar.dam2026.apisfield.domain.model.Hive
 import pt.uptomar.dam2026.apisfield.domain.model.Temperament
 import pt.uptomar.dam2026.apisfield.domain.model.VisitInput
 import pt.uptomar.dam2026.apisfield.domain.model.VisitPhoto
+import pt.uptomar.dam2026.apisfield.sensors.LocationOutcome
+import pt.uptomar.dam2026.apisfield.sensors.LocationProvider
 import pt.uptomar.dam2026.apisfield.ui.common.UiText
 import pt.uptomar.dam2026.apisfield.ui.common.text
 import java.io.File
@@ -47,6 +53,22 @@ data class VisitFill(val treatment: String, val notes: String)
 /** A visita ficou gravada; a Activity fecha e mostra [message]. */
 data class VisitFormDone(@param:StringRes val message: Int)
 
+/** O que se sabe sobre onde o apicultor está, ao registar uma visita. */
+sealed interface VisitPlace {
+    /** Falta a permissão de localização, e ainda não se pediu: só aparece o botão. */
+    data object NoPermission : VisitPlace
+    data object Locating : VisitPlace
+
+    /** Está a [meters] metros do apiário [name], o mais próximo. [isHere] diz se está mesmo nele. */
+    data class Found(val apiaryId: Int, val name: String, val meters: Double, val isHere: Boolean) : VisitPlace
+
+    /** A posição pode estar a mais de 100 m da verdadeira. [accuracyMeters] é null se não se souber. */
+    data class Imprecise(val accuracyMeters: Int?) : VisitPlace
+
+    /** Não deu: [message] explica porquê. O apiário escolhe-se à mão. */
+    data class Failed(@param:StringRes val message: Int) : VisitPlace
+}
+
 /**
  * Estado do formulário da visita.
  *
@@ -58,6 +80,7 @@ data class VisitFormDone(@param:StringRes val message: Int)
  * @property notFound a visita a editar já não existe (foi apagada entretanto).
  * @property noHives não há colmeias guardadas no telemóvel, nem rede para as pedir.
  * @property apiaries apiários que têm colmeias; [hives] são as do [apiary] escolhido.
+ * @property place onde o apicultor está; null ao editar, ou sem apiários para comparar.
  * @property date dia e hora da visita, ao minuto.
  * @property photos fotografias da visita, já gravadas ou acabadas de tirar.
  * @property isAddingPhoto está a reduzir a fotografia que se acabou de tirar.
@@ -72,6 +95,7 @@ data class VisitFormUiState(
     val hives: List<FilterOption> = emptyList(),
     val apiary: FilterOption? = null,
     val hive: FilterOption? = null,
+    val place: VisitPlace? = null,
     val date: Instant = Instant.EPOCH,
     val queenSeen: Boolean = false,
     val broodLevel: BroodLevel? = null,
@@ -86,12 +110,22 @@ data class VisitFormUiState(
 ) {
     /** Dá para tirar outra fotografia? */
     val canAddPhoto get() = photos.size < PhotoLimits.MAX_PER_VISIT && !isAddingPhoto && !isSubmitting
+
+    /** Mostrar "Usar a minha localização"? Só não faz falta quando já está escolhido o apiário onde está. */
+    val canLocate get() = when (place) {
+        null, VisitPlace.Locating -> false
+        is VisitPlace.Found -> !place.isHere || place.apiaryId != apiary?.id
+        else -> true
+    }
 }
 
 /**
  * Registar uma visita nova ([localId] `null`) ou editar uma que já existe.
  *
- * As colmeias vêm das que estão guardadas no telemóvel, por isso o formulário funciona sem rede.
+ * Os apiários e as colmeias vêm dos que estão guardados no telemóvel, por isso o formulário funciona
+ * sem rede. Ao abrir uma visita nova, pede-se a posição ao GPS: se houver um apiário a 100 m ou menos,
+ * fica escolhido, e o apicultor só escolhe a colmeia ([locate]).
+ *
  * Ao gravar, a visita fica primeiro no telemóvel e o repositório tenta enviá-la logo
  * ([VisitRepository.save]).
  *
@@ -100,6 +134,7 @@ data class VisitFormUiState(
  * guardam-se sozinhos.)
  *
  * @param hiveId colmeia já escolhida numa visita nova (aberta a partir da colmeia ou da lista dela).
+ * @param location GPS. Sem a permissão responde logo que não a tem; pedi-la é com a Activity.
  * @param photoStore ficheiros das fotografias.
  * @param now relógio; nos testes, uma hora fixa.
  * @param zone fuso horário em que se escolhem o dia e a hora.
@@ -109,6 +144,8 @@ class VisitFormViewModel(
     hiveId: Int?,
     private val visits: VisitRepository,
     private val hives: HiveRepository,
+    private val apiaries: ApiaryRepository,
+    private val location: LocationProvider,
     private val photoStore: PhotoStore,
     private val saved: SavedStateHandle,
     private val now: () -> Instant = Instant::now,
@@ -126,6 +163,18 @@ class VisitFormViewModel(
 
     /** Colmeias guardadas no telemóvel, de onde saem os apiários e as colmeias a escolher. */
     private var savedHives: List<Hive> = emptyList()
+
+    /** Apiários guardados no telemóvel, para saber qual está mais perto. */
+    private var savedApiaries: List<Apiary> = emptyList()
+
+    /** Onde o telemóvel está, se o GPS o souber com precisão. Ver [visitLocation]. */
+    private var here: GeoPoint? = null
+
+    /** Falta escolher o apiário mais próximo de [here]? Só se faz uma vez por cada posição pedida. */
+    private var chooseNearest = false
+
+    /** Ao escolher o apiário mais próximo, trocar o que já estiver escolhido (ver [locate]). */
+    private var replaceChoice = false
 
     /** Colmeia a escolher quando as colmeias chegarem (visita nova aberta a partir de uma colmeia). */
     private var pendingHiveId: Int? = hiveId
@@ -155,6 +204,10 @@ class VisitFormViewModel(
             if (localId != null) viewModelScope.launch { load(localId) }
         }
         viewModelScope.launch { watchHives() }
+        if (localId == null) {
+            viewModelScope.launch { watchApiaries() }
+            if (here == null) requestLocation(replace = false)
+        }
         viewModelScope.launch { _state.collect(::remember) }
     }
 
@@ -169,6 +222,7 @@ class VisitFormViewModel(
             state.broodLevel,
             state.temperament,
             state.photos,
+            here,
             original,
             savedLocalId,
             wasRejected,
@@ -179,6 +233,7 @@ class VisitFormViewModel(
     private fun restore(form: SavedForm) {
         // Se a colmeia ainda estava por escolher (as colmeias não tinham chegado), escolhe-se agora.
         if (form.hive != null) pendingHiveId = null
+        here = form.here
         original = form.original
         savedLocalId = form.localId
         wasRejected = form.wasRejected
@@ -211,7 +266,81 @@ class VisitFormViewModel(
             savedHives = list
             if (list.isNotEmpty()) _state.update { it.copy(noHives = false) }
             showHives()
+            showPlace()
         }
+    }
+
+    /** Segue os apiários guardados e, tal como as colmeias, pede-os à API se não houver nenhum. */
+    private suspend fun watchApiaries() {
+        if (apiaries.cachedApiaries.first().isEmpty()) apiaries.apiaries()
+        apiaries.cachedApiaries.collect { list ->
+            savedApiaries = list
+            showPlace()
+        }
+    }
+
+    /**
+     * O utilizador tocou em "Usar a minha localização" (a Activity já tem a permissão): pede outra
+     * vez a posição e escolhe o apiário onde está, mesmo que já houvesse outro escolhido.
+     */
+    fun locate() = requestLocation(replace = true)
+
+    /** O utilizador recusou a permissão de localização. */
+    fun locationDenied() = _state.update { it.copy(place = VisitPlace.Failed(R.string.visit_form_gps_denied)) }
+
+    /**
+     * Pede a posição ao GPS. Não se espera por ela: entretanto pode-se preencher e gravar a visita.
+     *
+     * @param replace trocar o apiário que já estiver escolhido. Ao abrir o formulário não se troca: a
+     * escolha do utilizador vale mais do que o GPS.
+     */
+    private fun requestLocation(replace: Boolean) {
+        if (_state.value.isEditing || _state.value.place == VisitPlace.Locating) return
+        here = null
+        _state.update { it.copy(place = VisitPlace.Locating) }
+        viewModelScope.launch {
+            val problem = when (val outcome = location.currentLocation()) {
+                is LocationOutcome.Found -> {
+                    val fix = outcome.fix
+                    if (fix.accuracyMeters != null && fix.accuracyMeters <= Geo.MAX_HERE_METERS) {
+                        here = GeoPoint(fix.latitude, fix.longitude)
+                        null
+                    } else {
+                        VisitPlace.Imprecise(fix.roundedAccuracyMeters)
+                    }
+                }
+                LocationOutcome.PermissionDenied -> VisitPlace.NoPermission
+                LocationOutcome.LocationOff -> VisitPlace.Failed(R.string.visit_form_gps_off)
+                LocationOutcome.Unavailable -> VisitPlace.Failed(R.string.visit_form_gps_unavailable)
+            }
+            chooseNearest = here != null
+            replaceChoice = replace
+            _state.update { it.copy(place = problem) }
+            showPlace()
+        }
+    }
+
+    /**
+     * Mostra a que distância está o apiário mais próximo e, se o apicultor estiver nele, escolhe-o.
+     * Só contam os que têm colmeias, porque sem colmeia não há visita. Se o GPS responder antes de os
+     * apiários e as colmeias chegarem, fica para quando chegarem.
+     */
+    private fun showPlace() {
+        val point = here ?: return
+        val withHives = savedHives.map { it.apiaryId }.toSet()
+        val nearest = Geo.nearestApiary(point, savedApiaries.filter { it.id in withHives }) ?: return
+
+        if (chooseNearest) {
+            chooseNearest = false
+            val nothingChosen = _state.value.apiary == null && pendingHiveId == null
+            if (nearest.isHere && (replaceChoice || nothingChosen)) {
+                _state.value.apiaries.find { it.id == nearest.apiary.id }?.let(::selectApiary)
+                // Se o apiário só tiver uma colmeia, ela fica escolhida sem o utilizador ter mexido em
+                // nada: sair não deve perguntar pelas alterações.
+                if (!replaceChoice) original = original.copy(hiveId = _state.value.hive?.id)
+            }
+        }
+        _state.update { it.copy(place = VisitPlace.Found(nearest.apiary.id, nearest.apiary.name, nearest.distanceMeters, nearest.isHere)) }
     }
 
     private suspend fun load(localId: Long) {
@@ -358,6 +487,15 @@ class VisitFormViewModel(
     /** Há alguma coisa diferente do que estava ao abrir (ou do que já se gravou)? */
     fun hasChanges(treatment: String, notes: String): Boolean = snapshot(treatment, notes) != original
 
+    /**
+     * A posição a gravar com a visita: só se o apicultor estiver no apiário escolhido. Quem regista a
+     * visita mais tarde, em casa, não deixa lá a posição de casa.
+     */
+    private fun visitLocation(chosen: FilterOption?): GeoPoint? {
+        val apiary = savedApiaries.find { it.id == chosen?.id } ?: return null
+        return here?.takeIf { Geo.isAt(it, apiary) }
+    }
+
     /** Valida o formulário e, se estiver bem, grava a visita. */
     fun save(treatment: String, notes: String) {
         val state = _state.value
@@ -387,6 +525,7 @@ class VisitFormViewModel(
             temperament = state.temperament,
             treatment = treatment.trim().ifEmpty { null },
             notes = notes.trim().ifEmpty { null },
+            location = visitLocation(state.apiary),
             photos = state.photos,
         )
         val saving = snapshot(treatment, notes)
@@ -456,6 +595,7 @@ class VisitFormViewModel(
         val broodLevel: BroodLevel?,
         val temperament: Temperament?,
         val photos: List<VisitPhoto>,
+        val here: GeoPoint?,
         val original: Snapshot,
         val localId: Long?,
         val wasRejected: Boolean,
