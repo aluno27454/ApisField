@@ -1,5 +1,6 @@
 package pt.uptomar.dam2026.apisfield.ui.common
 
+import android.os.Parcelable
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
@@ -37,11 +38,16 @@ class ListsTest {
     }
 
     private lateinit var list: RecyclerView
-    private val adapter = Texts()
+    private lateinit var adapter: Texts
 
-    private fun newList() = instrumentation.runOnMainSync {
+    /**
+     * Uma lista nova, ainda vazia, como a de um ecrã acabado de criar. Com [saved], repõe a posição
+     * que a lista anterior tinha, como faz o Android ao rodar o telemóvel.
+     */
+    private fun newList(saved: Parcelable? = null) = instrumentation.runOnMainSync {
+        adapter = Texts()
         list = RecyclerView(instrumentation.targetContext).apply {
-            layoutManager = LinearLayoutManager(context)
+            layoutManager = LinearLayoutManager(context).apply { saved?.let(::onRestoreInstanceState) }
             adapter = this@ListsTest.adapter
         }
     }
@@ -100,6 +106,22 @@ class ListsTest {
         show(listOf("visita nova") + older)
 
         // Quem estava a ler mais abaixo não é levado para o topo.
+        assertTrue(firstVisible() > 0)
+    }
+
+    @Test
+    fun rotatingTheScreenKeepsTheListWhereItWas() {
+        newList()
+        show(older)
+        instrumentation.runOnMainSync { list.scrollToPosition(10) }
+        layOut()
+        var saved: Parcelable? = null
+        instrumentation.runOnMainSync { saved = list.layoutManager!!.onSaveInstanceState() }
+
+        newList(saved)
+        show(older)
+
+        // A lista nova ainda não tinha linhas desenhadas, mas não estava no topo: estava a meio.
         assertTrue(firstVisible() > 0)
     }
 
