@@ -79,11 +79,22 @@ class DashboardViewModel(
         }
     }
 
+    /** O ecrã saiu de vista para outro ecrã (ver [screenShown]). Fica aqui porque o ViewModel sobrevive a rodar o telemóvel. */
+    private var wasHidden = false
+
+    /** O ecrã deixou de estar à vista. Não se chama ao rodar o telemóvel, porque o ecrã não sai. */
+    fun screenHidden() {
+        wasHidden = true
+    }
+
     /**
-     * Ao voltar a este ecrã: se estava sem ligação, tenta outra vez, para a faixa não ficar a dizer
-     * "Sem ligação" quando a ligação já voltou noutro ecrã. Com ligação não faz nada.
+     * O ecrã voltou a estar à vista. Se tinha saído e estava sem ligação, tenta outra vez, para a
+     * faixa não ficar a dizer "Sem ligação" quando a ligação já voltou noutro ecrã. Ao abrir o ecrã
+     * ou ao rodar o telemóvel não faz nada.
      */
-    fun refreshIfOffline() {
+    fun screenShown() {
+        if (!wasHidden) return
+        wasHidden = false
         if (_state.value.isOffline) refresh()
     }
 

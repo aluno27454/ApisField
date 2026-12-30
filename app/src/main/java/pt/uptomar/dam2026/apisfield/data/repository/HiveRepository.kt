@@ -60,8 +60,7 @@ interface HiveRepository {
 /**
  * Implementação real, sobre a API, com uma cópia da última lista no Room ([cache]).
  *
- * A cache serve os filtros das visitas. Mostrá-la no painel quando não há rede é a issue #25, e a
- * escolha do apiário mais próximo nas visitas (#16) também a vai ler.
+ * A cache serve os filtros e o formulário das visitas, e o painel quando não há rede.
  */
 class HiveRepositoryImpl(
     private val api: ApiService,
