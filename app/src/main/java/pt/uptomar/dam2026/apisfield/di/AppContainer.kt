@@ -4,13 +4,16 @@ import android.content.Context
 import coil3.SingletonImageLoader
 import okhttp3.OkHttpClient
 import pt.uptomar.dam2026.apisfield.BuildConfig
+import pt.uptomar.dam2026.apisfield.R
 import pt.uptomar.dam2026.apisfield.data.local.AppDatabase
 import pt.uptomar.dam2026.apisfield.data.local.SessionStore
 import pt.uptomar.dam2026.apisfield.data.photos.JpegReducer
 import pt.uptomar.dam2026.apisfield.data.photos.PhotoStore
+import pt.uptomar.dam2026.apisfield.data.remote.ApiError
 import pt.uptomar.dam2026.apisfield.data.remote.ApiService
 import pt.uptomar.dam2026.apisfield.data.remote.createApiService
 import pt.uptomar.dam2026.apisfield.data.remote.createHttpClient
+import pt.uptomar.dam2026.apisfield.data.remote.message
 import pt.uptomar.dam2026.apisfield.data.repository.AlertRepository
 import pt.uptomar.dam2026.apisfield.data.repository.AlertRepositoryImpl
 import pt.uptomar.dam2026.apisfield.data.repository.ApiaryRepository
@@ -21,6 +24,7 @@ import pt.uptomar.dam2026.apisfield.data.repository.HiveRepository
 import pt.uptomar.dam2026.apisfield.data.repository.HiveRepositoryImpl
 import pt.uptomar.dam2026.apisfield.data.repository.VisitRepository
 import pt.uptomar.dam2026.apisfield.data.repository.VisitRepositoryImpl
+import pt.uptomar.dam2026.apisfield.data.sync.SyncWorker
 import pt.uptomar.dam2026.apisfield.sensors.FusedLocationProvider
 import pt.uptomar.dam2026.apisfield.sensors.LocationProvider
 import java.io.File
@@ -88,7 +92,14 @@ class AppContainer(private val appContext: Context) {
 
     /** Visitas: as da API e as que estão por enviar, todas na [database]. */
     val visitRepository: VisitRepository by lazy {
-        VisitRepositoryImpl(api, database.visits(), photoStore, currentUserId = { session.user.value?.id })
+        VisitRepositoryImpl(
+            api,
+            database.visits(),
+            photoStore,
+            currentUserId = { session.user.value?.id },
+            scheduleSync = { SyncWorker.schedule(appContext) },
+            errorText = { appContext.getString(if (it == ApiError.NotFound) R.string.visit_rejected_gone else it.message()) },
+        )
     }
 
     /** Alertas das colmeias, só da API. */

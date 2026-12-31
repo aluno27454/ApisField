@@ -29,6 +29,7 @@ Pacote base: `pt.uptomar.dam2026.apisfield`
 | `ui.common` | Componentes partilhados: `UiState`, extensões, vistas próprias (`LineChartView`) |
 | `data.remote` | `ApiService` (Retrofit), DTOs, `AuthInterceptor`, mapeamento de erros |
 | `data.local` | `AppDatabase` (Room), entidades, DAOs, `SessionStore` |
+| `data.sync` | `SyncWorker` (WorkManager): envia as visitas pendentes quando há rede |
 | `data.repository` | Repositórios: a fonte única de dados para os ViewModels |
 | `domain` | Modelos e regras: `Validators`, `Coordinates` (ler e escrever coordenadas), `HiveThresholds`, `Geo` (Haversine e apiário mais próximo) |
 | `sensors` | `LocationProvider` |
@@ -54,9 +55,11 @@ Pacote base: `pt.uptomar.dam2026.apisfield`
 Nenhuma exceção chega à UI sem tratamento.
 
 **Offline.**
-- As visitas são gravadas primeiro no Room, com o estado `PENDENTE`, e a app tenta enviá-las logo. As que ficam por enviar (sem rede) seguem com o WorkManager quando houver rede; as que a API recusa ficam com `ERRO`, para o apicultor as corrigir.
+- As visitas são gravadas primeiro no Room, com o estado `PENDENTE`, e a app tenta enviá-las logo. As que ficam por enviar (sem rede) seguem com o WorkManager quando houver rede, mesmo com a app fechada; as que a API recusa ficam com `ERRO` e com a razão, para o apicultor as corrigir.
+- O envio é agendado ao gravar uma visita e ao abrir a app, e pode ser pedido em **Sincronizar agora**. Se falhar, o WorkManager tenta outra vez com intervalos cada vez maiores. Gravar, enviar e apagar fazem-se um de cada vez (um `Mutex` no `VisitRepositoryImpl`), para uma visita não ser enviada duas vezes nem perder uma alteração feita a meio do envio.
+- Cada visita tem um `clientId` (UUID), criado ao gravar e igual em todas as tentativas de envio; nas fotografias é o nome do ficheiro. Se a resposta da API se perder, na tentativa seguinte ela reconhece-o e devolve o que já existe (200 em vez de 201), em vez de criar uma cópia. A app envia então o que tiver mudado entretanto.
 - A lista de visitas lê só do Room. As da API são lá guardadas quando chegam e juntam-se às que estão por enviar, por isso o histórico também se vê sem rede. Uma atualização nunca mexe nas que têm alterações por enviar.
-- Se a sessão expirar, os dados ficam no telemóvel para quem voltar a entrar. Se entrar outra pessoa, são apagados.
+- Se a sessão expirar, os dados ficam no telemóvel para quem voltar a entrar. Se entrar outra pessoa, são apagados; o ecrã de login avisa quando há visitas por enviar da conta anterior.
 - Os apiários e as colmeias ficam guardados no Room, para leitura sem rede e para as visitas encontrarem o apiário mais próximo.
 - O resto exige ligação.
 

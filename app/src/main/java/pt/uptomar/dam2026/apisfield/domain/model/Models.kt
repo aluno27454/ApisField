@@ -144,6 +144,7 @@ enum class SyncState { SINCRONIZADO, PENDENTE, ERRO }
  * @property photos as fotografias, para as mostrar; só está preenchido nas visitas lidas do telemóvel.
  * @property localId id na base de dados do telemóvel; é null nas visitas que vieram só da API.
  * @property syncState se a visita já chegou à API.
+ * @property syncError com [SyncState.ERRO], a razão por que a API a recusou.
  */
 data class Visit(
     val id: Int?,
@@ -163,6 +164,7 @@ data class Visit(
     val photos: List<VisitPhoto> = emptyList(),
     val localId: Long? = null,
     val syncState: SyncState = SyncState.SINCRONIZADO,
+    val syncError: String? = null,
 )
 
 /**

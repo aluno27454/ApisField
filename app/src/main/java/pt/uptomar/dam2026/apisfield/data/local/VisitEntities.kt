@@ -15,9 +15,14 @@ import java.time.Instant
  * Visita gravada no telemóvel.
  *
  * No apiário pode não haver rede, por isso a visita é gravada aqui primeiro, com
- * [syncState] = PENDENTE, e enviada mais tarde (issue #18). Por isso tem dois ids:
+ * [syncState] = PENDENTE, e enviada mais tarde (ver SyncWorker). Por isso tem mais do que um id:
  *  - [localId], gerado pela base de dados, que existe logo desde a gravação;
- *  - [serverId], o id na API, que só existe depois de a visita ser enviada.
+ *  - [serverId], o id na API, que só existe depois de a visita ser enviada;
+ *  - [clientId], um UUID criado ao gravar, que segue em todas as tentativas de a criar na API. Se a
+ *    resposta a uma se perder, a API reconhece-o na seguinte e não cria outra visita. É null nas que
+ *    vieram da API.
+ *
+ * [syncError] é a razão por que a API a recusou, quando [syncState] = ERRO.
  *
  * Não há chave estrangeira para [HiveEntity]: a cache de colmeias é apagada e reescrita a cada
  * atualização, e uma visita pendente não pode desaparecer por causa disso.
@@ -38,6 +43,8 @@ data class VisitEntity(
     val longitude: Double?,
     val authorId: Int,
     val syncState: SyncState,
+    val clientId: String? = null,
+    val syncError: String? = null,
 )
 
 /**

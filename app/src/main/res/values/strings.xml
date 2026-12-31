@@ -19,6 +19,10 @@
     <string name="login_submit">Entrar</string>
     <string name="login_no_account">Ainda não tens conta?</string>
     <string name="login_create_account">Criar conta</string>
+    <plurals name="login_unsent_visits">
+        <item quantity="one">Há %1$d visita por enviar da última conta usada neste telemóvel. Entra com essa conta para não a perderes: com outra, é apagada.</item>
+        <item quantity="other">Há %1$d visitas por enviar da última conta usada neste telemóvel. Entra com essa conta para não as perderes: com outra, são apagadas.</item>
+    </plurals>
     <string name="login_error_credentials">Email ou palavra-passe errados.</string>
     <string name="register_title">Criar conta</string>
     <string name="register_submit">Criar conta</string>
@@ -189,6 +193,17 @@
     </plurals>
     <string name="visit_pending">Por enviar</string>
     <string name="visit_rejected">Não foi aceite</string>
+    <string name="visit_rejected_reason">Não foi aceite: %1$s</string>
+    <string name="visit_rejected_gone">a colmeia ou a visita já não existe.</string>
+    <plurals name="visits_pending">
+        <item quantity="one">%1$d visita por enviar</item>
+        <item quantity="other">%1$d visitas por enviar</item>
+    </plurals>
+    <plurals name="visits_rejected">
+        <item quantity="one">%1$d visita não foi aceite. Abre-a para ver porquê.</item>
+        <item quantity="other">%1$d visitas não foram aceites. Abre-as para ver porquê.</item>
+    </plurals>
+    <string name="visits_sync_now">Sincronizar agora</string>
     <string name="visit_queen_seen">Rainha vista</string>
     <string name="visit_brood_label">Criação</string>
     <string name="visit_temperament">Temperamento</string>
@@ -241,7 +256,7 @@
     <string name="visit_form_no_camera">Não há nenhuma app de câmara instalada.</string>
     <string name="visit_form_save">Gravar</string>
     <string name="visit_form_sent">Visita gravada.</string>
-    <string name="visit_form_pending">Sem ligação à API: a visita ficou guardada no telemóvel, por enviar.</string>
+    <string name="visit_form_pending">Sem ligação à API: a visita ficou guardada no telemóvel e segue sozinha quando houver ligação.</string>
     <string name="visit_form_rejected">A API não aceitou a visita. Ficou guardada no telemóvel, marcada com erro.</string>
     <string name="visit_form_not_found_title">Esta visita já não existe</string>
     <string name="visit_form_not_found_text">Pode ter sido apagada entretanto.</string>
@@ -341,6 +356,7 @@
         <item>KSP (Kotlin Symbol Processing)</item>
         <item>Google Play Services Location</item>
         <item>Coil</item>
+        <item>WorkManager</item>
     </string-array>
     <string-array name="about_libraries_sources" translatable="false">
         <item>https://developer.android.com/jetpack/androidx</item>
@@ -355,6 +371,7 @@
         <item>https://github.com/google/ksp</item>
         <item>https://developers.google.com/android/guides/setup</item>
         <item>https://coil-kt.github.io/coil/</item>
+        <item>https://developer.android.com/topic/libraries/architecture/workmanager</item>
     </string-array>
 
     <!-- Erros da API (data/remote/ApiError.kt) -->

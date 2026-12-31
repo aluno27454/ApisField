@@ -8,6 +8,7 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.Lifecycle
@@ -18,6 +19,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.google.android.material.textfield.TextInputEditText
 import kotlinx.coroutines.launch
 import pt.uptomar.dam2026.apisfield.ApisFieldApp
+import pt.uptomar.dam2026.apisfield.R
 import pt.uptomar.dam2026.apisfield.databinding.ActivityLoginBinding
 
 /**
@@ -76,6 +78,7 @@ class LoginActivity : AppCompatActivity() {
     private fun observeState() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch { vm.unsentVisits.collect(::showUnsentVisits) }
                 vm.state.collect { state ->
                     showState(
                         state,
@@ -89,6 +92,12 @@ class LoginActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    /** Avisa de que há visitas por enviar da conta anterior, antes de entrar com outra. */
+    private fun showUnsentVisits(count: Int) {
+        binding.tvUnsent.isVisible = count > 0
+        binding.tvUnsent.text = resources.getQuantityString(R.plurals.login_unsent_visits, count, count)
     }
 
     /** Afasta o conteúdo das barras do sistema e do teclado (ecrã de ponta a ponta). */

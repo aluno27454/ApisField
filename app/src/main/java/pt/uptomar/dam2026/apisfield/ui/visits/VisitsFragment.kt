@@ -61,6 +61,7 @@ class VisitsFragment : Fragment(), MenuProvider {
         super.onViewCreated(view, savedInstanceState)
         binding.list.adapter = visits
         binding.message.btnRetry.setOnClickListener { vm.refresh() }
+        binding.btnSync.setOnClickListener { vm.syncNow() }
         // Com uma colmeia no filtro, a visita nova já vem com ela escolhida.
         binding.fabNewVisit.setOnClickListener {
             startActivity(VisitFormActivity.newVisit(requireContext(), vm.state.value.filter.hive?.id))
@@ -85,6 +86,7 @@ class VisitsFragment : Fragment(), MenuProvider {
 
     private fun show(state: VisitsUiState) {
         showFilters(state.filter)
+        showUnsent(state)
 
         val content = state.screen.content
         binding.list.isVisible = content is UiState.Success
@@ -113,6 +115,20 @@ class VisitsFragment : Fragment(), MenuProvider {
             Snackbar.make(binding.root, it, Snackbar.LENGTH_LONG).show()
             vm.noticeShown()
         }
+    }
+
+    /** Quantas visitas faltam enviar e quantas a API recusou. Sem nenhuma, a barra não aparece. */
+    private fun showUnsent(state: VisitsUiState) {
+        val (pending, rejected) = state.pendingCount to state.rejectedCount
+        binding.syncBar.isVisible = pending > 0 || rejected > 0
+        binding.tvUnsent.text = listOfNotNull(
+            if (pending > 0) resources.getQuantityString(R.plurals.visits_pending, pending, pending) else null,
+            if (rejected > 0) resources.getQuantityString(R.plurals.visits_rejected, rejected, rejected) else null,
+        ).joinToString("\n")
+        // As recusadas não se enviam outra vez iguais: só há botão para as pendentes.
+        binding.btnSync.isVisible = pending > 0
+        binding.btnSync.isEnabled = !state.isSyncing
+        binding.btnSync.setText(if (state.isSyncing) R.string.submitting else R.string.visits_sync_now)
     }
 
     private fun showFilters(filter: VisitFilter) {

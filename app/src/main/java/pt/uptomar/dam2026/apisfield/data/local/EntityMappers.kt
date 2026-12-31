@@ -47,6 +47,7 @@ fun VisitWithPhotos.toDomain(): Visit {
         photos = current.map { VisitPhoto(it.id, it.filePath.ifEmpty { null }, it.serverId) },
         localId = visit.localId,
         syncState = visit.syncState,
+        syncError = visit.syncError,
     )
 }
 
