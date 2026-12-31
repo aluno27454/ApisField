@@ -26,6 +26,7 @@ import pt.uptomar.dam2026.apisfield.R
 import pt.uptomar.dam2026.apisfield.databinding.FragmentVisitsBinding
 import pt.uptomar.dam2026.apisfield.domain.model.Hive
 import pt.uptomar.dam2026.apisfield.ui.common.UiState
+import pt.uptomar.dam2026.apisfield.ui.common.submitKeepingTop
 
 /**
  * Lista de visitas, com filtro por apiário e por colmeia. Tocar numa visita abre o detalhe.
@@ -93,7 +94,7 @@ class VisitsFragment : Fragment(), MenuProvider {
 
         when (content) {
             is UiState.Loading -> Unit
-            is UiState.Success -> visits.submitList(content.data)
+            is UiState.Success -> binding.list.submitKeepingTop(visits, content.data)
             is UiState.Empty -> {
                 binding.message.tvMessageTitle.setText(R.string.visits_empty_title)
                 binding.message.tvMessageText.setText(
