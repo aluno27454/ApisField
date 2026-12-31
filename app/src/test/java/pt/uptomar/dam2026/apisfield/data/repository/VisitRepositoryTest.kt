@@ -1,15 +1,24 @@
 package pt.uptomar.dam2026.apisfield.data.repository
 
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.RecordedRequest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -36,6 +45,8 @@ import pt.uptomar.dam2026.apisfield.photoStore
 import pt.uptomar.dam2026.apisfield.visit
 import java.io.File
 import java.time.Instant
+import java.util.UUID
+import java.util.concurrent.TimeUnit
 
 /**
  * Testes do [VisitRepositoryImpl] contra um servidor HTTP local (MockWebServer).
@@ -53,7 +64,8 @@ class VisitRepositoryTest {
             rows.map { list -> list.sortedByDescending { it.visit.date } }
         override fun observe(localId: Long) = rows.map { list -> list.find { it.visit.localId == localId } }
         override suspend fun withServerId() = rows.value.filter { it.visit.serverId != null }
-        override suspend fun byState(state: SyncState) = rows.value.filter { it.visit.syncState == state }
+        override suspend fun byState(state: SyncState) = 
+            rows.value.filter { it.visit.syncState == state }.sortedBy { it.visit.date }
         override suspend fun countExcept(state: SyncState) = rows.value.count { it.visit.syncState != state }
         override suspend fun find(localId: Long) = rows.value.find { it.visit.localId == localId }?.visit
         override suspend fun deleteOtherCopies(serverId: Int, localId: Long) =
@@ -94,6 +106,9 @@ class VisitRepositoryTest {
     private lateinit var photos: PhotoStore
     private lateinit var repository: VisitRepository
 
+    /** Quantas vezes se agendou o envio automático. */
+    private var schedules = 0
+
     @Before
     fun setUp() {
         server.start()
@@ -103,6 +118,8 @@ class VisitRepositoryTest {
             dao,
             photos,
             currentUserId = { 2 },
+            scheduleSync = { schedules++ },
+            errorText = { "erro geral" },
         )
     }
 
@@ -424,7 +441,7 @@ class VisitRepositoryTest {
         assertEquals("/api/hives/2/visits", server.takeRequest().path)
         for (content in listOf("a", "b")) {
             val request = server.takeRequest()
-            assertEquals("/api/visits/9/photos", request.path)
+            assertEquals("/api/visits/9/photos", request.path!!.substringBefore("?"))
             assertEquals("image/jpeg", request.getHeader("Content-Type"))
             assertEquals(content, request.body.readUtf8())
         }
@@ -561,6 +578,230 @@ class VisitRepositoryTest {
 
         load() // a visita foi apagada noutro telemóvel
         assertTrue(savedFiles().isEmpty())
+    }
+
+    // ---- Não duplicar (issue #18) ----
+
+    private fun visitCreated(id: Int, notes: String = "Nova") =
+        MockResponse().setResponseCode(201).setBody(visitJson(id, notes = notes))
+
+    /** O `clientId` no corpo do pedido, ou null se lá não estiver. */
+    private fun clientId(request: RecordedRequest): String? =
+        Regex("\"clientId\":\"([^\"]+)\"").find(request.body.readUtf8())?.groupValues?.get(1)
+
+    @Test
+    fun everyAttemptToCreateTheVisitHasTheSameClientId() = runTest {
+        server.enqueue(MockResponse().setResponseCode(500))
+        val first = repository.save(null, input)
+        server.enqueue(visitCreated(9))
+        repository.sendPending()
+        server.enqueue(visitCreated(10))
+        repository.save(null, input)
+
+        val ids = List(3) { clientId(server.takeRequest())!! }
+        assertEquals(ids[0], UUID.fromString(ids[0]).toString())
+        assertEquals(ids[0], ids[1])
+        assertNotEquals(ids[0], ids[2])
+        assertEquals(9, repository.visit(first.localId).first()!!.id)
+    }
+
+    @Test
+    fun visitTheApiAlreadyHadIsNotRepeatedAndGetsTheNewChanges() = runTest {
+        server.enqueue(MockResponse().setResponseCode(500)) // a API gravou-a, mas a resposta perdeu-se
+        val first = repository.save(null, input)
+        server.enqueue(MockResponse().setResponseCode(200).setBody(visitJson(9, notes = "Nova")))
+        server.enqueue(MockResponse().setBody(visitJson(9, notes = "Corrigida")))
+
+        val result = repository.save(first.localId, input.copy(notes = "Corrigida"))
+
+        assertEquals(SaveResult.Sent(first.localId), result)
+        repeat(2) { assertEquals("POST", server.takeRequest().method) }
+        val update = server.takeRequest()
+        assertEquals("PUT /api/visits/9", "${update.method} ${update.path}")
+        val body = update.body.readUtf8()
+        assertTrue(body, body.contains("Corrigida"))
+        assertFalse(body, body.contains("clientId"))
+        val saved = repository.visits.first().single()
+        assertEquals(9, saved.id)
+        assertEquals("Corrigida", saved.notes)
+        assertEquals(SyncState.SINCRONIZADO, saved.syncState)
+    }
+
+    @Test
+    fun changesOfAVisitTheApiAlreadyHadAreNotLostIfTheyFail() = runTest {
+        server.enqueue(MockResponse().setResponseCode(500))
+        val first = repository.save(null, input)
+        server.enqueue(MockResponse().setResponseCode(200).setBody(visitJson(9, notes = "Nova")))
+        server.enqueue(MockResponse().setResponseCode(503))
+
+        repository.save(first.localId, input.copy(notes = "Corrigida"))
+
+        val saved = repository.visit(first.localId).first()!!
+        assertEquals(9, saved.id)
+        assertEquals("Corrigida", saved.notes)
+        assertEquals(SyncState.PENDENTE, saved.syncState)
+    }
+
+    @Test
+    fun everyAttemptToSendAPhotoHasTheSameClientId() = runTest {
+        server.enqueue(visitCreated(9))
+        server.enqueue(MockResponse().setResponseCode(503))
+        repository.save(null, input.copy(photos = listOf(newPhoto())))
+        server.enqueue(MockResponse().setBody(visitJson(9)))
+        server.enqueue(created(31))
+        repository.sendPending()
+
+        val paths = List(4) { server.takeRequest().path!! }.filter { "photos" in it }
+        assertEquals(2, paths.size)
+        assertEquals(paths[0], paths[1])
+        val id = paths[0].removePrefix("/api/visits/9/photos?clientId=")
+        assertEquals(id, UUID.fromString(id).toString())
+    }
+
+    // ---- Envio automático (issue #18) ----
+
+    /** Grava uma visita com estas [notes] sem a conseguir enviar. */
+    private suspend fun savePending(notes: String, date: String = "2026-12-20T09:00:00Z"): Long {
+        server.enqueue(MockResponse().setResponseCode(503))
+        val result = repository.save(null, input.copy(notes = notes, date = Instant.parse(date)))
+        server.takeRequest()
+        return result.localId
+    }
+
+    @Test
+    fun savingSchedulesTheAutomaticSending() = runTest {
+        savePending("a")
+        assertEquals(1, schedules)
+    }
+
+    @Test
+    fun sendPendingSendsAllFromOldestToNewestWithPhotos() = runTest {
+        savePending("recente", date = "2026-12-21T09:00:00Z")
+        savePending("antiga", date = "2026-12-19T09:00:00Z")
+        server.enqueue(visitCreated(1, "antiga"))
+        server.enqueue(visitCreated(2, "recente"))
+
+        assertEquals(ApiResult.Success(Unit), repository.sendPending())
+
+        assertTrue(server.takeRequest().body.readUtf8().contains("antiga"))
+        assertTrue(server.takeRequest().body.readUtf8().contains("recente"))
+        assertTrue(repository.visits.first().all { it.syncState == SyncState.SINCRONIZADO })
+    }
+
+    @Test
+    fun rejectedVisitKeepsTheReasonAndDoesNotStopTheOthers() = runTest {
+        val bad = savePending("má", date = "2026-12-19T09:00:00Z")
+        val good = savePending("boa")
+        server.enqueue(MockResponse().setResponseCode(400).setBody("""{"errors":{"Notes":["Demasiado longas."]}}"""))
+        server.enqueue(visitCreated(2, "boa"))
+
+        assertEquals(ApiResult.Success(Unit), repository.sendPending())
+
+        val rejected = repository.visit(bad).first()!!
+        assertEquals(SyncState.ERRO, rejected.syncState)
+        assertEquals("Demasiado longas.", rejected.syncError)
+        assertEquals(SyncState.SINCRONIZADO, repository.visit(good).first()!!.syncState)
+
+        // Uma recusada não segue outra vez sozinha; corrigida pelo utilizador, sim, e perde a razão.
+        val requests = server.requestCount
+        repository.sendPending()
+        assertEquals(requests, server.requestCount)
+        server.enqueue(visitCreated(3, "corrigida"))
+        repository.save(bad, input.copy(notes = "corrigida"))
+        assertNull(repository.visit(bad).first()!!.syncError)
+    }
+
+    @Test
+    fun rejectionWithoutDetailsKeepsTheGeneralMessage() = runTest {
+        val id = savePending("a")
+        server.enqueue(MockResponse().setResponseCode(404))
+
+        repository.sendPending()
+
+        assertEquals("erro geral", repository.visit(id).first()!!.syncError)
+    }
+
+    @Test
+    fun serverErrorInOneVisitDoesNotStopTheOthers() = runTest {
+        val first = savePending("a", date = "2026-12-19T09:00:00Z")
+        val second = savePending("b")
+        server.enqueue(MockResponse().setResponseCode(500))
+        server.enqueue(visitCreated(2, "b"))
+
+        assertEquals(ApiResult.Failure(ApiError.Server(500)), repository.sendPending())
+
+        assertEquals(SyncState.PENDENTE, repository.visit(first).first()!!.syncState)
+        assertEquals(SyncState.SINCRONIZADO, repository.visit(second).first()!!.syncState)
+    }
+
+    @Test
+    fun withoutConnectionAllStayPending() = runTest {
+        savePending("a")
+        savePending("b")
+        server.shutdown()
+
+        assertEquals(ApiResult.Failure(ApiError.NoConnection), repository.sendPending())
+
+        assertTrue(repository.visits.first().all { it.syncState == SyncState.PENDENTE })
+    }
+
+    /** Começa [block] e espera que o seu pedido chegue ao servidor, que ainda não respondeu. */
+    private fun TestScope.startUntilRequest(block: suspend () -> Unit) = launch { block() }.also {
+        runCurrent()
+        server.takeRequest(5, TimeUnit.SECONDS)
+    }
+
+    private fun MockResponse.slow() = setBodyDelay(300, TimeUnit.MILLISECONDS)
+
+    @Test
+    fun twoSendingsAtTheSameTimeSendTheVisitOnce() = runTest {
+        savePending("a")
+        val before = server.requestCount
+        server.enqueue(visitCreated(1).slow())
+
+        List(2) { async { repository.sendPending() } }.awaitAll()
+
+        assertEquals(before + 1, server.requestCount)
+    }
+
+    @Test
+    fun editingWhileTheVisitIsBeingSentKeepsTheChanges() = runTest {
+        val id = savePending("antes")
+        server.enqueue(visitCreated(9, "antes").slow())
+        val sending = startUntilRequest { repository.sendPending() }
+        server.enqueue(MockResponse().setBody(visitJson(9, notes = "depois")))
+
+        repository.save(id, input.copy(notes = "depois"))
+        sending.join()
+
+        val update = server.takeRequest()
+        assertEquals("PUT /api/visits/9", "${update.method} ${update.path}")
+        assertEquals("depois", repository.visits.first().single().notes)
+    }
+
+    @Test
+    fun deletingWhileTheVisitIsBeingSentAlsoDeletesItInTheApi() = runTest {
+        val id = savePending("a")
+        val visit = repository.visit(id).first()!!
+        server.enqueue(visitCreated(9).slow())
+        val sending = startUntilRequest { repository.sendPending() }
+        server.enqueue(MockResponse().setResponseCode(204))
+
+        assertEquals(ApiResult.Success(Unit), repository.delete(visit))
+        sending.join()
+
+        assertEquals("DELETE /api/visits/9", server.takeRequest().run { "$method $path" })
+        assertTrue(repository.visits.first().isEmpty())
+    }
+
+    @Test
+    fun leavingTheFormDoesNotInterruptTheSending() = runTest {
+        server.enqueue(visitCreated(9).slow())
+        val saving = startUntilRequest { repository.save(null, input) }
+
+        saving.cancelAndJoin()
+
+        assertEquals(SyncState.SINCRONIZADO, repository.visits.first().single().syncState)
     }
 
     /** Atualiza o repositório com as visitas [json]. */

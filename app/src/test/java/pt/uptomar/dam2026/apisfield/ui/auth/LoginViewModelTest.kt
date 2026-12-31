@@ -33,14 +33,14 @@ import pt.uptomar.dam2026.apisfield.ui.common.UiText
 class LoginViewModelTest {
 
     /** Repositório falso: devolve o [result] escolhido pelo teste e conta as chamadas. */
-    private class FakeAuth(var result: ApiResult<User>) : AuthRepository {
+    private class FakeAuth(var result: ApiResult<User>, val unsent: Int = 0) : AuthRepository {
         var calls = 0
         override suspend fun login(email: String, password: String): ApiResult<User> {
             calls++
             return result
         }
         override suspend fun register(name: String, email: String, password: String) = result
-        override suspend fun unsentVisitCount() = 0
+        override suspend fun unsentVisitCount() = unsent
         override suspend fun logout() = Unit
     }
 
@@ -52,6 +52,14 @@ class LoginViewModelTest {
 
     @After
     fun tearDown() = Dispatchers.resetMain()
+
+    @Test
+    fun showsHowManyVisitsThePreviousAccountLeftUnsent() = runTest(dispatcher) {
+        val vm = LoginViewModel(FakeAuth(ApiResult.Success(andre), unsent = 2))
+        advanceUntilIdle()
+
+        assertEquals(2, vm.unsentVisits.value)
+    }
 
     @Test
     fun invalidFieldsDoNotSendTheRequest() = runTest(dispatcher) {

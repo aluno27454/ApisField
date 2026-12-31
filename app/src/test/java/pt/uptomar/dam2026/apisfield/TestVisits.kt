@@ -27,9 +27,13 @@ class FakeVisits(
     var fromApi: ApiResult<List<Visit>> = ApiResult.Success(saved),
     var deleteResult: ApiResult<Unit> = ApiResult.Success(Unit),
     var saveResult: SaveResult? = null,
+    var syncResult: ApiResult<Unit> = ApiResult.Success(Unit),
 ) : VisitRepository {
     /** Quantas vezes se pediu a lista à API. */
     var calls = 0
+
+    /** Quantas vezes se mandou enviar as pendentes. */
+    var syncs = 0
 
     /** Visitas que se mandou apagar, por ordem. */
     val deleted = mutableListOf<Visit>()
@@ -61,6 +65,14 @@ class FakeVisits(
     override suspend fun save(localId: Long?, input: VisitInput): SaveResult {
         saves += localId to input
         return saveResult ?: SaveResult.Sent(localId ?: NEW_LOCAL_ID)
+    }
+
+    override suspend fun sendPending(): ApiResult<Unit> {
+        syncs++
+        if (syncResult is ApiResult.Success) {
+            visits.update { list -> list.filter { it.syncState != SyncState.PENDENTE } }
+        }
+        return syncResult
     }
 
     companion object {
