@@ -25,15 +25,15 @@
         android:orientation="horizontal"
         android:padding="14dp">
 
-        <!-- O ícone já é descrito pelo texto do cartão. -->
+        <!-- A cor do ícone é a gravidade: o código descreve-a para o TalkBack ("Perigo", "Atenção"). -->
         <ImageView
             android:id="@+id/ivType"
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:background="@drawable/bg_pill"
-            android:importantForAccessibility="no"
             android:padding="9dp"
             tools:backgroundTint="@color/background_danger"
+            tools:ignore="ContentDescription"
             tools:src="@drawable/ic_alert_temperature"
             tools:tint="@color/status_danger" />
 

@@ -9,6 +9,9 @@
     <color name="honey">#F5A623</color>
     <color name="honey_dark">#D4891A</color>
     <color name="honey_light">#FDE8B5</color>
+    <!-- Mel escuro para texto, ícones e contornos sobre fundo claro: o honey e o honey_dark não têm
+         contraste que chegue (2:1 e 2,8:1 sobre branco; este tem 6,3:1, e o mínimo para texto é 4,5:1). -->
+    <color name="honey_text">#8A5300</color>
 
     <!-- Neutros -->
     <color name="dark">#1A1A0E</color>       <!-- barras, títulos, texto principal -->
@@ -16,7 +19,8 @@
     <color name="medium">#6B6B4A</color>        <!-- texto secundário -->
     <color name="light">#F9F6EE</color>        <!-- fundo geral (branco quente) -->
     <color name="white">#FFFFFF</color>
-    <color name="border">#E8DFC8</color>
+    <color name="border">#E8DFC8</color>        <!-- contorno dos cartões, só decorativo -->
+    <color name="outline">#857F62</color>       <!-- contorno de campos e botões (pelo menos 3:1 nos fundos da app) -->
 
     <!-- Fundos das superfícies do Material 3 (diálogos, menus, relógio, interruptores), do mais claro
          ao mais escuro. Sem eles o Material usa tons lilás, que não são da paleta. -->

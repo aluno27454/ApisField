@@ -38,7 +38,7 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/tilName"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    style="@style/Widget.ApisField.TextField"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/hive_form_name"
@@ -99,7 +99,7 @@
                 <!-- Lista dos apiários: só se escolhe, não se escreve. -->
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/tilApiary"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                    style="@style/Widget.ApisField.DropdownField"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="24dp"

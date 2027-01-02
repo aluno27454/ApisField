@@ -288,6 +288,7 @@
     <string name="hive_no_communication">Sem comunicação</string>
 
     <!-- Detalhe da colmeia -->
+    <string name="hive_title">Colmeia</string>
     <string name="detail_error_title">Não deu para abrir a colmeia</string>
     <string name="detail_updated">Atualizado às %1$s</string>
     <string name="detail_offline_notice">Sem comunicação. As leituras podem estar desatualizadas.</string>

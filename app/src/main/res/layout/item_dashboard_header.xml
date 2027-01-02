@@ -6,15 +6,19 @@
     android:layout_height="wrap_content"
     android:orientation="vertical">
 
-    <!-- As contagens ficam metade por cima do cabeçalho escuro (margem negativa). -->
+    <!-- As contagens ficam metade por cima do cabeçalho escuro (margem negativa).
+         O TalkBack lê este bloco de uma vez, depois as contagens e só então o título da lista. Sem o
+         screenReaderFocusable aqui e no título, lia os dois juntos, antes das contagens. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:accessibilityHeading="true"
         android:background="@drawable/bg_dashboard_header"
         android:orientation="vertical"
         android:paddingHorizontal="20dp"
         android:paddingTop="8dp"
-        android:paddingBottom="48dp">
+        android:paddingBottom="48dp"
+        android:screenReaderFocusable="true">
 
         <TextView
             android:id="@+id/tvDate"
@@ -30,7 +34,6 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:accessibilityHeading="true"
             android:textAppearance="?attr/textAppearanceHeadlineSmall"
             android:textColor="@color/light"
             android:textStyle="bold"
@@ -56,7 +59,7 @@
                 android:layout_marginStart="8dp"
                 android:textAppearance="?attr/textAppearanceBodyLarge"
                 android:textColor="@color/light"
-                tools:text="Tudo tranquilo no apiário" />
+                tools:text="Tudo tranquilo nas colmeias" />
         </LinearLayout>
     </LinearLayout>
 
@@ -164,7 +167,7 @@
             </LinearLayout>
     </LinearLayout>
 
-    <!-- "As tuas colmeias", ou "Todas as colmeias" para o administrador (ver HeaderAdapter). -->
+    <!-- "Os teus apiários", ou "Todos os apiários" para o administrador (ver HeaderAdapter). -->
     <TextView
         android:id="@+id/tvListTitle"
         android:layout_width="match_parent"
@@ -173,6 +176,7 @@
         android:layout_marginTop="24dp"
         android:layout_marginBottom="4dp"
         android:accessibilityHeading="true"
+        android:screenReaderFocusable="true"
         android:text="@string/dashboard_your_apiaries"
         android:textAppearance="?attr/textAppearanceTitleMedium"
         android:textColor="@color/dark"

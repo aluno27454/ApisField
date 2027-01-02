@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
@@ -49,6 +50,8 @@ class AlertsAdapter(private val onClick: (Alert) -> Unit) :
             binding.ivType.setImageResource(icon(alert.type))
             binding.ivType.imageTintList = tint(color(alert.severity))
             binding.ivType.backgroundTintList = tint(backgroundColor(alert.severity))
+            // A gravidade só se vê pela cor do ícone: o leitor de ecrã tem de a dizer.
+            binding.ivType.contentDescription = context.getString(severityText(alert.severity))
 
             // Por ler: fundo creme, título a negrito e o ponto. Lido: como os outros cartões da app.
             val unread = !alert.read
@@ -56,7 +59,7 @@ class AlertsAdapter(private val onClick: (Alert) -> Unit) :
             binding.root.strokeColor = ContextCompat.getColor(context, if (unread) R.color.honey_light else R.color.border)
             binding.tvHive.setTypeface(null, if (unread) Typeface.BOLD else Typeface.NORMAL)
             binding.unreadDot.isVisible = unread
-            // O leitor de ecrã não vê o ponto nem o negrito: diz "Por ler" depois do texto do cartão.
+            // O leitor de ecrã não vê o ponto nem o negrito: diz "Por ler" com o texto do cartão.
             ViewCompat.setStateDescription(binding.root, if (unread) context.getString(R.string.alert_unread) else null)
         }
 
@@ -96,6 +99,12 @@ class AlertsAdapter(private val onClick: (Alert) -> Unit) :
         fun color(severity: Severity) = when (severity) {
             Severity.DANGER -> R.color.status_danger
             Severity.WARNING -> R.color.status_warning
+        }
+
+        @StringRes
+        fun severityText(severity: Severity) = when (severity) {
+            Severity.DANGER -> R.string.status_danger
+            Severity.WARNING -> R.string.status_warning
         }
 
         @ColorRes

@@ -106,7 +106,7 @@ class HiveDetailActivity : AppCompatActivity() {
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         // O nome da colmeia já aparece em grande no cartão.
-        title = ""
+        setTitle(R.string.hive_title)
         if (savedInstanceState?.getBoolean(STATE_CHANGED) == true) markChanged()
 
         binding.message.btnRetry.setOnClickListener { vm.refresh() }
