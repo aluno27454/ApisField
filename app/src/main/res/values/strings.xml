@@ -45,8 +45,8 @@
     <string name="logout_title">Terminar sessão?</string>
     <string name="logout_message">Vais ter de voltar a iniciar sessão para ver as tuas colmeias.</string>
     <plurals name="logout_unsent_warning">
-        <item quantity="one">Tens %d visita por enviar (gravada sem rede). Se terminares a sessão, perde-se.</item>
-        <item quantity="other">Tens %d visitas por enviar (gravadas sem rede). Se terminares a sessão, perdem-se.</item>
+        <item quantity="one">Tens %1$d visita por enviar (gravada sem rede). Se terminares a sessão, perde-se.</item>
+        <item quantity="other">Tens %1$d visitas por enviar (gravadas sem rede). Se terminares a sessão, perdem-se.</item>
     </plurals>
     <string name="logout_confirm">Terminar</string>
     <string name="cancel">Cancelar</string>
@@ -56,7 +56,7 @@
     <string name="dashboard_good_morning">Bom dia, %1$s</string>
     <string name="dashboard_good_afternoon">Boa tarde, %1$s</string>
     <string name="dashboard_good_evening">Boa noite, %1$s</string>
-    <string name="dashboard_all_calm">Tudo tranquilo no apiário</string>
+    <string name="dashboard_all_calm">Tudo tranquilo nas colmeias</string>
     <plurals name="dashboard_hives_warning">
         <item quantity="one">%1$d colmeia a precisar de atenção</item>
         <item quantity="many">%1$d colmeias a precisar de atenção</item>
@@ -88,7 +88,6 @@
     <string name="detail_apiary_and_place">%1$s · %2$s</string>
     <string name="apiary_edit">Editar apiário</string>
 
-    <!-- Formulário do apiário: criar, editar e apagar -->
     <!-- Localização, no formulário do apiário e no da visita (ui/common/LocationPermission.kt) -->
     <string name="location_use">Usar a minha localização</string>
     <string name="location_locating">A obter a localização…</string>
@@ -96,6 +95,7 @@
     <string name="location_permission_message">Serve para guardar onde fica cada apiário e, ao registar uma visita, para saber em que apiário estás. A posição só fica gravada com a visita se estiveres no apiário dela. A ApisField nunca usa a localização com a app fechada.</string>
     <string name="location_permission_continue">Continuar</string>
 
+    <!-- Formulário do apiário: criar, editar e apagar -->
     <string name="apiary_form_new_title">Novo apiário</string>
     <string name="apiary_form_edit_title">Editar apiário</string>
     <string name="apiary_form_name">Nome</string>
@@ -121,14 +121,14 @@
     <string name="apiary_form_has_hives_message">Para o apagar, apaga primeiro as colmeias dele ou muda-as para outro apiário.</string>
     <string name="apiary_form_load_error_title">Não deu para abrir o apiário</string>
 
-    <!-- Formulário da colmeia (#13) -->
+    <!-- Formulário da colmeia -->
     <string name="apiary_new_hive">Nova colmeia</string>
     <string name="hive_edit">Editar colmeia</string>
     <string name="hive_form_new_title">Nova colmeia</string>
     <string name="hive_form_edit_title">Editar colmeia</string>
     <string name="hive_form_name">Nome</string>
     <string name="hive_form_model_title">Modelo</string>
-    <string name="hive_form_model_help">O Pro tem também sensor de CO₂.</string>
+    <string name="hive_form_model_help">O Pro tem também um sensor de CO₂.</string>
     <string name="hive_form_model_starter">Starter</string>
     <string name="hive_form_model_pro">Pro</string>
     <string name="hive_form_apiary">Apiário</string>
@@ -188,8 +188,8 @@
     <string name="temperament_nervous">Nervosa</string>
     <string name="temperament_aggressive">Agressiva</string>
     <plurals name="visit_photos">
-        <item quantity="one">%1$d foto</item>
-        <item quantity="other">%1$d fotos</item>
+        <item quantity="one">%1$d fotografia</item>
+        <item quantity="other">%1$d fotografias</item>
     </plurals>
     <string name="visit_pending">Por enviar</string>
     <string name="visit_rejected">Não foi aceite</string>
@@ -215,8 +215,8 @@
     <string name="visit_notes">Notas</string>
     <string name="visit_none">Nada registado.</string>
     <string name="visit_delete_title">Apagar esta visita?</string>
-    <string name="visit_delete_message">A visita e as suas fotografias são apagadas. Não dá para voltar atrás.</string>
-    <string name="visit_delete_unsent_message">Esta visita ainda não foi enviada e só existe neste telemóvel. Não dá para voltar atrás.</string>
+    <string name="visit_delete_message">A visita e as suas fotografias são apagadas. Não dá para desfazer.</string>
+    <string name="visit_delete_unsent_message">Esta visita ainda não foi enviada e só existe neste telemóvel. Não dá para desfazer.</string>
     <string name="action_delete">Apagar</string>
     <string name="action_edit">Editar</string>
 
@@ -241,13 +241,13 @@
     <string name="visit_form_choose_hive">Escolhe a colmeia</string>
     <string name="visit_form_choose">Escolhe uma opção.</string>
     <string name="visit_form_no_hives">Ainda não há colmeias guardadas neste telemóvel. Liga-te à rede e volta a abrir o formulário.</string>
-    <string name="visit_form_hive_fixed">Numa visita já registada, a colmeia não se muda.</string>
+    <string name="visit_form_hive_fixed">Numa visita já registada, não dá para mudar a colmeia.</string>
     <string name="visit_form_date_description">Dia da visita: %1$s</string>
     <string name="visit_form_time_description">Hora da visita: %1$s</string>
     <string name="visit_form_pick_date">Dia da visita</string>
     <string name="visit_form_pick_time">Hora da visita</string>
     <string name="visit_form_treatment_hint">Por exemplo: ácido oxálico</string>
-    <string name="visit_form_take_photo">Tirar foto</string>
+    <string name="visit_form_take_photo">Tirar fotografia</string>
     <string name="visit_form_photo_count">Fotografias: %1$d de %2$d</string>
     <string name="visit_form_photo_remove">Remover a fotografia %1$d</string>
     <string name="visit_form_photo_remove_title">Remover esta fotografia?</string>
@@ -256,14 +256,14 @@
     <string name="visit_form_no_camera">Não há nenhuma app de câmara instalada.</string>
     <string name="visit_form_save">Gravar</string>
     <string name="visit_form_sent">Visita gravada.</string>
-    <string name="visit_form_pending">Sem ligação à API: a visita ficou guardada no telemóvel e segue sozinha quando houver ligação.</string>
-    <string name="visit_form_rejected">A API não aceitou a visita. Ficou guardada no telemóvel, marcada com erro.</string>
+    <string name="visit_form_pending">Sem ligação: a visita ficou guardada no telemóvel e é enviada sozinha quando a ligação voltar.</string>
+    <string name="visit_form_rejected">O servidor não aceitou a visita. Ficou guardada no telemóvel, marcada com erro.</string>
     <string name="visit_form_not_found_title">Esta visita já não existe</string>
     <string name="visit_form_not_found_text">Pode ter sido apagada entretanto.</string>
     <string name="visit_form_discard_title">Sair sem gravar?</string>
     <string name="visit_form_discard_message">As alterações a esta visita perdem-se.</string>
     <string name="visit_form_rejected_title">Sair sem corrigir?</string>
-    <string name="visit_form_rejected_message">A API não aceitou esta visita. Fica guardada no telemóvel como a gravaste, marcada com erro, e podes corrigi-la mais tarde em Visitas.</string>
+    <string name="visit_form_rejected_message">O servidor não aceitou esta visita. Fica guardada no telemóvel como a gravaste, marcada com erro, e podes corrigi-la mais tarde em Visitas.</string>
     <string name="visit_form_discard">Sair</string>
     <string name="visit_form_keep_editing">Continuar</string>
     <string name="yes">Sim</string>
@@ -283,7 +283,7 @@
     <string name="hive_temperature">%1$.1f °C</string>
     <string name="hive_weight">%1$.1f kg</string>
     <string name="hive_co2">CO₂ %1$.0f ppm</string>
-    <string name="hive_battery">Bateria %1$d%%</string>
+    <string name="hive_battery">Bateria %1$d\u00A0%%</string>
     <string name="hive_wasp">Vespa asiática</string>
     <string name="hive_no_communication">Sem comunicação</string>
 
@@ -301,11 +301,11 @@
     <string name="sensor_co2">CO₂</string>
     <string name="sensor_battery">Bateria</string>
     <string name="sensor_signal">Sinal</string>
-    <string name="value_percentage">%1$d%%</string>
+    <string name="value_percentage">%1$d\u00A0%%</string>
     <string name="value_ppm">%1$.0f ppm</string>
     <string name="limit_max_temperature">Acima do máximo de %1$d °C</string>
     <string name="limit_max_ppm">Acima do máximo de %1$d ppm</string>
-    <string name="limit_min_percentage">Abaixo do mínimo de %1$d%%</string>
+    <string name="limit_min_percentage">Abaixo do mínimo de %1$d\u00A0%%</string>
     <string name="chart_title">Últimos 7 dias</string>
     <string name="chart_no_data">sem dados</string>
     <string name="chart_empty">Ainda não há leituras destes dias.</string>
@@ -385,6 +385,4 @@
     <string name="error_validation">Revê os campos assinalados.</string>
     <string name="error_server">O servidor teve um problema. Tenta mais tarde.</string>
     <string name="error_invalid_response">O servidor enviou uma resposta inesperada.</string>
-
-    <!-- O que ainda não está feito -->
 </resources>
