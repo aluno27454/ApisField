@@ -16,6 +16,7 @@ import pt.uptomar.dam2026.apisfield.data.remote.dto.RegisterRequest
 import pt.uptomar.dam2026.apisfield.data.remote.dto.UserDto
 import pt.uptomar.dam2026.apisfield.data.remote.dto.VisitDto
 import pt.uptomar.dam2026.apisfield.data.remote.dto.VisitRequest
+import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
@@ -111,8 +112,12 @@ interface ApiService {
     @GET("api/visits/{id}")
     suspend fun getVisit(@Path("id") id: Int): VisitDto
 
+    /**
+     * 201 com a visita criada, ou 200 com a que já existe, se a API já tiver recebido o `clientId` do
+     * [body]. Devolve a [Response] para se ver qual foi; com ela, um erro 4xx/5xx não lança exceção.
+     */
     @POST("api/hives/{hiveId}/visits")
-    suspend fun createVisit(@Path("hiveId") hiveId: Int, @Body body: VisitRequest): VisitDto
+    suspend fun createVisit(@Path("hiveId") hiveId: Int, @Body body: VisitRequest): Response<VisitDto>
 
     @PUT("api/visits/{id}")
     suspend fun updateVisit(@Path("id") id: Int, @Body body: VisitRequest): VisitDto
@@ -120,9 +125,16 @@ interface ApiService {
     @DELETE("api/visits/{id}")
     suspend fun deleteVisit(@Path("id") id: Int)
 
-    /** O corpo é a fotografia em JPEG (ver [jpegBody]). */
+    /**
+     * O corpo é a fotografia em JPEG (ver [jpegBody]). Se a API já tiver recebido uma com o mesmo
+     * [clientId] (um UUID) nesta visita, devolve o id dessa e não guarda outra.
+     */
     @POST("api/visits/{id}/photos")
-    suspend fun uploadVisitPhoto(@Path("id") visitId: Int, @Body jpeg: RequestBody): PhotoIdDto
+    suspend fun uploadVisitPhoto(
+        @Path("id") visitId: Int,
+        @Query("clientId") clientId: String,
+        @Body jpeg: RequestBody,
+    ): PhotoIdDto
 
     // ---- Fotografias ----
     @GET("api/photos/{id}")

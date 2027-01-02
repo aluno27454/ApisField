@@ -18,6 +18,7 @@ import androidx.navigation.ui.setupActionBarWithNavController
 import androidx.navigation.ui.setupWithNavController
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
+import pt.uptomar.dam2026.apisfield.data.sync.SyncWorker
 import pt.uptomar.dam2026.apisfield.databinding.ActivityMainBinding
 import pt.uptomar.dam2026.apisfield.ui.about.AboutActivity
 import pt.uptomar.dam2026.apisfield.ui.auth.LoginActivity
@@ -48,6 +49,12 @@ class MainActivity : AppCompatActivity() {
         setUpNavigation()
         returnToLoginWhenSessionEnds()
         keepUnreadBadgeUpdated()
+    }
+
+    /** Ao abrir a app ou voltar a ela, tenta logo enviar o que estiver por enviar. */
+    override fun onStart() {
+        super.onStart()
+        SyncWorker.schedule(this)
     }
 
     private val container get() = (application as ApisFieldApp).container

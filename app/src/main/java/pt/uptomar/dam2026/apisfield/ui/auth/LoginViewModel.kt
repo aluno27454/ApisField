@@ -27,6 +27,15 @@ class LoginViewModel(private val auth: AuthRepository) : ViewModel() {
     private val _state = MutableStateFlow(FormUiState())
     val state: StateFlow<FormUiState> = _state.asStateFlow()
 
+    private val _unsentVisits = MutableStateFlow(0)
+
+    /** Visitas por enviar que ficaram de quem tinha a sessão que expirou. Perdem-se se entrar outra conta. */
+    val unsentVisits: StateFlow<Int> = _unsentVisits.asStateFlow()
+
+    init {
+        viewModelScope.launch { _unsentVisits.value = auth.unsentVisitCount() }
+    }
+
     /** Valida os campos e, se estiverem bem, inicia sessão. */
     fun login(email: String, password: String) {
         // Ignora toques repetidos no botão enquanto o pedido está a decorrer.

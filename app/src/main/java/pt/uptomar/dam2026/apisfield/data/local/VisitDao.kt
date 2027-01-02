@@ -37,7 +37,7 @@ interface VisitDao {
     @Query("SELECT * FROM visitas WHERE serverId IS NOT NULL")
     suspend fun withServerId(): List<VisitWithPhotos>
 
-    /** Visitas num dado estado; a issue #18 usa-a para obter as que estão por enviar. */
+    /** Visitas num dado estado, da mais antiga para a mais recente: o envio usa-a com `PENDENTE`. */
     @Transaction
     @Query("SELECT * FROM visitas WHERE syncState = :state ORDER BY date")
     suspend fun byState(state: SyncState): List<VisitWithPhotos>

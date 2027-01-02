@@ -19,13 +19,14 @@ import pt.uptomar.dam2026.apisfield.BuildConfig
  * `exportSchema = false` porque ainda não há migrações (ver [create]).
  *
  * Versões: 1, colmeias e visitas; 2, apiários e o apiário de cada colmeia (issue #47); 3,
- * fotografias por apagar na API (issue #14).
+ * fotografias por apagar na API (issue #14); 4, o `clientId` das visitas e a razão por que a API as
+ * recusou (issue #18).
  *
  * Referência: https://developer.android.com/training/data-storage/room
  */
 @Database(
     entities = [ApiaryEntity::class, HiveEntity::class, VisitEntity::class, VisitPhotoEntity::class],
-    version = 3,
+    version = 4,
     exportSchema = false,
 )
 @TypeConverters(Converters::class)

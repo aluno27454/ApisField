@@ -16,14 +16,11 @@ import pt.uptomar.dam2026.apisfield.di.AppContainer
  */
 class ApisFieldApp : Application(), SingletonImageLoader.Factory {
 
-    /** Dependências partilhadas pela app. Inicializado em [onCreate]. */
-    lateinit var container: AppContainer
-        private set
-
-    override fun onCreate() {
-        super.onCreate()
-        container = AppContainer(this)
-    }
+    /**
+     * Dependências partilhadas pela app, criadas quando alguém as pede pela primeira vez. Pode ser o
+     * SyncWorker, noutra thread e ainda antes do `onCreate`: o `by lazy` serve também nesse caso.
+     */
+    val container: AppContainer by lazy { AppContainer(this) }
 
     /**
      * Imagens da app (Coil). Usa o cliente HTTP da API, porque as fotografias das visitas só se

@@ -99,7 +99,11 @@ class VisitDetailActivity : AppCompatActivity() {
 
         val sync = visit.syncState.text()
         binding.tvSync.isVisible = sync != null
-        sync?.let(binding.tvSync::setText)
+        binding.tvSync.text = when {
+            sync == null -> null
+            visit.syncError != null -> getString(R.string.visit_rejected_reason, visit.syncError)
+            else -> getString(sync)
+        }
 
         binding.rowQueen.show(R.string.visit_queen_seen, getString(if (visit.queenSeen) R.string.yes else R.string.no))
         binding.rowBrood.show(R.string.visit_brood_label, getString(visit.broodLevel.text()))
