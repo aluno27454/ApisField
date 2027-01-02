@@ -4,7 +4,6 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
@@ -14,6 +13,7 @@ import pt.uptomar.dam2026.apisfield.BuildConfig
 import pt.uptomar.dam2026.apisfield.R
 import pt.uptomar.dam2026.apisfield.databinding.ActivityAboutBinding
 import pt.uptomar.dam2026.apisfield.databinding.ItemLibraryBinding
+import pt.uptomar.dam2026.apisfield.ui.common.enableEdgeToEdgeWithVisibleIcons
 
 /**
  * Ecrã **Sobre**, obrigatório pelas regras da UC.
@@ -32,7 +32,7 @@ class AboutActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdgeWithVisibleIcons()
         binding = ActivityAboutBinding.inflate(layoutInflater)
         setContentView(binding.root)
         applySystemInsets()

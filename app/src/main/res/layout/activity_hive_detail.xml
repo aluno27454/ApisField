@@ -229,7 +229,7 @@
                         <!-- Só com erro: pede outra vez o histórico, sem mexer nas leituras. -->
                         <Button
                             android:id="@+id/btnHistoryRetry"
-                            style="@style/Widget.Material3.Button.TextButton"
+                            style="@style/Widget.ApisField.TextButton"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/try_again"
@@ -311,7 +311,7 @@
                                     android:layout_width="match_parent"
                                     android:layout_height="160dp"
                                     app:decimals="0"
-                                    app:lineColor="@color/honey"
+                                    app:lineColor="@color/honey_text"
                                     app:unit="@string/unit_ppm" />
                             </LinearLayout>
                         </LinearLayout>

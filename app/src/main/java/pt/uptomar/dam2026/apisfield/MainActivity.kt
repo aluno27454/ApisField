@@ -4,7 +4,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -22,6 +21,7 @@ import pt.uptomar.dam2026.apisfield.data.sync.SyncWorker
 import pt.uptomar.dam2026.apisfield.databinding.ActivityMainBinding
 import pt.uptomar.dam2026.apisfield.ui.about.AboutActivity
 import pt.uptomar.dam2026.apisfield.ui.auth.LoginActivity
+import pt.uptomar.dam2026.apisfield.ui.common.enableEdgeToEdgeWithVisibleIcons
 
 /**
  * Ecrã principal da app, mostrado depois do login.
@@ -40,7 +40,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdgeWithVisibleIcons()
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         applySystemInsets()

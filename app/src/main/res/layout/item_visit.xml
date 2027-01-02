@@ -62,7 +62,7 @@
             <TextView
                 android:id="@+id/tvPhotos"
                 style="@style/Widget.ApisField.Chip"
-                tools:text="3 fotos" />
+                tools:text="3 fotografias" />
 
             <!-- Só nas visitas que ainda não chegaram à API. -->
             <TextView

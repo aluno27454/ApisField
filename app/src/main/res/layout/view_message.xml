@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Mensagem no meio do ecrã: vazio (sem botão) ou erro (com "Tentar outra vez"). -->
+<!-- Mensagem no meio do ecrã: vazio (sem botão) ou erro (com "Tentar outra vez"). O TalkBack lê-a quando aparece. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_gravity="center"
+    android:accessibilityLiveRegion="polite"
     android:gravity="center"
     android:orientation="vertical"
     android:padding="32dp"
@@ -20,6 +21,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
+        android:accessibilityHeading="true"
         android:gravity="center"
         android:textAppearance="?attr/textAppearanceTitleMedium"
         android:textColor="@color/dark"

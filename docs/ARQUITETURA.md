@@ -76,6 +76,11 @@ Nenhuma exceção chega à UI sem tratamento.
 
 **Alertas.** O `AlertRepository` guarda em memória a última lista e é a fonte única do separador Alertas e do badge da barra inferior, para os dois mostrarem sempre o mesmo. Os alertas marcados como lidos ficam registados à parte: uma lista pedida antes de marcar, que chegue depois, não os volta a pôr por ler.
 
+**Acessibilidade.**
+- O mel (`honey`) serve para fundos e pormenores. Como texto sobre fundo claro não se lê (2:1), por isso textos, ícones e contornos usam o mel escuro (`honey_text`) e os contornos neutros o `outline`. O `ContrastTest` confirma os mínimos das [WCAG 2.1](https://www.w3.org/TR/WCAG21/#contrast-minimum): 4,5:1 para texto e 3:1 para contornos.
+- Nada é dito só com a cor: o estado de uma colmeia tem sempre o texto ao lado e a gravidade de um alerta, que se vê na cor do ícone, é dita pelo TalkBack.
+- A app só tem modo claro, mas a toolbar é escura. O `enableEdgeToEdgeWithVisibleIcons` (`ui/common/SystemBars.kt`) escolhe a cor dos ícones das barras do sistema pelo que está por baixo, e não pelo modo do telemóvel.
+
 **Apiários.** O GPS do telemóvel tem 5 a 15 m de erro e as colmeias de um apiário estão a 1–2 m umas das outras, por isso a localização é guardada no apiário e não em cada colmeia. Nas visitas, o GPS identifica o apiário e o apicultor escolhe a colmeia:
 - Ao abrir uma visita nova, a app pede uma posição e compara-a com os apiários guardados no Room que têm colmeias (`Geo.nearestApiary`), por isso funciona sem rede. A 100 m ou menos, o apiário fica escolhido; mais longe, escolhe-se à mão.
 - O que o apicultor já tiver escolhido não é trocado, a não ser que ele toque em "Usar a minha localização".

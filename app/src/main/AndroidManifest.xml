@@ -41,6 +41,7 @@
         <activity
             android:name=".ui.auth.RegisterActivity"
             android:exported="false"
+            android:label="@string/register_title"
             android:windowSoftInputMode="adjustResize" />
 
         <!-- Só se abre depois do login, por isso não é exportada. -->

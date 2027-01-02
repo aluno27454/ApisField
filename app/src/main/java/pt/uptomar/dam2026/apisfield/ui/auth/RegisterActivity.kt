@@ -2,7 +2,6 @@ package pt.uptomar.dam2026.apisfield.ui.auth
 
 import android.os.Bundle
 import android.view.inputmethod.EditorInfo
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -18,6 +17,7 @@ import com.google.android.material.textfield.TextInputEditText
 import kotlinx.coroutines.launch
 import pt.uptomar.dam2026.apisfield.ApisFieldApp
 import pt.uptomar.dam2026.apisfield.databinding.ActivityRegisterBinding
+import pt.uptomar.dam2026.apisfield.ui.common.enableEdgeToEdgeWithVisibleIcons
 
 /**
  * Ecrã de criação de conta, aberto a partir do login. Depois de criar a conta, a sessão fica
@@ -33,7 +33,7 @@ class RegisterActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdgeWithVisibleIcons()
         binding = ActivityRegisterBinding.inflate(layoutInflater)
         setContentView(binding.root)
         applySystemInsets()

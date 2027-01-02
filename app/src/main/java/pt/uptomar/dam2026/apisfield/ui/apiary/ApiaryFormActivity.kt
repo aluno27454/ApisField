@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.view.inputmethod.EditorInfo
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -31,6 +30,7 @@ import pt.uptomar.dam2026.apisfield.databinding.ActivityApiaryFormBinding
 import pt.uptomar.dam2026.apisfield.domain.model.Apiary
 import pt.uptomar.dam2026.apisfield.ui.common.LocationAccess
 import pt.uptomar.dam2026.apisfield.ui.common.LocationPermission
+import pt.uptomar.dam2026.apisfield.ui.common.enableEdgeToEdgeWithVisibleIcons
 import pt.uptomar.dam2026.apisfield.ui.common.resolve
 
 /**
@@ -72,7 +72,7 @@ class ApiaryFormActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdgeWithVisibleIcons()
         binding = ActivityApiaryFormBinding.inflate(layoutInflater)
         setContentView(binding.root)
         applySystemInsets()
