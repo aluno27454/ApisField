@@ -105,7 +105,8 @@ class HiveDetailActivity : AppCompatActivity() {
 
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        // O nome da colmeia já aparece em grande no cartão.
+        // Título genérico: o nome da colmeia já aparece em grande no cartão, e sem título o TalkBack
+        // não dizia em que ecrã se está.
         setTitle(R.string.hive_title)
         if (savedInstanceState?.getBoolean(STATE_CHANGED) == true) markChanged()
 
