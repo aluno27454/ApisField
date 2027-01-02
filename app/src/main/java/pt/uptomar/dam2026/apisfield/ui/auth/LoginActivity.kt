@@ -3,7 +3,6 @@ package pt.uptomar.dam2026.apisfield.ui.auth
 import android.content.Intent
 import android.os.Bundle
 import android.view.inputmethod.EditorInfo
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -21,6 +20,7 @@ import kotlinx.coroutines.launch
 import pt.uptomar.dam2026.apisfield.ApisFieldApp
 import pt.uptomar.dam2026.apisfield.R
 import pt.uptomar.dam2026.apisfield.databinding.ActivityLoginBinding
+import pt.uptomar.dam2026.apisfield.ui.common.enableEdgeToEdgeWithVisibleIcons
 
 /**
  * Ecrã de arranque: login com email e palavra-passe.
@@ -45,7 +45,7 @@ class LoginActivity : AppCompatActivity() {
             return
         }
 
-        enableEdgeToEdge()
+        enableEdgeToEdgeWithVisibleIcons(darkToolbar = false)
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
         applySystemInsets()

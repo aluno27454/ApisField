@@ -10,7 +10,6 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.annotation.StringRes
@@ -46,6 +45,7 @@ import pt.uptomar.dam2026.apisfield.ui.common.LineChartView
 import pt.uptomar.dam2026.apisfield.ui.common.UiState
 import pt.uptomar.dam2026.apisfield.ui.common.color
 import pt.uptomar.dam2026.apisfield.ui.common.backgroundColor
+import pt.uptomar.dam2026.apisfield.ui.common.enableEdgeToEdgeWithVisibleIcons
 import pt.uptomar.dam2026.apisfield.ui.common.timeOrDate
 import pt.uptomar.dam2026.apisfield.ui.common.text
 import pt.uptomar.dam2026.apisfield.ui.visits.VisitFormActivity
@@ -98,7 +98,7 @@ class HiveDetailActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdgeWithVisibleIcons()
         binding = ActivityHiveDetailBinding.inflate(layoutInflater)
         setContentView(binding.root)
         applySystemInsets()

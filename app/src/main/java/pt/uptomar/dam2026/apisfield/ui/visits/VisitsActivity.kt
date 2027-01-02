@@ -3,7 +3,6 @@ package pt.uptomar.dam2026.apisfield.ui.visits
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -18,6 +17,7 @@ import pt.uptomar.dam2026.apisfield.ApisFieldApp
 import pt.uptomar.dam2026.apisfield.R
 import pt.uptomar.dam2026.apisfield.databinding.ActivityVisitsBinding
 import pt.uptomar.dam2026.apisfield.domain.model.Hive
+import pt.uptomar.dam2026.apisfield.ui.common.enableEdgeToEdgeWithVisibleIcons
 
 /**
  * Visitas de uma colmeia, abertas a partir do detalhe dela com [intent].
@@ -31,7 +31,7 @@ class VisitsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdgeWithVisibleIcons()
         binding = ActivityVisitsBinding.inflate(layoutInflater)
         setContentView(binding.root)
         applySystemInsets()

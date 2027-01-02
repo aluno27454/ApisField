@@ -8,7 +8,6 @@ import android.view.View
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.addCallback
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.annotation.StringRes
@@ -48,6 +47,7 @@ import pt.uptomar.dam2026.apisfield.ui.common.LocationAccess
 import pt.uptomar.dam2026.apisfield.ui.common.LocationPermission
 import pt.uptomar.dam2026.apisfield.ui.common.UiText
 import pt.uptomar.dam2026.apisfield.ui.common.dateOnly
+import pt.uptomar.dam2026.apisfield.ui.common.enableEdgeToEdgeWithVisibleIcons
 import pt.uptomar.dam2026.apisfield.ui.common.resolve
 import pt.uptomar.dam2026.apisfield.ui.common.timeOnly
 import java.time.Instant
@@ -109,7 +109,7 @@ class VisitFormActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdgeWithVisibleIcons()
         binding = ActivityVisitFormBinding.inflate(layoutInflater)
         setContentView(binding.root)
         applySystemInsets()

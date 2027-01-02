@@ -9,7 +9,6 @@ import android.view.MenuItem
 import android.view.inputmethod.EditorInfo
 import android.widget.ArrayAdapter
 import android.widget.Filter
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -29,6 +28,7 @@ import pt.uptomar.dam2026.apisfield.ApisFieldApp
 import pt.uptomar.dam2026.apisfield.R
 import pt.uptomar.dam2026.apisfield.databinding.ActivityHiveFormBinding
 import pt.uptomar.dam2026.apisfield.domain.model.HiveModel
+import pt.uptomar.dam2026.apisfield.ui.common.enableEdgeToEdgeWithVisibleIcons
 import pt.uptomar.dam2026.apisfield.ui.common.resolve
 
 /**
@@ -64,7 +64,7 @@ class HiveFormActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdgeWithVisibleIcons()
         binding = ActivityHiveFormBinding.inflate(layoutInflater)
         setContentView(binding.root)
         applySystemInsets()

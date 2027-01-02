@@ -6,7 +6,6 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.view.ViewGroup
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -30,6 +29,7 @@ import pt.uptomar.dam2026.apisfield.domain.model.Apiary
 import pt.uptomar.dam2026.apisfield.domain.model.Hive
 import pt.uptomar.dam2026.apisfield.ui.common.ScreenUiState
 import pt.uptomar.dam2026.apisfield.ui.common.UiState
+import pt.uptomar.dam2026.apisfield.ui.common.enableEdgeToEdgeWithVisibleIcons
 import pt.uptomar.dam2026.apisfield.ui.dashboard.HivesAdapter
 import pt.uptomar.dam2026.apisfield.ui.hive.HiveDetailActivity
 import pt.uptomar.dam2026.apisfield.ui.hive.HiveFormActivity
@@ -102,7 +102,7 @@ class ApiaryActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdgeWithVisibleIcons()
         binding = ActivityApiaryBinding.inflate(layoutInflater)
         setContentView(binding.root)
         applySystemInsets()
